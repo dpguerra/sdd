@@ -105,7 +105,24 @@ for (let index = 1; index <= 89; index += 1) {
     classification = cells[1] ?? 'UNCOVERED';
     tasks = (cells[2] ?? '').split(',').map((cell) => cell.trim()).filter(Boolean);
   }
-  scRows.push({ id, classification, provingTasks: tasks });
+  const waitingOn = [];
+  for (const ref of tasks) {
+    const range = ref.match(/^T(\d{3})[–-](?:T)?(\d{3})$/);
+    if (range) {
+      for (let taskNumber = Number(range[1]); taskNumber <= Number(range[2]); taskNumber += 1) {
+        const taskId = `T${String(taskNumber).padStart(3, '0')}`;
+        const line = tasksText.split('\n').find((row) => row.includes(` ${taskId} `));
+        if (line && /^- \[ \]/.test(line.trim())) waitingOn.push(taskId);
+      }
+    } else {
+      const single = ref.match(/^(T\d{3})$/);
+      if (single) {
+        const line = tasksText.split('\n').find((row) => row.includes(` ${single[1]} `));
+        if (line && /^- \[ \]/.test(line.trim())) waitingOn.push(single[1]);
+      }
+    }
+  }
+  scRows.push({ id, classification, provingTasks: tasks, waitingOn });
 }
 writeFileSync(
   join(evidenceDir, 'fr-sc-traceability.json'),

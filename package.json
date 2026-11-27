@@ -24,6 +24,7 @@
     "test:postgres": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1",
     "test:coverage": "vitest run tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification --coverage --coverage.provider=v8 --coverage.reporter=json-summary --coverage.reporter=text && node scripts/write-real-coverage-report.mjs",
     "test:coverage:infrastructure": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-coverage-tests.ps1",
+    "check:coverage-thresholds": "node scripts/check-coverage-thresholds.mjs",
     "test:e2e": "vitest run tests/e2e",
     "test:security": "vitest run tests/security",
     "test:authorization": "vitest run tests/authorization",

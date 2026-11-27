@@ -102,9 +102,9 @@
     {
       "layer": "Application",
       "threshold": 85,
-      "linePercent": 83.84205426356588,
-      "branchPercent": 76.6287487073423,
-      "measuredPercent": 76.6287487073423,
+      "linePercent": 83.93895348837209,
+      "branchPercent": 76.7321613236815,
+      "measuredPercent": 76.7321613236815,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
@@ -191,9 +191,9 @@
     {
       "layer": "Infrastructure",
       "threshold": 70,
-      "linePercent": 6.867845993756504,
-      "branchPercent": 26.08695652173913,
-      "measuredPercent": 6.867845993756504,
+      "linePercent": 33.6108220603538,
+      "branchPercent": 46.478873239436616,
+      "measuredPercent": 33.6108220603538,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\audit\\infrastructure\\postgres-audit-writer.ts",
