@@ -6,6 +6,7 @@ import {
 import { EventSubscription } from '../../../src/contexts/event-bus/application/ports/event-bus';
 import { defineEventContract } from '../../../src/contexts/event-bus/domain/event-contract';
 import { EventRegistry } from '../../../src/contexts/event-bus/application/event-registry';
+import { EventOrderingGate } from '../../../src/contexts/event-bus/domain/event-ordering';
 
 const subscription: EventSubscription = {
   id: 'subscription-a',
@@ -60,17 +61,31 @@ describe('Event Bus subscriptions', () => {
     ).toEqual(['module-b', 'module-c']);
   });
 
-  it('rejects effects when an ordering invariant is violated', () => {
-    expect(() => {
-      const received = [1, 2];
-      const applied: number[] = [];
-      for (const position of received) {
-        if (position === 1 && applied.length === 0) {
-          throw new Error('ordering violation');
-        }
-        applied.push(position);
-      }
-    }).toThrow('ordering violation');
+  it('rejects effects when an ordering invariant is violated', async () => {
+    const contract = defineEventContract(
+      'platform.TenantCreated',
+      '1.0.0',
+      'platform.tenant',
+      { key: 'aggregateId', sequenceField: 'sequence' },
+    );
+    expect(contract.orderingKey).toBe('aggregateId');
+    expect(contract.sequenceField).toBe('sequence');
+
+    const gate = new EventOrderingGate();
+    const applied: number[] = [];
+    const first = await gate.applyInOrder('tenant-a', 1, async () => {
+      applied.push(1);
+    });
+    const second = await gate.applyInOrder('tenant-a', 2, async () => {
+      applied.push(2);
+    });
+    expect(first.outcome).toBe('applied');
+    expect(second.outcome).toBe('applied');
+    const outOfOrder = await gate.applyInOrder('tenant-a', 1, async () => {
+      applied.push(1);
+    });
+    expect(outOfOrder.outcome).toBe('rejected');
+    expect(applied).toEqual([1, 2]);
   });
 
   it('exposes registered event contract version and documentation', () => {

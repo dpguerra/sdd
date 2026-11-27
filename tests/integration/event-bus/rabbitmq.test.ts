@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { parseEventDeliveryPolicy } from '../../../src/contexts/event-bus/application/delivery-policy';
 import { relayCommittedOutbox } from '../../../src/contexts/event-bus/application/deliver-integration-event';
 import { RabbitMqEventBusAdapter } from '../../../src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
+import { EventOrderingGate } from '../../../src/contexts/event-bus/domain/event-ordering';
 
 const url =
   process.env.RABBITMQ_URL ?? 'amqp://phase3:phase3test@127.0.0.1:56729';
@@ -26,6 +27,60 @@ async function connectRabbit(): Promise<
 }
 
 describe('real RabbitMQ Event Bus evidence', () => {
+  it('rejects an out-of-order broker delivery without applying a partial effect', async () => {
+    const connection = await connectRabbit();
+    const channel = await connection.createConfirmChannel();
+    const exchange = `ordered-${randomUUID()}`;
+    const queue = `ordered-${randomUUID()}`;
+    await channel.assertExchange(exchange, 'topic', { durable: true });
+    await channel.assertQueue(queue, { durable: false });
+    await channel.bindQueue(queue, exchange, 'ordered.*');
+    for (const sequence of [1, 2, 1]) {
+      await channel.publish(
+        exchange,
+        'ordered.aggregate',
+        Buffer.from(JSON.stringify({ aggregateId: 'aggregate-a', sequence })),
+        { persistent: true },
+      );
+    }
+    await channel.waitForConfirms();
+
+    const gate = new EventOrderingGate();
+    const applied: number[] = [];
+    let received = 0;
+    await new Promise<void>((resolve, reject) => {
+      channel.consume(
+        queue,
+        async (message) => {
+          if (!message) return;
+          const event = JSON.parse(message.content.toString()) as {
+            aggregateId: string;
+            sequence: number;
+          };
+          const result = await gate.applyInOrder(
+            event.aggregateId,
+            event.sequence,
+            async () => {
+              applied.push(event.sequence);
+            },
+          );
+          if (result.outcome === 'rejected') {
+            channel.ack(message);
+          } else {
+            channel.ack(message);
+          }
+          received++;
+          if (received === 3) resolve();
+        },
+        { noAck: false },
+      );
+      setTimeout(() => reject(new Error('ordered delivery timeout')), 3000);
+    });
+    expect(applied).toEqual([1, 2]);
+    await channel.close();
+    await connection.close();
+  });
+
   it('publishes to independent tenant-bound subscriber queues with manual acknowledgements', async () => {
     const connection = await connectRabbit();
     const channel = await connection.createConfirmChannel();
