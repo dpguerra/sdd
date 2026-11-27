@@ -8,7 +8,6 @@ import {
   requireAuthorization,
   snapshotRequestContext,
 } from '../../../shared/application/security/request-context';
-import { EventDelivery } from '../../event-bus/application/validate-event-context';
 
 export interface ModuleHealth {
   readonly moduleId: string;
@@ -21,8 +20,21 @@ export interface HealthView {
   readonly scope: 'tenant' | 'platform';
   readonly tenantId: string | null;
   readonly modules: readonly ModuleHealth[];
-  readonly eventDeliveries: readonly EventDelivery[];
+  readonly eventDeliveries: readonly HealthEventDelivery[];
   readonly correlationId: string;
+}
+
+export interface HealthEventDelivery {
+  readonly eventId: string;
+  readonly subscriptionId: string;
+  readonly subscriberModuleId: string;
+  readonly tenantId: string;
+  readonly status: 'pending' | 'retryable' | 'delivered' | 'dead_letter';
+  readonly attemptCount: number;
+  readonly nextAttemptAt: string | null;
+  readonly lastError: string | null;
+  readonly assignedAt: string;
+  readonly processedAt: string | null;
 }
 
 export interface PersistenceProjectionHealth {
@@ -74,7 +86,7 @@ export function buildPersistenceProjectionHealth(
 export async function buildAuthorizedHealthView(
   context: RequestContext,
   moduleHealth: readonly ModuleHealth[],
-  deliveries: readonly EventDelivery[],
+  deliveries: readonly HealthEventDelivery[],
   authorization: AuthorizationPort,
 ): Promise<HealthView> {
   const snapshot = snapshotRequestContext(context);

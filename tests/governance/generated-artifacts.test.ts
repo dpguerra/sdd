@@ -35,6 +35,14 @@ describe('T137/T145/T152/T153/T154 generated artifacts', () => {
     ) as { constrainedFields: readonly string[] };
     expect(report.constrainedFields.length).toBeGreaterThan(0);
     expect(report.constrainedFields).not.toContain('Entity.field');
+    expect(report.constrainedFields).toEqual(
+      expect.arrayContaining([
+        'User.id',
+        'User.created_at',
+        'User.updated_at',
+        'User.last_login_at',
+      ]),
+    );
   });
 
   it('reads Core source-change evidence and rejects missing evidence', () => {

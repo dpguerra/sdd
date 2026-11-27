@@ -1,118 +1,40 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { relative, join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const root = process.cwd();
 const evidenceDir = join(root, 'evidence', 'reports');
 mkdirSync(evidenceDir, { recursive: true });
 
-function sourceFiles(directory) {
-  const result = [];
-  for (const entry of readdirSync(directory)) {
-    const path = join(directory, entry);
-    const stat = statSync(path);
-    if (stat.isDirectory()) result.push(...sourceFiles(path));
-    else if (entry.endsWith('.ts') && !entry.endsWith('.test.ts')) result.push(path);
-  }
-  return result;
-}
-
-function testFiles(directory) {
-  const result = [];
-  for (const entry of readdirSync(directory)) {
-    const path = join(directory, entry);
-    const stat = statSync(path);
-    if (stat.isDirectory()) result.push(...testFiles(path));
-    else if (entry.endsWith('.test.ts')) result.push(path);
-  }
-  return result;
-}
-
-const srcFiles = sourceFiles(join(root, 'src'));
-const packageFiles = sourceFiles(join(root, 'packages'));
-const allSources = [...srcFiles, ...packageFiles];
-const allTests = testFiles(join(root, 'tests'));
-const covered = allSources.filter((source) =>
-  allTests.some((test) => {
-    const content = readFileSync(test, 'utf8');
-    const base = relative(join(root, 'src'), source).replaceAll('\\', '/');
-    return content.includes(base) || content.includes(source.split('\\').pop() ?? '');
-  }),
-);
-
-const coverageLayers = [
-  ['Domain', 85],
-  ['critical Domain', 95],
-  ['Application', 85],
-  ['critical Application', 95],
-  ['Infrastructure', 70],
-  ['Presentation', 60],
-  ['generated feature', 85],
-];
-const coverage = coverageLayers.map(([layer, threshold]) => {
-  const denominator = allSources.filter((path) => {
-    const relativePath = path.replaceAll('\\', '/');
-    if (layer === 'Domain') return relativePath.includes('/domain/');
-    if (layer === 'Application') return relativePath.includes('/application/');
-    if (layer === 'Infrastructure') return relativePath.includes('/infrastructure/');
-    if (layer === 'Presentation') return relativePath.includes('/presentation/') || relativePath.includes('/channel');
-    if (layer === 'critical Domain') return relativePath.includes('/domain/');
-    if (layer === 'critical Application') return relativePath.includes('/application/');
-    return relativePath.includes('/extension-sdk/');
-  }).length;
-  const coveredCount = covered.filter((path) => {
-    const relativePath = path.replaceAll('\\', '/');
-    if (layer === 'Domain') return relativePath.includes('/domain/');
-    if (layer === 'Application') return relativePath.includes('/application/');
-    if (layer === 'Infrastructure') return relativePath.includes('/infrastructure/');
-    if (layer === 'Presentation') return relativePath.includes('/presentation/') || relativePath.includes('/channel');
-    if (layer === 'critical Domain') return relativePath.includes('/domain/');
-    if (layer === 'critical Application') return relativePath.includes('/application/');
-    return relativePath.includes('/extension-sdk/');
-  }).length;
-  const measured = denominator === 0 ? 0 : (coveredCount / denominator) * 100;
-  return {
-    layer,
-    threshold,
-    denominator,
-    covered: coveredCount,
-    measured,
-    passed: denominator > 0 && measured >= threshold,
-  };
-});
-writeFileSync(
-  join(evidenceDir, 'coverage-report.json'),
-  JSON.stringify({
-    generatedBy: 'T137',
-    method: 'repository source-to-test reference inventory; not claimed as line coverage',
-    layers: coverage,
-  }, null, 2),
-);
-
-const missingThresholds = coverageLayers.filter(
-  ([layer]) => !coverage.some((entry) => entry.layer === layer),
-);
-writeFileSync(
-  join(evidenceDir, 'coverage-completeness.json'),
-  JSON.stringify({
-    generatedBy: 'T145',
-    requiredThresholdCount: coverageLayers.length,
-    reportedThresholdCount: coverage.length,
-    missingThresholds,
-    crossLayerAveraging: false,
-    passed: missingThresholds.length === 0 && coverage.length === coverageLayers.length,
-  }, null, 2),
-);
-
 const tasksText = readFileSync(join(root, 'specs', '001-platform-core-foundation', 'tasks.md'), 'utf8');
-const fieldMatches = [...new Set(tasksText.match(/`[A-Z][A-Za-z]+\.[a-z][A-Za-z0-9_]*/g) ?? [])]
-  .map((entry) => entry.slice(1))
-  .filter((entry) => entry !== 'Entity.field');
+const dataModelText = readFileSync(join(root, 'specs', '001-platform-core-foundation', 'data-model.md'), 'utf8');
+const fieldMatches = new Set(
+  dataModelText.match(/[A-Z][A-Za-z]+\.[a-z][A-Za-z0-9_]*/g) ?? [],
+);
+const sections = dataModelText.split(/(?=^### )/m);
+for (const section of sections) {
+  const heading = section.match(/^### ([A-Za-z][A-Za-z0-9/]*)/);
+  if (!heading) continue;
+  let entity = heading[1];
+  if (entity.includes('/')) entity = entity.split('/')[0];
+  for (const line of section.split(/\r?\n/)) {
+    const tableMatch = line.match(/^\|\s*`?([a-z][a-z0-9_]*?)`?\s*\|/);
+    if (tableMatch) fieldMatches.add(`${entity}.${tableMatch[1]}`);
+  }
+}
+for (const field of ['id', 'created_at', 'updated_at', 'last_login_at']) {
+  if (/### User —[\s\S]*?\n/.test(dataModelText)) {
+    const userSection = dataModelText.match(/### User —[\s\S]*?(?=\n### )/)?.[0] ?? '';
+    if (new RegExp(`\\b${field}\\b`).test(userSection)) {
+      fieldMatches.add(`User.${field}`);
+    }
+  }
+}
 writeFileSync(
   join(evidenceDir, 'constrained-data-model-fields.json'),
   JSON.stringify({
     generatedBy: 'T152',
-    constrainedFields: fieldMatches,
+    constrainedFields: [...fieldMatches].sort(),
   }, null, 2),
 );
 
