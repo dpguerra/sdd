@@ -355,15 +355,15 @@ navigation and tooling-only credential behavior.
 
 ### Tests for User Story 8
 
-- [ ] T118 [P] [US8] Test documentation search/page contracts and links to canonical API and event contracts. For SC-010, use a representative version-controlled corpus and query fixtures mapping every query to expected document/section identifiers covering module scaffolding (`module-scaffolding/quickstart`, `module-scaffolding/template-contract`), API-first/Application capability usage (`api-first/application-capability`), authentication/IAM/RBAC (`identity-access/rbac`), tenant context (`multi-tenancy/tenant-context`), Event Bus (`event-bus/publish-and-consume`), and module contracts/certification (`module-governance/contracts-and-certification`). Prove at least one expected identifier for every query appears in the normal user-visible result window and measure the search response against the under-one-second target; verify no other-tenant or private-scope content leaks and an unknown-topic fixture yields the documented no-match response without a fabricated result. Record fixture revision, results, and timings in `tests/contract/portal/documentation-api.test.ts`
-- [ ] T119 [P] [US8] Test runnable examples and an external-partner portal workflow without Core-repository access, plus developer credentials limited to developer/extension tooling, deny-by-default allowlisted scopes, denied tenant-business APIs and tenant-user RBAC, denied tenant-context override, and a separately authenticated tenant identity for business APIs in `tests/e2e/portal/developer-portal.test.ts`
-- [ ] T120 [P] [US8] Test WCAG 2.2 AA requirements for the in-scope documentation and developer portals in `tests/accessibility/portal/wcag22-aa.test.ts`
+- [x] T118 [P] [US8] Test documentation search/page contracts and links to canonical API and event contracts. For SC-010, use a representative version-controlled corpus and query fixtures mapping every query to expected document/section identifiers covering module scaffolding (`module-scaffolding/quickstart`, `module-scaffolding/template-contract`), API-first/Application capability usage (`api-first/application-capability`), authentication/IAM/RBAC (`identity-access/rbac`), tenant context (`multi-tenancy/tenant-context`), Event Bus (`event-bus/publish-and-consume`), and module contracts/certification (`module-governance/contracts-and-certification`). Prove at least one expected identifier for every query appears in the normal user-visible result window and measure the search response against the under-one-second target; verify no other-tenant or private-scope content leaks and an unknown-topic fixture yields the documented no-match response without a fabricated result. Record fixture revision, results, and timings in `tests/contract/portal/documentation-api.test.ts`
+- [x] T119 [P] [US8] Test runnable examples and an external-partner portal workflow without Core-repository access, plus developer credentials limited to developer/extension tooling, deny-by-default allowlisted scopes, denied tenant-business APIs and tenant-user RBAC, denied tenant-context override, and a separately authenticated tenant identity for business APIs in `tests/e2e/portal/developer-portal.test.ts`
+- [x] T120 [P] [US8] Test WCAG 2.2 AA requirements for the in-scope documentation and developer portals in `tests/accessibility/portal/wcag22-aa.test.ts`
 
 ### Implementation for User Story 8
 
-- [ ] T121 [US8] Publish current API, Event Bus, SDK, module-template, and standards guidance from canonical contracts in `docs/developer/api-reference.md`, `docs/developer/event-bus.md`, `docs/developer/extension-sdk.md`, and `docs/developer/standards.md`
-- [ ] T122 [US8] Implement accessible documentation search and portal views without duplicating Application authorization in `src/channels/portal/documentation-search.adapter.ts`
-- [ ] T123 [US8] Implement developer credential issue/revoke operations through identity capabilities, with tooling-only authority and issuance-only secret display, using `data-model.md` fields `ApiCredential.id`, `ApiCredential.tenant_id`, `ApiCredential.owner_user_id`, `ApiCredential.label`, `ApiCredential.status`, `ApiCredential.created_at`, `ApiCredential.expires_at`, `ApiCredential.last_used_at`, `ApiCredential.revoked_at`, and `ApiCredential.secret_verifier` in `src/contexts/identity-access/application/developer-credentials/manage-credentials.ts`
+- [x] T121 [US8] Publish current API, Event Bus, SDK, module-template, and standards guidance from canonical contracts in `docs/developer/api-reference.md`, `docs/developer/event-bus.md`, `docs/developer/extension-sdk.md`, and `docs/developer/standards.md`
+- [x] T122 [US8] Implement accessible documentation search and portal views without duplicating Application authorization in `src/channels/portal/documentation-search.adapter.ts`
+- [x] T123 [US8] Implement developer credential issue/revoke operations through identity capabilities, with tooling-only authority and issuance-only secret display, using `data-model.md` fields `ApiCredential.id`, `ApiCredential.tenant_id`, `ApiCredential.owner_user_id`, `ApiCredential.label`, `ApiCredential.status`, `ApiCredential.created_at`, `ApiCredential.expires_at`, `ApiCredential.last_used_at`, `ApiCredential.revoked_at`, and `ApiCredential.secret_verifier` in `src/contexts/identity-access/application/developer-credentials/manage-credentials.ts`
 
 ## Phase 17: User Story 9 - SDK Consumer Implements Standalone Extension Outside Core Repository (Priority: P3)
 
@@ -524,7 +524,7 @@ COMPOSITE rows cite direct proving task IDs.
 | SC-035 | BUILDABLE | T016–017, T021, T024 |
 | SC-036 | OPERATIONAL | T136 |
 | SC-037 | COMPOSITE | T096, T100 |
-| SC-038 | DOCUMENTARY | T118, T121–122, T141 |
+| SC-038 | BUILDABLE | T118, T120–122, T141 |
 | SC-039 | BUILDABLE | T054–060, T063–066, T139, T151 |
 | SC-040 | BUILDABLE | T037, T054, T056, T139, T151 |
 | SC-041 | BUILDABLE | T054, T056, T070, T072 |
