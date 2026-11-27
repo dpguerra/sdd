@@ -332,17 +332,17 @@ outcomes.
 
 ### Tests for User Story 7
 
-- [ ] T110 [P] [US7] Test standards versioning, immutable history, preview without mutation, and explicit release authorization in `tests/unit/governance/standards-evolution.test.ts`
-- [ ] T111 [P] [US7] Test compliance reports, remediation guidance, audit provenance, and transition history in `tests/contract/governance/compliance-reports.test.ts`
-- [ ] T112 [P] [US7] Test existing-installation-only grace, rejection of new non-compliant installs, and expiry impact on dependents in `tests/integration/governance/standards-grace.test.ts`
+- [x] T110 [P] [US7] Test standards versioning, immutable history, preview without mutation, and explicit release authorization in `tests/unit/governance/standards-evolution.test.ts`
+- [x] T111 [P] [US7] Test compliance reports, remediation guidance, audit provenance, and transition history in `tests/contract/governance/compliance-reports.test.ts`
+- [x] T112 [P] [US7] Test existing-installation-only grace, rejection of new non-compliant installs, and expiry impact on dependents in `tests/integration/governance/standards-grace.test.ts`
 
 ### Implementation for User Story 7
 
-- [ ] T113 [US7] Model standards versions and grace using `data-model.md` fields `StandardsVersion.version`, `StandardsVersion.release_date`, `StandardsVersion.breaking_changes`, `StandardsVersion.migration_guide`, `StandardsGrace.id`, `StandardsGrace.standards_version`, `StandardsGrace.started_at`, and `StandardsGrace.expires_at` in `src/contexts/governance/domain/standards-models.ts`
-- [ ] T114 [US7] Implement an impact-preview query that identifies affected modules and certifications without changing standards or reports in `src/contexts/governance/application/standards-impact-preview.ts`
-- [ ] T115 [US7] Implement explicit Platform Operator-authorized standards publish/refresh with retained history and audit provenance in `src/contexts/governance/application/publish-standards.ts`
-- [ ] T116 [US7] Implement compliance assessment and report history using `data-model.md` fields `ComplianceReport.id`, `ComplianceReport.module_installation_id`, `ComplianceReport.standards_version`, `ComplianceReport.assessed_at`, `ComplianceReport.violations`, and `ComplianceReport.status`; record `ComplianceTransition` history using only the canonical concepts of module, standards version, prior/new status, and timestamp because the model does not enumerate separate transition field identifiers in `src/contexts/governance/application/compliance-assessment.ts`
-- [ ] T117 [US7] Enforce grace only for installations already present when it begins, gate new installations against current standards, and disable affected non-compliant modules/dependents at expiry using `data-model.md` fields `StandardsGrace.standards_version`, `StandardsGrace.started_at`, `StandardsGrace.expires_at`, `ModuleInstallation.installed_at`, `ModuleInstallation.status`, and `ModuleInstallation.standards_grace_id` in `src/contexts/governance/application/standards-lifecycle.ts`
+- [x] T113 [US7] Model standards versions and grace using `data-model.md` fields `StandardsVersion.version`, `StandardsVersion.release_date`, `StandardsVersion.breaking_changes`, `StandardsVersion.migration_guide`, `StandardsGrace.id`, `StandardsGrace.standards_version`, `StandardsGrace.started_at`, and `StandardsGrace.expires_at` in `src/contexts/governance/domain/standards-models.ts`
+- [x] T114 [US7] Implement an impact-preview query that identifies affected modules and certifications without changing standards or reports in `src/contexts/governance/application/standards-impact-preview.ts`
+- [x] T115 [US7] Implement explicit Platform Operator-authorized standards publish/refresh with retained history and audit provenance in `src/contexts/governance/application/publish-standards.ts`
+- [x] T116 [US7] Implement compliance assessment and report history using `data-model.md` fields `ComplianceReport.id`, `ComplianceReport.module_installation_id`, `ComplianceReport.standards_version`, `ComplianceReport.assessed_at`, `ComplianceReport.violations`, and `ComplianceReport.status`; record `ComplianceTransition` history using only the canonical concepts of module, standards version, prior/new status, and timestamp because the model does not enumerate separate transition field identifiers in `src/contexts/governance/application/compliance-assessment.ts`
+- [x] T117 [US7] Enforce grace only for installations already present when it begins, gate new installations against current standards, and disable affected non-compliant modules/dependents at expiry using `data-model.md` fields `StandardsGrace.standards_version`, `StandardsGrace.started_at`, `StandardsGrace.expires_at`, `ModuleInstallation.installed_at`, `ModuleInstallation.status`, and `ModuleInstallation.standards_grace_id` in `src/contexts/governance/application/standards-lifecycle.ts`
 
 ## Phase 16: User Story 8 - Developer Accesses Developer Portal for Documentation and Examples (Priority: P2)
 
