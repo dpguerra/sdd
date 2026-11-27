@@ -51,16 +51,35 @@ export function validateEventUpgradeCompatibility(
 
 export function evaluateOptionalModuleFailure(
   failedModuleId: string,
-  dependents: readonly string[],
+  dependencyGraph: Readonly<Record<string, readonly string[]>>,
 ): readonly string[] {
   if (!failedModuleId.trim()) {
     throw new ValidationError('Failed module id is required.');
   }
+  if (
+    !(failedModuleId in dependencyGraph) &&
+    !Object.values(dependencyGraph).some((dependencies) =>
+      dependencies.includes(failedModuleId),
+    )
+  ) {
+    throw new ValidationError('Unknown failed module id.');
+  }
+  const unavailable = new Set<string>([failedModuleId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [moduleId, dependencies] of Object.entries(dependencyGraph)) {
+      if (
+        !unavailable.has(moduleId) &&
+        dependencies.some((dependency) => unavailable.has(dependency))
+      ) {
+        unavailable.add(moduleId);
+        changed = true;
+      }
+    }
+  }
   return Object.freeze(
-    dependents.filter(
-      (dependent) =>
-        dependent === failedModuleId || dependent.trim().length > 0,
-    ),
+    [...unavailable].filter((moduleId) => moduleId !== 'core').sort(),
   );
 }
 

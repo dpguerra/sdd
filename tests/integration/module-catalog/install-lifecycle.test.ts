@@ -123,12 +123,24 @@ describe('US5 install lifecycle', () => {
   });
 
   it('unavailability contains the failed optional module and dependents', () => {
-    expect(
-      evaluateOptionalModuleFailure('optional-a', [
-        'optional-a',
-        'dependent-b',
-      ]),
-    ).toEqual(['optional-a', 'dependent-b']);
+    const graph = {
+      core: [],
+      'optional-a': [],
+      'dependent-b': ['optional-a'],
+      'dependent-c': ['dependent-b'],
+      unrelated: [],
+    };
+    expect(evaluateOptionalModuleFailure('optional-a', graph)).toEqual([
+      'dependent-b',
+      'dependent-c',
+      'optional-a',
+    ]);
+    expect(evaluateOptionalModuleFailure('unrelated', graph)).toEqual([
+      'unrelated',
+    ]);
+    expect(() => evaluateOptionalModuleFailure('unknown', graph)).toThrow(
+      /Unknown failed module id/,
+    );
   });
 
   it('revocation remains pending while governed deliveries require draining', () => {
