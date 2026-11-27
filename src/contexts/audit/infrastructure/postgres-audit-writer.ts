@@ -17,7 +17,7 @@ export class PostgresAuditWriter implements AuditWriter {
         ${evidence.actorType ?? 'user'}, ${evidence.actorId}, ${evidence.action},
         ${evidence.targetType ?? 'unknown'}, ${evidence.targetId}, ${evidence.occurredAt}::timestamptz,
         ${evidence.reason ?? null}, ${evidence.correlationId},
-        ${evidence.scope.kind === 'tenant' ? evidence.scope.tenantId : null},
+        ${null},
         ${null}, ${null}, ${null}
       )
     `);

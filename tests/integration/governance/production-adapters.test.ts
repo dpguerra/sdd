@@ -1,0 +1,233 @@
+import { readFileSync } from 'node:fs';
+import pg from 'pg';
+import { PrismaClient } from '@prisma/client';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PostgresTenantRepository } from '../../../src/contexts/tenant/infrastructure/postgres-tenant-repository';
+import { PostgresIdentityRepository } from '../../../src/contexts/identity-access/infrastructure/postgres-identity-repository';
+import { PostgresSessionStatus } from '../../../src/contexts/identity-access/infrastructure/postgres-session-status';
+import { PostgresAuditWriter } from '../../../src/contexts/audit/infrastructure/postgres-audit-writer';
+import { PostgresTenantConfigurationRepository } from '../../../src/contexts/configuration/infrastructure/postgres-tenant-settings';
+import { PostgresOutboxAdapter, PostgresInboxAdapter } from '../../../src/contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters';
+import { PostgresChildProvisioningStore } from '../../../src/contexts/tenant/infrastructure/postgres-child-provisioning-store';
+import { createTenant } from '../../../src/contexts/tenant/domain/tenant';
+import { createTenantUser } from '../../../src/contexts/identity-access/domain/user-role';
+
+const connectionString =
+  process.env.PHASE3_DATABASE_URL ??
+  'postgres://postgres:phase3test@127.0.0.1:54329/platform_phase3';
+const pool = new pg.Pool({ connectionString, max: 8 });
+
+let prisma: PrismaClient;
+
+beforeAll(async () => {
+  for (const file of [
+    'migrations/tenant/001-tenant-boundary.sql',
+    'migrations/identity/001-identity-boundary.sql',
+    'migrations/audit/001-audit-boundary.sql',
+    'migrations/configuration/001-configuration-boundary.sql',
+    'migrations/event-bus/001-event-boundary.sql',
+    'migrations/roles.sql',
+  ]) {
+    await pool.query(readFileSync(file, 'utf8'));
+  }
+  prisma = new PrismaClient({
+    datasources: { db: { url: connectionString } },
+  });
+});
+
+afterAll(async () => {
+  await prisma?.$disconnect();
+  await pool.end();
+});
+
+describe('production PostgreSQL adapter gate evidence', () => {
+  it('G-PERSIST-001/002 tenant, identity, audit and configuration adapters stay in their owner schemas', async () => {
+    const tenantAdapter = new PostgresTenantRepository(prisma);
+    const tenant = createTenant({
+      id: 'adapter-tenant-a',
+      name: 'Adapter Tenant A',
+      slug: 'adapter-tenant-a',
+      parentTenantId: null,
+      isolationRoot: 'adapter-root-a',
+      createdAt: '2026-11-27T00:00:00Z',
+    });
+    await expect(
+      tenantAdapter.createWithUniqueSlug(
+        { kind: 'platform' },
+        tenant,
+      ),
+    ).resolves.toMatchObject({ outcome: 'created' });
+
+    const identityAdapter = new PostgresIdentityRepository(prisma);
+    const user = createTenantUser({
+      id: 'adapter-user-a',
+      tenantId: tenant.id,
+      email: 'adapter@example.com',
+      displayName: 'Adapter User',
+      passwordHash: 'hash',
+      now: '2026-11-27T00:00:00Z',
+    });
+    await expect(
+      identityAdapter.createTenantUser(tenant.id, user),
+    ).resolves.toMatchObject({ outcome: 'created' });
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('SET LOCAL ROLE tenant_role');
+      await expect(
+        client.query('SELECT * FROM identity.users LIMIT 1'),
+      ).rejects.toMatchObject({ code: '42501' });
+      await client.query('ROLLBACK');
+    } finally {
+      client.release();
+    }
+
+    const auditAdapter = new PostgresAuditWriter(prisma);
+    await auditAdapter.append({
+      eventId: 'adapter-audit-a',
+      occurredAt: '2026-11-27T00:00:00Z',
+      actorType: 'user',
+      actorId: 'adapter-user-a',
+      action: 'tenant.update',
+      targetType: 'tenant',
+      targetId: tenant.id,
+      correlationId: 'adapter-correlation-a',
+      traceId: 'adapter-trace-a',
+      scope: { kind: 'tenant', tenantId: tenant.id },
+      outcome: 'accepted',
+      reason: '[REDACTED]',
+    });
+
+    const configurationAdapter = new PostgresTenantConfigurationRepository(prisma);
+    await configurationAdapter.upsert(
+      { kind: 'tenant', tenantId: tenant.id },
+      {
+        key: 'smtp.password',
+        source: 'database',
+        scope: { kind: 'tenant', tenantId: tenant.id },
+        content: {
+          kind: 'secret',
+          secretReference: 'secret://smtp/password:v2',
+        },
+      },
+    );
+    const configs = await configurationAdapter.list({
+      kind: 'tenant',
+      tenantId: tenant.id,
+    });
+    expect(configs[0]?.content).toEqual({
+      kind: 'secret',
+      secretReference: 'secret://smtp/password:v2',
+    });
+  });
+
+  it('G-IDENTITY-001 production repository enforces uniqueness and fail-closed session status', async () => {
+    const tenantAdapter = new PostgresTenantRepository(prisma);
+    await tenantAdapter.createWithUniqueSlug(
+      { kind: 'platform' },
+      createTenant({
+        id: 'identity-adapter-tenant',
+        name: 'Identity Adapter',
+        slug: 'identity-adapter',
+        parentTenantId: null,
+        isolationRoot: 'identity-root',
+        createdAt: '2026-11-27T00:00:00Z',
+      }),
+    );
+    const identityAdapter = new PostgresIdentityRepository(prisma);
+    const userA = createTenantUser({
+      id: 'identity-adapter-user-a',
+      tenantId: 'identity-adapter-tenant',
+      email: 'Identity@Example.COM',
+      displayName: 'Identity A',
+      passwordHash: 'hash',
+      now: '2026-11-27T00:00:00Z',
+    });
+    await expect(
+      identityAdapter.createTenantUser('identity-adapter-tenant', userA),
+    ).resolves.toMatchObject({ outcome: 'created' });
+    await expect(
+      identityAdapter.createTenantUser(
+        'identity-adapter-tenant',
+        createTenantUser({
+          id: 'identity-adapter-user-b',
+          tenantId: 'identity-adapter-tenant',
+          email: 'identity@example.com',
+          displayName: 'Identity B',
+          passwordHash: 'PLAINTEXT-SECRET-7f3a',
+          now: '2026-11-27T00:00:01Z',
+        }),
+      ),
+    ).resolves.toMatchObject({ outcome: 'email_conflict' });
+
+    const sessionAdapter = new PostgresSessionStatus(prisma);
+    await expect(
+      sessionAdapter.getStatus('missing-session-marker'),
+    ).resolves.toMatchObject({ status: 'revoked' });
+  });
+
+  it('G-PERSIST-004 production child store replays exact identity and conflicts on changed fingerprint', async () => {
+    const store = new PostgresChildProvisioningStore(prisma);
+    const record = {
+      requestId: 'adapter-request-a',
+      parentTenantId: 'identity-adapter-tenant',
+      requesterUserId: 'identity-adapter-user-a',
+      proposedName: 'Adapter Child',
+      proposedSlug: 'adapter-child',
+      idempotencyKey: 'adapter-idem-a',
+      idempotencyIdentity: 'fingerprint-a',
+      status: 'received' as const,
+      creationAuthorized: false as const,
+      submittedAt: '2026-11-27T00:00:00Z',
+      correlationId: 'adapter-correlation',
+      traceId: 'adapter-trace',
+      version: 1,
+      classification: 'internal',
+      auditReference: 'adapter-audit',
+    };
+    await expect(store.submit(record)).resolves.toMatchObject({ outcome: 'accepted' });
+    await expect(store.submit(record)).resolves.toMatchObject({ outcome: 'replay' });
+    await expect(
+      store.submit({ ...record, idempotencyIdentity: 'PLAINTEXT-SECRET-7f3a' }),
+    ).resolves.toMatchObject({ outcome: 'conflict' });
+  });
+
+  it('G-PERSIST-004 production outbox and inbox preserve commit, dedupe and tenant scope', async () => {
+    const outbox = new PostgresOutboxAdapter(prisma);
+    const inbox = new PostgresInboxAdapter(prisma);
+    await outbox.append({
+      id: 'adapter-outbox-a',
+      eventId: 'adapter-event-a',
+      tenantId: 'identity-adapter-tenant',
+      createdAt: '2026-11-27T00:00:00Z',
+      status: 'pending',
+      attemptCount: 0,
+      publishedAt: null,
+      payload: { tenantId: 'identity-adapter-tenant', eventId: 'adapter-event-a' },
+    });
+    const claimed = await outbox.claimNextPending();
+    expect(claimed?.eventId).toBe('adapter-event-a');
+    await outbox.markPublished('adapter-outbox-a', '2026-11-27T00:00:01Z');
+    await expect(
+      inbox.recordProcessed({
+        subscriptionId: 'adapter-subscription-a',
+        subscriberModuleId: 'module-a',
+        eventId: 'adapter-event-a',
+        tenantId: 'identity-adapter-tenant',
+        processedAt: '2026-11-27T00:00:02Z',
+        effectReference: 'effect-a',
+      }),
+    ).resolves.toBe('recorded');
+    await expect(
+      inbox.recordProcessed({
+        subscriptionId: 'adapter-subscription-a',
+        subscriberModuleId: 'module-a',
+        eventId: 'adapter-event-a',
+        tenantId: 'identity-adapter-tenant',
+        processedAt: '2026-11-27T00:00:03Z',
+        effectReference: 'effect-a',
+      }),
+    ).resolves.toBe('recorded');
+  });
+});

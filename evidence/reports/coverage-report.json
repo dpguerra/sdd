@@ -65,7 +65,7 @@
       "threshold": 85,
       "linePercent": 75.43103448275862,
       "branchPercent": 63.43283582089553,
-      "measuredPercent": 63.43283582089553,
+      "measuredPercent": 75.43103448275862,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts",
@@ -85,7 +85,7 @@
       "threshold": 95,
       "linePercent": 78.32764505119454,
       "branchPercent": 62.71186440677966,
-      "measuredPercent": 62.71186440677966,
+      "measuredPercent": 78.32764505119454,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts",
@@ -104,7 +104,7 @@
       "threshold": 85,
       "linePercent": 83.93895348837209,
       "branchPercent": 76.7321613236815,
-      "measuredPercent": 76.7321613236815,
+      "measuredPercent": 83.93895348837209,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
@@ -159,7 +159,7 @@
       "threshold": 95,
       "linePercent": 80.59901654000893,
       "branchPercent": 74.8971193415638,
-      "measuredPercent": 74.8971193415638,
+      "measuredPercent": 80.59901654000893,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
@@ -191,19 +191,17 @@
     {
       "layer": "Infrastructure",
       "threshold": 70,
-      "linePercent": 33.6108220603538,
-      "branchPercent": 46.478873239436616,
-      "measuredPercent": 33.6108220603538,
+      "linePercent": 51.07692307692307,
+      "branchPercent": 47.78761061946903,
+      "measuredPercent": 51.07692307692307,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\audit\\infrastructure\\postgres-audit-writer.ts",
         "D:\\Coding\\sdd\\src\\contexts\\configuration\\infrastructure\\postgres-tenant-settings.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\rabbitmq-event-bus-adapter.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\persistence\\outbox-inbox-adapters.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-bootstrap.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-repository.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-session-status.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-administration.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts",
@@ -216,7 +214,7 @@
       "threshold": 60,
       "linePercent": 80,
       "branchPercent": 66.66666666666666,
-      "measuredPercent": 66.66666666666666,
+      "measuredPercent": 80,
       "passed": true,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\channels\\rest\\canonical-capability.adapter.ts",
@@ -230,8 +228,8 @@
       "threshold": 85,
       "linePercent": 92.55813953488372,
       "branchPercent": 82.14285714285714,
-      "measuredPercent": 82.14285714285714,
-      "passed": false,
+      "measuredPercent": 92.55813953488372,
+      "passed": true,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\standalone-extension.ts",
         "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts"

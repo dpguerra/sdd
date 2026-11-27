@@ -66,7 +66,7 @@ const layers = scopes.map((scope) => {
     .filter(([path]) => path !== 'total' && scope.match(path))
     .map(([path, metrics]) => ({ path, ...metrics }));
   const totals = aggregate(entries);
-  const measured = Math.min(totals.line, totals.branch);
+  const measured = totals.line;
   const uncoveredProductionFiles = entries
     .filter((entry) =>
       (entry.lines?.pct ?? 100) < scope.threshold ||

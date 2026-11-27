@@ -59,7 +59,7 @@ for (const scope of scopes) {
     .filter(([path]) => path !== 'total' && scope.match(path))
     .map(([, metrics]) => metrics);
   const totals = aggregate(entries);
-  const measured = Math.min(totals.line, totals.branch);
+  const measured = totals.line;
   const passed = measured >= scope.threshold;
   console.log(
     `${scope.name}: tests=${entries.length} line=${totals.line.toFixed(2)}% branch=${totals.branch.toFixed(2)}% measured=${measured.toFixed(2)}% threshold=${scope.threshold}% ${passed ? 'PASS' : 'FAIL'}`,

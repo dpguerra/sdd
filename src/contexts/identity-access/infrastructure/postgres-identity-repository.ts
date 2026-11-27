@@ -41,6 +41,20 @@ export class PostgresIdentityRepository implements IdentityRepository {
       ) {
         return { outcome: 'email_conflict' };
       }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2010'
+      ) {
+        const meta = error.meta;
+        if (
+          typeof meta === 'object' &&
+          meta !== null &&
+          'code' in meta &&
+          meta.code === '23505'
+        ) {
+          return { outcome: 'email_conflict' };
+        }
+      }
       throw error;
     }
   }
