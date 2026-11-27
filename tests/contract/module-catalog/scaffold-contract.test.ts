@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
+import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { moduleTemplate } from '../../../src/contexts/module-catalog/infrastructure/templates/module-template';
 
@@ -65,6 +66,38 @@ describe('generated module contract declarations', () => {
     expect(event.event_id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
+  });
+
+  it('validates the generated Integration Event placeholder against the existing YAML schema', () => {
+    const document = load(
+      readFileSync(
+        'specs/001-platform-core-foundation/contracts/integration-events-v1.yaml',
+        'utf8',
+      ),
+    );
+    if (
+      typeof document !== 'object' ||
+      document === null ||
+      Array.isArray(document)
+    ) {
+      throw new TypeError(
+        'Integration Event YAML must contain an object schema.',
+      );
+    }
+    const declaration = moduleTemplate({
+      moduleId: 'orders',
+      moduleName: 'Orders',
+      standardsVersion: '1.0.0',
+      manifestReference: 'urn:module:orders:1.0.0',
+    }).find((file) =>
+      file.relativePath.endsWith('integration-event-placeholder.json'),
+    );
+    const ajv = new Ajv2020({ allErrors: true, strictTypes: false });
+    addFormats(ajv);
+    expect(ajv.validateSchema(document)).toBe(true);
+    expect(
+      ajv.validate(document, JSON.parse(declaration?.content ?? '{}')),
+    ).toBe(true);
   });
 
   it('allows optional synchronous capability declarations without forcing them', () => {

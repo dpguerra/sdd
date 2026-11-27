@@ -7,11 +7,13 @@ import {
 } from '@nestjs/platform-fastify';
 import { registerContexts } from './shared/application/composition/register-contexts';
 import { ValidationError } from './shared/application/errors/error-hierarchy';
+import { parseEventDeliveryPolicy } from './contexts/event-bus/application/delivery-policy';
 
 @Module({})
 class PlatformRootModule {}
 
 export async function bootstrap(): Promise<NestFastifyApplication> {
+  parseEventDeliveryPolicy(process.env.EVENT_DELIVERY_POLICY);
   const rawPort = process.env.PORT ?? '3000';
   if (
     !/^\d+$/.test(rawPort) ||

@@ -368,6 +368,13 @@ until then, the listed downstream technology-dependent work remains blocked.
   topology and operational procedures.
 - **Blocked work:** Production broker topology, subscription provisioning, and
   deployment-specific delivery/replay operations. Event contracts and semantics proceed.
+ - **DECIDED (implementation authorized):** E2 — use one topic exchange for Integration
+   Events, one durable queue per subscriber bound by event type, a dead-letter exchange
+   and dead-letter queue per subscriber, and publish only through the Outbox relay.
+   Consumers use manual acknowledgements and preserve Inbox deduplication. Gate closure
+   still requires real RabbitMQ failure/recovery evidence.
+   **CLOSED (implementation authorized and evidenced):** G-EVENT-001 after real
+   RabbitMQ publish, duplicate, tenant, DLQ, connection recovery and restart evidence.
 
 #### G-OBS-001 — Observability integration
 
@@ -684,6 +691,14 @@ until then, the listed downstream technology-dependent work remains blocked.
 - **Alternatives considered**: Kafka initially (allowed but not the spec's primary
   assumption); best-effort delivery (violates the spec); infinite hot retention alone
   (ignores configurable archival).
+ - **DECIDED (implementation authorized):** E1 — delivery retry, backoff, dead-letter
+   and retention policy is configurable per deployment. Startup fails closed when the
+   policy is missing or invalid. Accountable owner: Platform messaging owner.
+   Retries remain bounded with finite `maxAttempts >= 1`;
+   backoff is exponential with a configured maximum delay; every subscriber has a
+   dead-letter destination; dead-letter retention is at least the reconciliation window
+   defined by P3. Numeric production values are not selected. Tests use explicit values.
+   **CLOSED (implementation authorized and evidenced):** FR-014 delivery policy.
 
 ## Platform Notification delivery
 

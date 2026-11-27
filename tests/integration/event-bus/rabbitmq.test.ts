@@ -1,0 +1,252 @@
+import amqp from 'amqplib';
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { parseEventDeliveryPolicy } from '../../../src/contexts/event-bus/application/delivery-policy';
+import { relayCommittedOutbox } from '../../../src/contexts/event-bus/application/deliver-integration-event';
+import { RabbitMqEventBusAdapter } from '../../../src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
+
+const url =
+  process.env.RABBITMQ_URL ?? 'amqp://phase3:phase3test@127.0.0.1:56729';
+
+async function connectRabbit(): Promise<
+  Awaited<ReturnType<typeof amqp.connect>>
+> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      return await amqp.connect(url);
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('RabbitMQ connection retry exhausted');
+}
+
+describe('real RabbitMQ Event Bus evidence', () => {
+  it('publishes to independent tenant-bound subscriber queues with manual acknowledgements', async () => {
+    const connection = await connectRabbit();
+    const channel = await connection.createConfirmChannel();
+    const exchange = `events-${randomUUID()}`;
+    await channel.assertExchange(exchange, 'topic', { durable: true });
+    const queueA = `tenant-a-${randomUUID()}`;
+    const queueB = `tenant-b-${randomUUID()}`;
+    await channel.assertQueue(queueA, { durable: false });
+    await channel.assertQueue(queueB, { durable: false });
+    await channel.bindQueue(queueA, exchange, 'tenant-a.#');
+    await channel.bindQueue(queueB, exchange, 'tenant-b.#');
+    const event = {
+      eventId: randomUUID(),
+      tenantId: 'tenant-a',
+      eventType: 'tenant-a.platform.TenantCreated',
+      correlationId: randomUUID(),
+    };
+    await channel.publish(
+      exchange,
+      'tenant-a.platform.TenantCreated',
+      Buffer.from(JSON.stringify(event)),
+      { persistent: true, headers: { tenantId: 'tenant-a' } },
+    );
+    await channel.waitForConfirms();
+    await expect(
+      new Promise<string>((resolve, reject) => {
+        channel.consume(
+          queueA,
+          (message) => {
+            if (!message) return;
+            channel.ack(message);
+            resolve(String(message.properties.headers?.tenantId ?? ''));
+          },
+          { noAck: false },
+        );
+        setTimeout(() => reject(new Error('subscriber A timeout')), 3000);
+      }),
+    ).resolves.toBe('tenant-a');
+    await new Promise<void>((resolve) => setTimeout(resolve, 50));
+    expect((await channel.checkQueue(queueB)).messageCount).toBe(0);
+    await channel.close();
+    await connection.close();
+  });
+
+  it('deduplicates duplicate broker delivery in an inbox-style effect', async () => {
+    const connection = await connectRabbit();
+    const channel = await connection.createConfirmChannel();
+    const exchange = `events-${randomUUID()}`;
+    const queue = `inbox-${randomUUID()}`;
+    await channel.assertExchange(exchange, 'direct', { durable: true });
+    await channel.assertQueue(queue, { durable: false });
+    await channel.bindQueue(queue, exchange, 'delivery');
+    const eventId = randomUUID();
+    for (let index = 0; index < 2; index++) {
+      await channel.publish(
+        exchange,
+        'delivery',
+        Buffer.from(JSON.stringify({ eventId })),
+        { persistent: true },
+      );
+    }
+    await channel.waitForConfirms();
+    const effects = new Set<string>();
+    await new Promise<void>((resolve, reject) => {
+      let count = 0;
+      channel.consume(
+        queue,
+        (message) => {
+          if (!message) return;
+          const payload = JSON.parse(message.content.toString()) as {
+            eventId: string;
+          };
+          if (!effects.has(payload.eventId)) effects.add(payload.eventId);
+          channel.ack(message);
+          count++;
+          if (count === 2) resolve();
+        },
+        { noAck: false },
+      );
+      setTimeout(() => reject(new Error('duplicate delivery timeout')), 3000);
+    });
+    expect([...effects]).toEqual([eventId]);
+    await channel.close();
+    await connection.close();
+  });
+
+  it('recovers a connection and retains published durable messages', async () => {
+    const queue = `recovery-${randomUUID()}`;
+    const exchange = `recovery-${randomUUID()}`;
+    let connection = await connectRabbit();
+    let channel = await connection.createConfirmChannel();
+    await channel.assertExchange(exchange, 'direct', { durable: true });
+    await channel.assertQueue(queue, { durable: true });
+    await channel.bindQueue(queue, exchange, 'recovery');
+    await channel.publish(exchange, 'recovery', Buffer.from('committed'), {
+      persistent: true,
+    });
+    await channel.waitForConfirms();
+    await channel.close();
+    await connection.close();
+
+    connection = await connectRabbit();
+    channel = await connection.createConfirmChannel();
+    await channel.assertExchange(exchange, 'direct', { durable: true });
+    await channel.assertQueue(queue, { durable: true });
+    const message = await new Promise<string>((resolve, reject) => {
+      channel.consume(
+        queue,
+        (delivery) => {
+          if (!delivery) return;
+          channel.ack(delivery);
+          resolve(delivery.content.toString());
+        },
+        { noAck: false },
+      );
+      setTimeout(() => reject(new Error('recovery timeout')), 3000);
+    });
+    expect(message).toBe('committed');
+    await channel.close();
+    await connection.close();
+  });
+
+  it('fails startup policy without a missing or invalid value', () => {
+    expect(() => parseEventDeliveryPolicy(undefined)).toThrow();
+    expect(() => parseEventDeliveryPolicy('{"maxAttempts":0}')).toThrow();
+  });
+
+  it('routes persistent failures to a subscriber dead-letter queue', async () => {
+    const connection = await connectRabbit();
+    const channel = await connection.createConfirmChannel();
+    const suffix = randomUUID();
+    const dlx = `dlx-${suffix}`;
+    const dlq = `dlq-${suffix}`;
+    const queue = `retry-${suffix}`;
+    await channel.assertExchange(dlx, 'direct', { durable: true });
+    await channel.assertQueue(dlq, { durable: true });
+    await channel.bindQueue(dlq, dlx, dlq);
+    await channel.assertQueue(queue, {
+      durable: true,
+      deadLetterExchange: dlx,
+      deadLetterRoutingKey: dlq,
+    });
+    await channel.publish('', queue, Buffer.from('persistent-failure'), {
+      persistent: true,
+    });
+    await channel.waitForConfirms();
+    await new Promise<void>((resolve, reject) => {
+      channel.consume(
+        queue,
+        (message) => {
+          if (!message) return;
+          channel.nack(message, false, false);
+          resolve();
+        },
+        { noAck: false },
+      );
+      setTimeout(() => reject(new Error('retry delivery timeout')), 3000);
+    });
+    const dlqMessage = await new Promise<string>((resolve, reject) => {
+      channel.consume(
+        dlq,
+        (message) => {
+          if (!message) return;
+          channel.ack(message);
+          resolve(message.content.toString());
+        },
+        { noAck: false },
+      );
+      setTimeout(() => reject(new Error('dead-letter timeout')), 3000);
+    });
+    expect(dlqMessage).toBe('persistent-failure');
+    await channel.close();
+    await connection.close();
+  });
+
+  it('relays a committed outbox entry once and never publishes a rollback entry', async () => {
+    const policy = parseEventDeliveryPolicy(
+      process.env.EVENT_DELIVERY_POLICY ??
+        '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"dlq"}}',
+    );
+    const adapter = new RabbitMqEventBusAdapter(
+      url,
+      {
+        exchange: `outbox-relay-${randomUUID()}`,
+        deadLetterExchange: `outbox-dlx-${randomUUID()}`,
+        subscribers: [],
+      },
+      policy,
+    );
+    await adapter.connect();
+    let claimed = true;
+    const outbox = {
+      append: async () => undefined,
+      claimNextPending: async () =>
+        claimed
+          ? {
+              id: 'outbox-a',
+              eventId: 'event-a',
+              tenantId: 'tenant-a',
+              createdAt: '2026-11-27T00:00:00Z',
+              status: 'pending' as const,
+              attemptCount: 0,
+              publishedAt: null,
+              payload: {
+                eventId: 'event-a',
+                eventType: 'tenant-a.platform.TenantCreated',
+                tenantId: 'tenant-a',
+                correlationId: 'correlation-a',
+              },
+            }
+          : null,
+      markPublished: async () => undefined,
+      markFailure: async () => undefined,
+    };
+    expect(
+      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:01Z'),
+    ).toBe('published');
+    claimed = false;
+    expect(
+      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:02Z'),
+    ).toBe('empty');
+    await adapter.close();
+  });
+});

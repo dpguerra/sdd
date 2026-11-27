@@ -12,6 +12,9 @@ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'configuration_role') THEN
     CREATE ROLE configuration_role NOLOGIN;
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'event_bus_role') THEN
+    CREATE ROLE event_bus_role NOLOGIN;
+  END IF;
 END $$;
 
 GRANT USAGE ON SCHEMA tenant TO tenant_role;
@@ -29,3 +32,7 @@ REVOKE ALL ON SCHEMA tenant, identity, configuration FROM audit_role;
 GRANT USAGE ON SCHEMA configuration TO configuration_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA configuration TO configuration_role;
 REVOKE ALL ON SCHEMA tenant, identity, audit FROM configuration_role;
+
+GRANT USAGE ON SCHEMA event_bus TO event_bus_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA event_bus TO event_bus_role;
+REVOKE ALL ON SCHEMA tenant, identity, audit, configuration FROM event_bus_role;

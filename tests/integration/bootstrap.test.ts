@@ -1,15 +1,25 @@
 import { createServer } from 'node:net';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bootstrap } from '../../src/main';
 import { ValidationError } from '../../src/shared/application/errors/error-hierarchy';
 
 const originalPort = process.env.PORT;
+const originalPolicy = process.env.EVENT_DELIVERY_POLICY;
+beforeEach(() => {
+  process.env.EVENT_DELIVERY_POLICY =
+    '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}';
+});
 
 afterEach(() => {
   if (originalPort === undefined) {
     delete process.env.PORT;
   } else {
     process.env.PORT = originalPort;
+  }
+  if (originalPolicy === undefined) {
+    delete process.env.EVENT_DELIVERY_POLICY;
+  } else {
+    process.env.EVENT_DELIVERY_POLICY = originalPolicy;
   }
 });
 
@@ -39,5 +49,12 @@ it('starts the Fastify composition root and exposes no unregistered route', asyn
 
 it('rejects invalid listening configuration before startup', async () => {
   process.env.PORT = 'invalid';
+  await expect(bootstrap()).rejects.toThrow(ValidationError);
+});
+
+it('fails closed before startup when delivery policy is missing or invalid', async () => {
+  delete process.env.EVENT_DELIVERY_POLICY;
+  await expect(bootstrap()).rejects.toThrow(ValidationError);
+  process.env.EVENT_DELIVERY_POLICY = '{"maxAttempts":0}';
   await expect(bootstrap()).rejects.toThrow(ValidationError);
 });
