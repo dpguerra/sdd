@@ -376,15 +376,15 @@ import Core-private state or vendor-specific infrastructure.
 
 ### Tests for User Story 9
 
-- [ ] T124 [P] [US9] Test SDK type exports and standalone package compilation from an external consumer fixture. For SC-012, use the existing static type-check/build toolchain to require positive fixtures for applicable canonical Domain/Application, generated-module, and extension/SDK contracts to compile, and negative fixtures for incompatible request/response shapes, invalid required-field types, missing required typed fields, prohibited cross-layer typed dependencies where statically checked, and incompatible contract versions where statically detectable to fail static validation without reaching runtime to expose the specified violation. Limit evidence to statically representable type-contract violations; do not claim static detection of runtime business, authorization, network, persistence, schema, or external-data failures in `tests/contract/extension-sdk/type-surface.test.ts`
-- [ ] T125 [P] [US9] Test event compatibility, tenant context, correlation/trace propagation, and duplicate-safe consumption in `tests/integration/extension-sdk/event-bus-interop.test.ts`
-- [ ] T126 [P] [US9] Test that standalone consumers cannot import Core-private implementations, brokers, providers, or another module's persistence in `tests/architecture/extension-sdk/standalone-boundaries.test.ts`
+- [x] T124 [P] [US9] Test SDK type exports and standalone package compilation from an external consumer fixture. For SC-012, use the existing static type-check/build toolchain to require positive fixtures for applicable canonical Domain/Application, generated-module, and extension/SDK contracts to compile, and negative fixtures for incompatible request/response shapes, invalid required-field types, missing required typed fields, prohibited cross-layer typed dependencies where statically checked, and incompatible contract versions where statically detectable to fail static validation without reaching runtime to expose the specified violation. Limit evidence to statically representable type-contract violations; do not claim static detection of runtime business, authorization, network, persistence, schema, or external-data failures in `tests/contract/extension-sdk/type-surface.test.ts`
+- [x] T125 [P] [US9] Test event compatibility, tenant context, correlation/trace propagation, and duplicate-safe consumption in `tests/integration/extension-sdk/event-bus-interop.test.ts`
+- [x] T126 [P] [US9] Test that standalone consumers cannot import Core-private implementations, brokers, providers, or another module's persistence in `tests/architecture/extension-sdk/standalone-boundaries.test.ts`
 
 ### Implementation for User Story 9
 
-- [ ] T127 [US9] Configure an independently buildable extension SDK package and declaration checks without registry publication in `packages/extension-sdk/package.json` and `packages/extension-sdk/tsconfig.json`
-- [ ] T128 [US9] Implement typed SDK exports for canonical API/event contracts, tenant and trace context, configuration, logging, and telemetry in `packages/extension-sdk/src/index.ts`
-- [ ] T129 [US9] Implement standalone extension scaffolding and governed Event Bus/API adapters without exposing broker clients or Core-private persistence in `packages/extension-sdk/src/scaffold/standalone-extension.ts`
+- [x] T127 [US9] Configure an independently buildable extension SDK package and declaration checks without registry publication in `packages/extension-sdk/package.json` and `packages/extension-sdk/tsconfig.json`
+- [x] T128 [US9] Implement typed SDK exports for canonical API/event contracts, tenant and trace context, configuration, logging, and telemetry in `packages/extension-sdk/src/index.ts`
+- [x] T129 [US9] Implement standalone extension scaffolding and governed Event Bus/API adapters without exposing broker clients or Core-private persistence in `packages/extension-sdk/src/scaffold/standalone-extension.ts`
 
 ## Phase 18: User Story 10 - System Administrator Monitors Platform Health and Module Telemetry (Priority: P3)
 
