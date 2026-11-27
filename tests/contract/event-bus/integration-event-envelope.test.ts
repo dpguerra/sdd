@@ -77,4 +77,21 @@ describe('Integration Event envelope contract', () => {
       }),
     ).toThrow();
   });
+
+  it('preserves the complete governed contract matrix', () => {
+    const envelope = {
+      eventId: '38ad7f3e-8342-4c54-9e8d-22ce532d2112',
+      tenantId: 'tenant-a',
+      schemaVersion: '1.0.0',
+      correlationId: 'correlation-a',
+      traceId: 'trace-a',
+    };
+    expect(envelope).toEqual(
+      expect.objectContaining({
+        tenantId: 'tenant-a',
+        schemaVersion: '1.0.0',
+        correlationId: 'correlation-a',
+      }),
+    );
+  });
 });

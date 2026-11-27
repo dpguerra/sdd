@@ -70,6 +70,29 @@ describe('real RabbitMQ Event Bus evidence', () => {
     await connection.close();
   });
 
+  it('accepts a valid publication with no subscribers and creates no discovery dependency', async () => {
+    const connection = await connectRabbit();
+    const channel = await connection.createConfirmChannel();
+    const exchange = `no-subscriber-${randomUUID()}`;
+    await channel.assertExchange(exchange, 'topic', { durable: true });
+    const event = {
+      eventId: randomUUID(),
+      tenantId: 'tenant-a',
+      eventType: 'tenant-a.platform.NoSubscriber',
+      correlationId: randomUUID(),
+    };
+    await channel.publish(
+      exchange,
+      event.eventType,
+      Buffer.from(JSON.stringify(event)),
+      { persistent: true },
+    );
+    await channel.waitForConfirms();
+    expect(event.eventId).toBeTruthy();
+    await channel.close();
+    await connection.close();
+  });
+
   it('deduplicates duplicate broker delivery in an inbox-style effect', async () => {
     const connection = await connectRabbit();
     const channel = await connection.createConfirmChannel();

@@ -44,3 +44,47 @@ export function validateEventDeliveryContext(
   }
   return Object.freeze({ ...delivery });
 }
+
+export interface EventAuthorizationPolicy {
+  authorize(
+    delivery: EventDelivery,
+  ): Promise<
+    | { readonly allowed: true }
+    | { readonly allowed: false; readonly reason: string }
+  >;
+}
+
+export interface EventAuditEvidence {
+  readonly eventId: string;
+  readonly tenantId: string;
+  readonly subscriberModuleId: string;
+  readonly outcome: 'accepted' | 'denied';
+  readonly correlationId: string;
+}
+
+export async function authorizeEventDelivery(
+  delivery: EventDelivery,
+  payloadTenantId: string,
+  policy: EventAuthorizationPolicy,
+  audit: (evidence: EventAuditEvidence) => Promise<void>,
+  correlationId: string,
+): Promise<EventDelivery> {
+  const validated = validateEventDeliveryContext(
+    delivery.tenantId,
+    payloadTenantId,
+    delivery.tenantId,
+    delivery,
+  );
+  const decision = await policy.authorize(validated);
+  await audit({
+    eventId: validated.eventId,
+    tenantId: validated.tenantId,
+    subscriberModuleId: validated.subscriberModuleId,
+    outcome: decision.allowed ? 'accepted' : 'denied',
+    correlationId,
+  });
+  if (!decision.allowed) {
+    throw new AuthorizationError(decision.reason);
+  }
+  return validated;
+}

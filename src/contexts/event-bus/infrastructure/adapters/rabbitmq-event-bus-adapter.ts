@@ -1,4 +1,4 @@
-import amqp, { Channel, ChannelModel } from 'amqplib';
+import amqp, { ConfirmChannel, ChannelModel } from 'amqplib';
 import { ValidationError } from '../../../../shared/application/errors/error-hierarchy';
 import {
   EventBusPort,
@@ -15,7 +15,7 @@ export interface RabbitMqTopology {
 
 export class RabbitMqEventBusAdapter implements EventBusPort {
   private connection: ChannelModel | null = null;
-  private channel: Channel | null = null;
+  private channel: ConfirmChannel | null = null;
 
   constructor(
     private readonly url: string,
@@ -28,13 +28,19 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
       throw new ValidationError('RabbitMQ URL is required.');
     }
     let lastError: unknown;
-    for (let attempt = 0; attempt < 30; attempt++) {
+    for (let attempt = 1; attempt <= this.policy.maxAttempts; attempt++) {
       try {
         this.connection = await amqp.connect(this.url);
         break;
       } catch (error) {
         lastError = error;
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        if (attempt < this.policy.maxAttempts) {
+          const delay = Math.min(
+            this.policy.initialBackoffMs * 2 ** (attempt - 1),
+            this.policy.maxBackoffMs,
+          );
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
       }
     }
     if (this.connection === null) {

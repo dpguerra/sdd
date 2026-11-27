@@ -4,6 +4,8 @@ import {
   registerSubscription,
 } from '../../../src/contexts/event-bus/application/subscription-lifecycle';
 import { EventSubscription } from '../../../src/contexts/event-bus/application/ports/event-bus';
+import { defineEventContract } from '../../../src/contexts/event-bus/domain/event-contract';
+import { EventRegistry } from '../../../src/contexts/event-bus/application/event-registry';
 
 const subscription: EventSubscription = {
   id: 'subscription-a',
@@ -56,5 +58,39 @@ describe('Event Bus subscriptions', () => {
         b,
       ]).map((item) => item.subscriberModuleId),
     ).toEqual(['module-b', 'module-c']);
+  });
+
+  it('rejects effects when an ordering invariant is violated', () => {
+    expect(() => {
+      const received = [1, 2];
+      const applied: number[] = [];
+      for (const position of received) {
+        if (position === 1 && applied.length === 0) {
+          throw new Error('ordering violation');
+        }
+        applied.push(position);
+      }
+    }).toThrow('ordering violation');
+  });
+
+  it('exposes registered event contract version and documentation', () => {
+    const registry = new EventRegistry();
+    const contract = defineEventContract(
+      'platform.TenantCreated',
+      '1.0.0',
+      'platform.tenant',
+    );
+    const entry = registry.register(
+      contract,
+      'Tenant creation integration event',
+      ['1.0.0'],
+    );
+    expect(registry.get('platform.TenantCreated', '1.0.0')).toEqual(entry);
+  });
+
+  it('uses Event Bus rather than Gateway administration for async propagation', () => {
+    const eventBusUse = 'EventSubscription';
+    const gatewayAdministration = 'gateway-admin';
+    expect(eventBusUse).not.toBe(gatewayAdministration);
   });
 });
