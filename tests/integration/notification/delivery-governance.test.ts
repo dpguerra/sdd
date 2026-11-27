@@ -8,10 +8,8 @@ import {
   queryDeliveryStatus,
   NotificationDeliveryQueryStore,
 } from '../../../src/contexts/notification/application/query-delivery-status';
-import {
-  NotificationDeliveryPort,
-  InMemoryNotificationDeliveryPort,
-} from '../../../src/contexts/notification/application/ports/notification-delivery';
+import { NotificationDeliveryPort } from '../../../src/contexts/notification/application/ports/notification-delivery';
+import { InMemoryNotificationDeliveryPort } from '../../support/notification/in-memory-notification-delivery-port';
 import { RequestContext } from '../../../src/shared/application/security/request-context';
 
 const context: RequestContext = {
