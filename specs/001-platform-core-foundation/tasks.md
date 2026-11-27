@@ -178,15 +178,15 @@ internal deployment addresses.
 
 ### Tests for User Story 12
 
-- [ ] T061 [P] [US12] Test an unchanged consumer against the same supported API version before and after a topology change in `tests/e2e/api-publication/topology-independence.test.ts`
-- [ ] T062 [P] [US12] Test that every actually exposed channel preserves authentication, tenant, policy, validation, error, idempotency, precondition, audit, and trace semantics in `tests/integration/channels/canonical-capability-conformance.test.ts`
+- [x] T061 [P] [US12] Test an unchanged consumer against the same supported API version before and after a topology change in `tests/e2e/api-publication/topology-independence.test.ts`
+- [x] T062 [P] [US12] Test that every actually exposed channel preserves authentication, tenant, policy, validation, error, idempotency, precondition, audit, and trace semantics in `tests/integration/channels/canonical-capability-conformance.test.ts`
 
 ### Implementation for User Story 12
 
-- [ ] T063 [US12] Implement canonical capability resolution through the published contract without exposing internal hosts, ports, service-discovery names, or process boundaries in `src/contexts/api-publication/application/canonical-api-resolution.ts`
-- [ ] T064 [US12] Implement a shared invocation boundary that applies caller context, authorization, tenant scope, policy, validation, idempotency, and preconditions using `data-model.md` fields `IdempotencyRecord.tenant_id`, `IdempotencyRecord.principal_id`, `IdempotencyRecord.operation`, `IdempotencyRecord.idempotency_key`, `IdempotencyRecord.request_fingerprint`, and `IdempotencyRecord.status` in `src/shared/application/canonical-capability-invoker.ts`
-- [ ] T065 [US12] Route the existing REST adapter through the shared invocation boundary and preserve canonical errors and output-safety rules in `src/channels/rest/canonical-capability.adapter.ts`
-- [ ] T066 [US12] Gate channel conformance only for channels that actually expose a capability and do not add absent channels as a requirement in `src/contexts/governance/application/channel-conformance.ts`
+- [x] T063 [US12] Implement canonical capability resolution through the published contract without exposing internal hosts, ports, service-discovery names, or process boundaries in `src/contexts/api-publication/application/canonical-api-resolution.ts`
+- [x] T064 [US12] Implement a shared invocation boundary that applies caller context, authorization, tenant scope, policy, validation, idempotency, and preconditions using `data-model.md` fields `IdempotencyRecord.tenant_id`, `IdempotencyRecord.principal_id`, `IdempotencyRecord.operation`, `IdempotencyRecord.idempotency_key`, `IdempotencyRecord.request_fingerprint`, and `IdempotencyRecord.status` in `src/shared/application/canonical-capability-invoker.ts`
+- [x] T065 [US12] Route the existing REST adapter through the shared invocation boundary and preserve canonical errors and output-safety rules in `src/channels/rest/canonical-capability.adapter.ts`
+- [x] T066 [US12] Gate channel conformance only for channels that actually expose a capability and do not add absent channels as a requirement in `src/contexts/governance/application/channel-conformance.ts`
 
 ## Phase 9: User Story 13 - Module Developer Applies Dependency Inversion (Priority: P1)
 
