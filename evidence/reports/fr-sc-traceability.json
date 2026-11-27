@@ -1,0 +1,1427 @@
+{
+  "generatedBy": "T154",
+  "fr": [
+    {
+      "id": "FR-001",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-002",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-003",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-004",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-005",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-006",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-007",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-008",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-009",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-010",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-011",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-012",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-013",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-014",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-015",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-016",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-017",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-018",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-019",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-020",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-021",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-022",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-023",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-024",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-025",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-026",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-027",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-028",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-029",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-030",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-031",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-032",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-033",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-034",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-035",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-036",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-037",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-038",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-039",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-040",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-041",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-042",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-043",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-044",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-045",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-046",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-047",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-048",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-049",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-050",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-051",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-052",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-053",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-054",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-055",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-056",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-057",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-058",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-059",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-060",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-061",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-062",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-063",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-064",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-065",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-066",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-067",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-068",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-069",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-070",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-071",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-072",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-073",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-074",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-075",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-076",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-077",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-078",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-079",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-080",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-081",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-082",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-083",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-084",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-085",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-086",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-087",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-088",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-089",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-090",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-091",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-092",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-093",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-094",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-095",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-096",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-097",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-098",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-099",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-100",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-101",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-102",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-103",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-104",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-105",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-106",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-107",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-108",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-109",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-110",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-111",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-112",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-113",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-114",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-115",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-116",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-117",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-118",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-119",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-120",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-121",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-122",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-123",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-124",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-125",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-126",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-127",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-128",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-129",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-130",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-131",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-132",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-133",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-134",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-135",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-136",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-137",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-138",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-139",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-140",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-141",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-142",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-143",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-144",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-145",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-146",
+      "status": "CONDITIONAL_NOT_ACTIVATED"
+    },
+    {
+      "id": "FR-147",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-148",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-149",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-150",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-151",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-152",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-153",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-154",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-155",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-156",
+      "status": "COVERED"
+    },
+    {
+      "id": "FR-157",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-158",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-159",
+      "status": "INTENTIONAL_DECISION_GATE"
+    },
+    {
+      "id": "FR-160",
+      "status": "INTENTIONAL_DECISION_GATE"
+    }
+  ],
+  "sc": [
+    {
+      "id": "SC-001",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T015–026",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-002",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T027–035",
+        "T138",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-003",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T036–043",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-004",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T044–053",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-005",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T147"
+      ]
+    },
+    {
+      "id": "SC-006",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016–017",
+        "T020",
+        "T138"
+      ]
+    },
+    {
+      "id": "SC-007",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T028–029",
+        "T032–035",
+        "T138"
+      ]
+    },
+    {
+      "id": "SC-008",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T104–109"
+      ]
+    },
+    {
+      "id": "SC-009",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T110–116",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-010",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T118–122",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-011",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T118–119",
+        "T121",
+        "T141"
+      ]
+    },
+    {
+      "id": "SC-012",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T124–129"
+      ]
+    },
+    {
+      "id": "SC-013",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T097",
+        "T101"
+      ]
+    },
+    {
+      "id": "SC-014",
+      "classification": "OPERATIONAL",
+      "provingTasks": [
+        "T136",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-015",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T024",
+        "T035",
+        "T109",
+        "T100"
+      ]
+    },
+    {
+      "id": "SC-016",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T012",
+        "T130",
+        "T133–134"
+      ]
+    },
+    {
+      "id": "SC-017",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T036–043",
+        "T044–053",
+        "T140"
+      ]
+    },
+    {
+      "id": "SC-018",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T096–103"
+      ]
+    },
+    {
+      "id": "SC-019",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T042",
+        "T110–116",
+        "T147",
+        "T153"
+      ]
+    },
+    {
+      "id": "SC-020",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T044",
+        "T047–053"
+      ]
+    },
+    {
+      "id": "SC-021",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T038",
+        "T067–073",
+        "T146–147"
+      ]
+    },
+    {
+      "id": "SC-022",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T044",
+        "T047",
+        "T139"
+      ]
+    },
+    {
+      "id": "SC-023",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T046",
+        "T050–053"
+      ]
+    },
+    {
+      "id": "SC-024",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T046",
+        "T050–053"
+      ]
+    },
+    {
+      "id": "SC-025",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016–017",
+        "T044–046",
+        "T049",
+        "T053"
+      ]
+    },
+    {
+      "id": "SC-026",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T037–043",
+        "T048",
+        "T056"
+      ]
+    },
+    {
+      "id": "SC-027",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T037",
+        "T056–066"
+      ]
+    },
+    {
+      "id": "SC-028",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T051",
+        "T067–072",
+        "T146"
+      ]
+    },
+    {
+      "id": "SC-029",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T046",
+        "T050–052"
+      ]
+    },
+    {
+      "id": "SC-030",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T012",
+        "T046",
+        "T049–053",
+        "T130–134"
+      ]
+    },
+    {
+      "id": "SC-031",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T044–046"
+      ]
+    },
+    {
+      "id": "SC-032",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T009",
+        "T046",
+        "T061–066"
+      ]
+    },
+    {
+      "id": "SC-033",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T048",
+        "T053",
+        "T062",
+        "T065–066"
+      ]
+    },
+    {
+      "id": "SC-034",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T045",
+        "T048",
+        "T053"
+      ]
+    },
+    {
+      "id": "SC-035",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016–017",
+        "T021",
+        "T024"
+      ]
+    },
+    {
+      "id": "SC-036",
+      "classification": "OPERATIONAL",
+      "provingTasks": [
+        "T136"
+      ]
+    },
+    {
+      "id": "SC-037",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T096",
+        "T100"
+      ]
+    },
+    {
+      "id": "SC-038",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T118",
+        "T120–122",
+        "T141"
+      ]
+    },
+    {
+      "id": "SC-039",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T054–060",
+        "T063–066",
+        "T139",
+        "T151"
+      ]
+    },
+    {
+      "id": "SC-040",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T037",
+        "T054",
+        "T056",
+        "T139",
+        "T151"
+      ]
+    },
+    {
+      "id": "SC-041",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T054",
+        "T056",
+        "T070",
+        "T072"
+      ]
+    },
+    {
+      "id": "SC-042",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T054",
+        "T058–060",
+        "T139",
+        "T151"
+      ]
+    },
+    {
+      "id": "SC-043",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T055",
+        "T012",
+        "T130",
+        "T133–134"
+      ]
+    },
+    {
+      "id": "SC-044",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T062",
+        "T064–068",
+        "T138–139",
+        "T151"
+      ]
+    },
+    {
+      "id": "SC-045",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T038",
+        "T067–072",
+        "T147"
+      ]
+    },
+    {
+      "id": "SC-046",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T067",
+        "T070–072",
+        "T146"
+      ]
+    },
+    {
+      "id": "SC-047",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T067",
+        "T069–072"
+      ]
+    },
+    {
+      "id": "SC-048",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T039",
+        "T043",
+        "T069–072",
+        "T127–129"
+      ]
+    },
+    {
+      "id": "SC-049",
+      "classification": "DOCUMENTARY",
+      "provingTasks": [
+        "T059"
+      ]
+    },
+    {
+      "id": "SC-050",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T061",
+        "T063–066"
+      ]
+    },
+    {
+      "id": "SC-051",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T054–060",
+        "T055"
+      ]
+    },
+    {
+      "id": "SC-052",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-053",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-054",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T146",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-055",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073",
+        "T080",
+        "T084–085",
+        "T146",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-056",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T063–065",
+        "T073–077"
+      ]
+    },
+    {
+      "id": "SC-057",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T074",
+        "T077",
+        "T080",
+        "T131",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-058",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T073–085",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-059",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T061",
+        "T063",
+        "T075–079",
+        "T127–129"
+      ]
+    },
+    {
+      "id": "SC-060",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T074",
+        "T077",
+        "T080",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-061",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T046",
+        "T050",
+        "T052–053",
+        "T078"
+      ]
+    },
+    {
+      "id": "SC-062",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T076",
+        "T083–085"
+      ]
+    },
+    {
+      "id": "SC-063",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-064",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T056",
+        "T069–071",
+        "T139",
+        "T151–152"
+      ]
+    },
+    {
+      "id": "SC-065",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T146",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-066",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T039–043",
+        "T075–079",
+        "T083–085",
+        "T127–129"
+      ]
+    },
+    {
+      "id": "SC-067",
+      "classification": "COMPOSITE",
+      "provingTasks": [
+        "T079",
+        "T084",
+        "T136",
+        "T150"
+      ]
+    },
+    {
+      "id": "SC-068",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T071",
+        "T134",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-069",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T074",
+        "T077",
+        "T080",
+        "T136",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-070",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073–085",
+        "T131",
+        "T134",
+        "T152"
+      ]
+    },
+    {
+      "id": "SC-071",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T073",
+        "T075–076"
+      ]
+    },
+    {
+      "id": "SC-072",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T146"
+      ]
+    },
+    {
+      "id": "SC-073",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T137",
+        "T145"
+      ]
+    },
+    {
+      "id": "SC-074",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T086–093",
+        "T148"
+      ]
+    },
+    {
+      "id": "SC-075",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T087",
+        "T092",
+        "T148"
+      ]
+    },
+    {
+      "id": "SC-076",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T087",
+        "T091–093",
+        "T148"
+      ]
+    },
+    {
+      "id": "SC-077",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T087",
+        "T091",
+        "T148"
+      ]
+    },
+    {
+      "id": "SC-078",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T088–090",
+        "T094",
+        "T149–150"
+      ]
+    },
+    {
+      "id": "SC-079",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T088",
+        "T132",
+        "T149"
+      ]
+    },
+    {
+      "id": "SC-080",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T088",
+        "T132",
+        "T149"
+      ]
+    },
+    {
+      "id": "SC-081",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T088",
+        "T149"
+      ]
+    },
+    {
+      "id": "SC-082",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T087–088",
+        "T148–150"
+      ]
+    },
+    {
+      "id": "SC-083",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T086",
+        "T088",
+        "T094",
+        "T149–150"
+      ]
+    },
+    {
+      "id": "SC-084",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016",
+        "T017",
+        "T025–026"
+      ]
+    },
+    {
+      "id": "SC-085",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016",
+        "T024–026"
+      ]
+    },
+    {
+      "id": "SC-086",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016",
+        "T024–025"
+      ]
+    },
+    {
+      "id": "SC-087",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016–017",
+        "T024–025"
+      ]
+    },
+    {
+      "id": "SC-088",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016",
+        "T025–026"
+      ]
+    },
+    {
+      "id": "SC-089",
+      "classification": "BUILDABLE",
+      "provingTasks": [
+        "T016–017",
+        "T024–026"
+      ]
+    }
+  ]
+}

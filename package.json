@@ -29,6 +29,7 @@
     "test:recovery": "vitest run tests/recovery",
     "test:migration": "vitest run tests/migration",
     "test:governance": "vitest run tests/governance tests/architecture/module-catalog/standards-evolution.test.ts tests/architecture/data-sovereignty/agent-design-refusal.test.ts tests/contract/contracts/contract-validation.test.ts tests/contract/openapi/operation-task-traceability.test.ts tests/security/platform-security.test.ts tests/security/notification tests/integration/module-catalog/standards-evolution-registration.test.ts tests/unit/notification/private-state-certification.test.ts",
+    "generate:phase19-artifacts": "node scripts/generate-phase19-artifacts.mjs",
     "test:notification": "vitest run tests/notification",
     "test:module-certification": "vitest run tests/module-certification"
   },

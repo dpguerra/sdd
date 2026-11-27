@@ -1,0 +1,62 @@
+{
+  "generatedBy": "T137",
+  "method": "repository source-to-test reference inventory; not claimed as line coverage",
+  "layers": [
+    {
+      "layer": "Domain",
+      "threshold": 85,
+      "denominator": 14,
+      "covered": 0,
+      "measured": 0,
+      "passed": false
+    },
+    {
+      "layer": "critical Domain",
+      "threshold": 95,
+      "denominator": 14,
+      "covered": 0,
+      "measured": 0,
+      "passed": false
+    },
+    {
+      "layer": "Application",
+      "threshold": 85,
+      "denominator": 70,
+      "covered": 1,
+      "measured": 1.4285714285714286,
+      "passed": false
+    },
+    {
+      "layer": "critical Application",
+      "threshold": 95,
+      "denominator": 70,
+      "covered": 1,
+      "measured": 1.4285714285714286,
+      "passed": false
+    },
+    {
+      "layer": "Infrastructure",
+      "threshold": 70,
+      "denominator": 14,
+      "covered": 0,
+      "measured": 0,
+      "passed": false
+    },
+    {
+      "layer": "Presentation",
+      "threshold": 60,
+      "denominator": 9,
+      "covered": 0,
+      "measured": 0,
+      "passed": false
+    },
+    {
+      "layer": "generated feature",
+      "threshold": 85,
+      "denominator": 6,
+      "covered": 1,
+      "measured": 16.666666666666664,
+      "passed": false
+    }
+  ]
+}
