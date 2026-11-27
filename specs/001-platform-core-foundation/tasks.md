@@ -199,15 +199,15 @@ without requiring artificial interfaces.
 
 ### Tests for User Story 13
 
-- [ ] T067 [P] [US13] Test valid dependency direction and reject framework, ORM, broker, Gateway, provider, and Infrastructure leakage in `tests/architecture/dependency-direction.test.ts`
-- [ ] T068 [P] [US13] Test that architecture findings identify actionable source boundaries and independently block CI regardless of coverage results in `tests/integration/governance/architecture-certification.test.ts`
+- [x] T067 [P] [US13] Test valid dependency direction and reject framework, ORM, broker, Gateway, provider, and Infrastructure leakage in `tests/architecture/dependency-direction.test.ts`
+- [x] T068 [P] [US13] Test that architecture findings identify actionable source boundaries and independently block CI regardless of coverage results in `tests/integration/governance/architecture-certification.test.ts`
 
 ### Implementation for User Story 13
 
-- [ ] T069 [US13] Define inward-owned capability contracts using `data-model.md` fields `CapabilityPort.id`, `CapabilityPort.owner_inner_layer`, `CapabilityPort.owner_bounded_context_id`, `CapabilityPort.capability_semantics`, `CapabilityPort.operation_contract`, and `CapabilityPort.error_contract` in `src/contexts/governance/domain/capability-port.ts`
-- [ ] T070 [US13] Implement layer-aware dependency certification for inner-layer imports, vendor-shaped ports, and Infrastructure adapter direction in `src/contexts/governance/application/architecture-certification.ts`
-- [ ] T071 [US13] Produce machine-readable findings with source locations, violated boundaries, and remediation guidance in `src/contexts/governance/application/architecture-certification-report.ts`
-- [ ] T072 [US13] Make architecture certification an independent blocking CI gate in `.github/workflows/ci.yml`
+- [x] T069 [US13] Define inward-owned capability contracts using `data-model.md` fields `CapabilityPort.id`, `CapabilityPort.owner_inner_layer`, `CapabilityPort.owner_bounded_context_id`, `CapabilityPort.capability_semantics`, `CapabilityPort.operation_contract`, and `CapabilityPort.error_contract` in `src/contexts/governance/domain/capability-port.ts`
+- [x] T070 [US13] Implement layer-aware dependency certification for inner-layer imports, vendor-shaped ports, and Infrastructure adapter direction in `src/contexts/governance/application/architecture-certification.ts`
+- [x] T071 [US13] Produce machine-readable findings with source locations, violated boundaries, and remediation guidance in `src/contexts/governance/application/architecture-certification-report.ts`
+- [x] T072 [US13] Make architecture certification an independent blocking CI gate in `.github/workflows/ci.yml`
 
 ## Phase 10: User Story 14 - Module Developer Owns and Integrates Private State (Priority: P1)
 

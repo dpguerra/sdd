@@ -19,6 +19,7 @@
     "test:unit": "vitest run tests/unit",
     "test:contract": "vitest run tests/contract",
     "test:architecture": "vitest run tests/architecture",
+    "test:architecture-certification": "vitest run tests/architecture/dependency-direction.test.ts tests/integration/governance/architecture-certification.test.ts",
     "test:integration": "vitest run tests/integration",
     "test:postgres": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1",
     "test:e2e": "vitest run tests/e2e",
