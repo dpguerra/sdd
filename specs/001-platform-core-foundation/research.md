@@ -1,9 +1,433 @@
 # Research: Platform Core Foundation
 
 Planning decisions below interpret [spec.md](./spec.md) under
-[Constitution v2.3.0](../../.specify/memory/constitution.md). They do not authorize
+[Constitution v2.4.0](../../.specify/memory/constitution.md). They do not authorize
 unreviewed modules or weaken tenant isolation. These are local design evaluations,
 not independent performance benchmarks or vendor certification claims.
+
+## Authority and decision status (2026-11-24)
+
+The frozen Constitution and current specification remain authoritative. This register
+distinguishes existing technology constraints from unresolved implementation choices;
+it records no new provider, vendor, physical topology, key-management product, or
+deployment profile.
+
+The existing Constitution names Node.js 22+, TypeScript 5+, NestJS/Fastify, PostgreSQL,
+Prisma, Redis, RabbitMQ as the expected initial broker, OpenTelemetry, and Docker with
+Kubernetes readiness. These are existing constraints, not selections made by this
+planning run. RabbitMQ remains behind the Platform Event Bus contract. PostgreSQL and
+Prisma do not select a physical database/schema/cluster topology or permit cross-context
+data access. Redis does not select key format, tenant namespace, transient-state
+lifecycle, or deployment topology. OpenTelemetry does not select an exporter, backend,
+or vendor. Kubernetes readiness does not select Kubernetes as the deployment platform.
+
+The specification requires effective tenant isolation, not a particular physical
+partition: separate schemas, tenant-qualified keys, or an equivalent may satisfy
+applicable requirements, subject to enforceable ownership and tenant isolation. The
+physical topology, implementation mechanisms, and production deployment profile remain
+gated. Any gate below may close only through its stated evidence and decision owner;
+until then, the listed downstream technology-dependent work remains blocked.
+
+### Persistence, identity, and recovery gates
+
+#### G-PERSIST-001 — Private persistence topology and enforcement
+
+- **Question / owner:** Which physical and logical placement for each context's private
+  state enforces ownership, tenant isolation, migration authority, access attribution,
+  and extraction readiness, including the existing AuditRecord evidence capability?
+  Accountable owner: Platform Architecture / persistence owner, with each affected
+  context data owner responsible for its boundary.
+- **Reviewers:** Security, Operations, and affected bounded-context owners.
+- **Alternatives:** Owner-isolated schemas or databases on shared PostgreSQL
+  infrastructure; separately operated PostgreSQL instances; another topology only if
+  permitted by the frozen Constitution and current specification. Child Provisioning
+  may reference attributable evidence in the existing owner-controlled AuditRecord
+  capability; a separately governed evidence boundary remains an alternative only if
+  required by policy. No topology or audit/evidence store is selected here.
+- **Constraints:** PostgreSQL and Prisma remain existing stack constraints. Each
+  bounded context owns its persistence port, adapters, credentials or equivalent
+  identity, migrations, and authoritative state. No foreign repositories, ORM entities,
+  schemas, privileged credentials, views, or SQL may become an integration contract.
+  Tenant and logical ownership remain enforceable in single- and multi-instance
+  operation; co-location grants no authority. Child Provisioning reuses the existing
+  immutable, secret-free AuditRecord semantics and does not add a competing audit
+  subsystem or select its physical store.
+- **Evidence / stopping condition:** A reviewed isolation/threat model, owner-to-boundary
+  map, access and migration matrix, tenant enforcement proof, multi-instance and
+  extraction assessment, plus architecture/certification tests that reject foreign
+  access. For Child Provisioning, verify attributable evidence for accepted requests,
+  cross-tenant denials, conflicting idempotency reuse, losing terminal actions, and
+  independently evidenced fulfillment, including tenant scope, actor/service,
+  authority, correlation/trace, classification, access, and retention. Stop when each
+  evidence path and boundary is independently verifiable and accepted by its owner.
+- **Blocked work:** Physical provisioning, persistence adapter layout, AuditRecord/
+  evidence adapters and queries for Child Provisioning, migrations, runtime identities,
+  production topology, and topology-dependent certification.
+
+#### G-PERSIST-002 — Migration lifecycle and ownership
+
+- **Question / owner:** How will owners order, apply, validate, recover, and evolve
+  migrations without crossing private-state boundaries? Owner: Each data owner; Platform
+  Architecture owns common rules.
+- **Reviewers:** Operations, Security, and affected context owners.
+- **Alternatives:** Owner-run migrations per private schema/database; coordinated
+  owner-controlled migrations on shared infrastructure; compatible staged evolution
+  with an explicitly governed cutover.
+- **Constraints:** Prisma is an existing ORM constraint but grants no cross-module
+  access. Migration identity and authority remain with the owner. Tenant isolation,
+  sensitive-copy controls, and extraction compatibility survive upgrades and failures.
+- **Evidence / stopping condition:** Versioned migration ownership and ordering are
+  documented; integration/recovery tests prove an owner can migrate and recover its
+  boundary without reading or changing another owner's state. Stop after reviewers
+  accept the failure, compatibility, and rollback/recovery evidence.
+- **Blocked work:** Migration directory/layout, deployment ordering, upgrade/rollback
+  implementation, and migration certification rules.
+
+#### G-PERSIST-003 — Tenant-keyed transient state
+
+- **Question / owner:** Which transient data categories are needed, who owns each, and
+  how are tenant scope, lifetime, invalidation, recovery, and consistency enforced?
+  Owner: Platform Runtime / state owner.
+- **Reviewers:** Security, IAM, Operations, and tenant-isolation reviewers.
+- **Alternatives:** Tenant-qualified Redis keys/namespaces; separately isolated logical
+  spaces; no transient copy where not justified; an equivalent design consistent with
+  the Constitution. Redis is already mandated for applicable caching/session/rate-limit
+  roles; this gate does not select a new cache.
+- **Constraints:** Each state definition records authoritative owner; tenant/platform
+  scope; allowed data categories and classification; authoritative versus derived
+  status; maximum semantic lifetime source (not a universal TTL); invalidation and
+  recovery semantics; observability; and consistency expectations. Missing/invalid
+  context fails closed. Transient state cannot become a cross-tenant access path or a
+  substitute for authoritative state.
+- **Evidence / stopping condition:** A reviewed inventory and key/scope/lifecycle
+  contract, with collision, cross-tenant, invalid-context, expiration, invalidation,
+  recovery, and multi-instance tests. Stop when each applicable state has an owner and
+  its isolation and lifecycle are demonstrated.
+- **Blocked work:** Cache/session/rate-limit key construction, invalidation, persistence
+  and deployment settings, and associated isolation tests.
+
+#### G-PERSIST-004 — Idempotency mechanism and retention
+
+- **Question / owner:** Which owner-controlled mechanism provides deterministic exact
+  replay, conflict on materially different reuse, concurrency safety, and retention
+  through supported asynchronous completion? Accountable owner: Application capability
+  owner, with the persistence owner responsible for storage-boundary input.
+- **Reviewers:** API-contract reviewers, messaging owner, Security, and Operations.
+- **Alternatives:** Private relational idempotency records coordinated with the local
+  transaction; owner-controlled Inbox/processed-event records; another durable
+  owner-controlled mechanism that proves equivalent atomicity. No mechanism is selected
+  here.
+- **Policy input:** Maximum legitimate retry window; maximum reconciliation/recovery
+  window; supported asynchronous completion lifecycle; and applicable audit,
+  classification, privacy, retention, and disposition requirements.
+- **Selection condition:** The owner selects a duration or lifecycle rule at least as
+  long as both the maximum legitimate retry window and maximum reconciliation/recovery
+  window, preserves in-progress protection through completion, and is compatible with
+  all listed policy requirements. No universal duration is selected.
+- **Constraints:** Scope identity by authorized principal, tenant/platform scope, and
+  operation as applicable. Exact replay has no duplicate effect; materially different
+  requests conflict deterministically. Natural idempotency does not require an
+  Idempotency-Key. Publisher Outbox and consumer Inbox remain owner-specific. At-least-
+  once processing is allowed; generic exactly-once effects are not claimed.
+- **Evidence / stopping condition:** Record the accountable owner, policy inputs,
+  selected duration/lifecycle rule, and methodology for establishing the maximum
+  retry and reconciliation/recovery windows. Verify retention against those windows,
+  in-progress completion, and audit/classification/privacy/disposition constraints;
+  test exact replay, deterministic mismatch conflict, and concurrent terminal safety.
+  Stop only when the owner approves the selection and evidence demonstrates the gate
+  conditions.
+- **Blocked work:** Stateful idempotency and replay implementation (including
+  ChildProvisioningRequest), terminal-concurrency implementation, persistence adapters,
+  Outbox/Inbox integration, and corresponding implementation/contract tests.
+
+#### G-PERSIST-005 — Sensitive-data encryption and key management
+
+- **Question / owner:** Which key custody, access, rotation, revocation, recovery, and
+  multi-instance mechanism will meet the mandated AES-256-at-rest outcome? Owner:
+  Security / key-management authority.
+- **Reviewers:** Data owners, Operations, Privacy, and compliance stakeholders where
+  applicable.
+- **Alternatives:** Storage/database-layer encryption; field/application-layer
+  encryption where justified; managed or deployment-managed key custody; layered
+  controls. These remain candidates, not selections.
+- **Constraints:** Applicable sensitive data and every applicable persisted copy
+  preserve AES-256 protection, classification, tenant isolation, access, retention, and
+  disposition. Include primary state, projections, migrations, backups, restore
+  artifacts, exports, archives, analytics, Outbox/Inbox, and persisted dead-letter
+  payloads. Do not prescribe an encryption or key-management product.
+- **Evidence / stopping condition:** Security-reviewed data/key-flow and threat model
+  identifies every protected representation, authorized key use, rotation, revocation,
+  recovery, audit, and failure behavior. Tests or verifiable inspection demonstrate
+  coverage of primary and copied data. Stop when reviewers accept the design and recovery
+  evidence.
+- **Blocked work:** Encryption/key integration, secret references, rotation runbooks,
+  protected backup/export implementation, and security/recovery acceptance.
+
+#### G-PERSIST-006 — Backup, restore, and data recovery
+
+- **Question / owner:** What boundary-aware backup/restore design and evidence meets
+  each deployment's own documented recovery objectives? Owner: Deployment Operations
+  with each data owner.
+- **Reviewers:** Security, affected module owners, and recovery governance.
+- **Alternatives:** Owner-scoped backups; shared-infrastructure backup with verifiable
+  logical-boundary controls; or a combination selected per deployment.
+- **Constraints:** No platform-wide RPO/RTO, topology, retention, approval process, or
+  test cadence is invented. Restores preserve tenant isolation, classification,
+  authorization, AES-256 where required, retention, event obligations, and
+  projection-rebuild/reconciliation behavior.
+- **Evidence / stopping condition:** A named production deployment records measurable
+  objectives, owner, scope, procedure, test type/date, measured outcome, and accepted
+  gaps; a recovery test demonstrates whether its own objectives were met without
+  cross-tenant leakage or loss of outstanding delivery obligations. Stop when the
+  deployment owner accepts the evidence.
+- **Blocked work:** Production backup/restore configuration, recovery procedures,
+  restoration sign-off, and deployment-readiness claims.
+
+#### G-IDENTITY-001 — Session revocation and uniqueness implementation
+
+- **Question / owner:** Which current-status and concurrency-safe mechanisms implement
+  immediate session/user-deactivation revocation and atomic tenant/email uniqueness?
+  Owner: Identity and persistence owners.
+- **Reviewers:** Security, IAM, Operations, and API-contract reviewers.
+- **Alternatives:** Owner-controlled session status with request-time validation;
+  another mechanism with sufficiently current fail-closed checks. For uniqueness,
+  PostgreSQL-enforced comparison keys/constraints or an equivalent atomic owner-bound
+  mechanism. No normalization, revocation store, or propagation mechanism is selected.
+- **Constraints:** Logout invalidates the current session's access and refresh tokens
+  immediately for subsequent requests, without invalidating other sessions. Tenant
+  Admin deactivation invalidates all of that user's sessions, blocks new authentication,
+  and retains the account and audit history. Access fails closed when current status
+  cannot be established. Tenant slug is case-insensitively deployment-unique; email is
+  case-insensitively unique per tenant, with tenant-qualified sign-in.
+- **Evidence / stopping condition:** Concurrency and failure tests prove immediate
+  denial, unaffected other sessions, deactivated-account denial, retained records,
+  missing/stale status fail-closed behavior, and atomic uniqueness under races. Stop
+  when the selected normalization, consistency, failure, recovery, and retention rules
+  are documented and pass tests.
+- **Blocked work:** Session/revocation adapter, user-deactivation implementation,
+  uniqueness enforcement, and associated integration/recovery tests.
+
+### Notification gates
+
+#### G-NOTIF-001 — Provider routing and failover
+
+- **Question / owner:** How should Infrastructure route EMAIL and handle provider
+  unavailability or ambiguous submission? Owner: Platform Notification / Infrastructure.
+- **Reviewers:** Security, Operations, Privacy, and consuming-context owners.
+- **Alternatives:** Single deployment-configured route; governed routing/failover;
+  defer failover until a demonstrated operational need.
+- **Constraints:** EMAIL is the only initial required channel. Providers supply
+  transport facts only. Caller cannot select provider, endpoint, credentials, account,
+  route, or provider-specific fields. Ambiguous post-submit outcomes remain unknown;
+  failover cannot blindly duplicate a possibly accepted delivery. Preserve tenant,
+  classification, correlation/trace, and audit boundaries.
+- **Evidence / stopping condition:** Compare adapter boundary, credential isolation,
+  tenant/config scope, failover behavior, and duplicate risk. Tests reject caller
+  provider choice and false success, and prove safe handling of uncertain outcomes.
+  Stop when an approved deployment policy and evidence define when routing or failover
+  may occur.
+- **Blocked work:** Provider-specific adapters/configuration, routing/failover behavior,
+  and deployment operations. No provider is selected.
+
+#### G-NOTIF-002 — Template rendering mechanism
+
+- **Question / owner:** Which implementation renders immutable, governed
+  NotificationTemplate versions safely? Owner: Platform Notification.
+- **Reviewers:** Security, Privacy, localization, and consuming-context owners.
+- **Alternatives:** An already approved platform rendering capability; a purpose-built
+  constrained renderer; defer engine selection while implementing the provider-neutral
+  template contract.
+- **Constraints:** Validate required, undeclared, and invalid parameters; prevent
+  header/HTML/script/unsafe-URL injection; encode for rendering context; enforce
+  classification, tenant/scope, approved channel/locale and safe action destinations;
+  suppress secrets and unnecessary sensitive data. No template engine is selected.
+- **Evidence / stopping condition:** Security review and positive/negative tests prove
+  parameter, encoding, injection, classification, tenant access, and action URL controls.
+  Stop when rendering semantics are approved independently of the engine.
+- **Blocked work:** Renderer/library selection and engine-specific implementation;
+  canonical template semantics and safety tests are not blocked.
+
+#### G-NOTIF-003 — Optional delivery telemetry
+
+- **Question / owner:** Is any optional open-tracking or channel telemetry necessary,
+  for what purpose, and under which privacy/lifecycle controls? Owner: Notification and
+  Operations.
+- **Reviewers:** Privacy, Security, data governance, and consumers.
+- **Alternatives:** No tracking; retain an operational-only signal; another explicitly
+  governed optional signal.
+- **Constraints:** Open tracking is not required. It proves neither identity, tenant,
+  receipt, reading, approval, acknowledgment, consent, authorization, nor action. It
+  cannot mutate consumer state. If retained, apply minimization, classification, tenant
+  isolation, authorized access, correlation/trace, privacy, retention/disposition.
+  No tracking technology is selected.
+- **Evidence / stopping condition:** Document a demonstrated purpose, necessity,
+  access/retention controls, and negative tests for identity/business-authority/state
+  inference. Stop by approving tightly scoped telemetry or omitting it.
+- **Blocked work:** Tracking technology, telemetry schema/retention, and any
+  provider-specific collection. Core Notification delivery is not blocked.
+
+#### G-NOTIF-004 — Retry, timeout, and retention policy
+
+- **Question / owner:** What deployment/channel policies make retries bounded,
+  observable, attributable, and safe when acceptance is uncertain? Owner: Platform
+  Operations / Notification.
+- **Reviewers:** Security, Privacy, data owners, and consuming contexts.
+- **Alternatives:** Deployment-configured policy; differentiated policy by channel or
+  operational class; conservative policy justified by operational evidence.
+- **Constraints:** No universal retry count, backoff, timeout, or retention period.
+  Exact retries do not create a second obligation; retries do not duplicate consumer
+  business actions. Provider timeout/lost response remains unknown absent evidence.
+  Terminal failure remains queryable. Persisted copies follow existing classification,
+  tenant, AES-256, retention, and disposition governance.
+- **Evidence / stopping condition:** Failure/latency and recovery scenarios prove
+  bounded policy, exact-replay behavior, safe uncertain-outcome handling, terminal
+  failure, and no business-state mutation. Stop when deployment owners approve
+  applicable parameters and operational evidence.
+- **Blocked work:** Numeric deployment settings, provider-specific timeout/retry
+  configuration, and retention implementation. Normative state semantics are not blocked.
+
+#### G-NOTIF-005 — Delivery-outcome Integration Event
+
+- **Question / owner:** Does an independently identified consumer require an
+  asynchronous delivery-outcome event rather than authorized status access? Owner:
+  Notification plus the proposed consuming context.
+- **Reviewers:** Event Bus governance, consumer owner, Security, and Operations.
+- **Alternatives:** No event; a versioned provider-neutral outcome event for a
+  demonstrated consumer requirement.
+- **Constraints:** NotificationIntent is not automatically an Integration Event. A
+  delivery fact cannot become business authority. If justified, use registered/versioned
+  Event Bus governance, tenant/correlation/trace context, at-least-once delivery,
+  idempotent consumers, and no provider-specific payload. Do not introduce a competing
+  messaging subsystem or placeholder event.
+- **Evidence / stopping condition:** Identify a real independent consumer and completed
+  delivery-relevant occurrence, then approve the versioned contract and consumer tests;
+  otherwise record that no delivery-outcome Integration Event is required for the
+  current release. Current specification identifies no independent consumer that
+  requires such an event, so no event is planned for this release.
+- **Blocked work:** Event contract/publication only if a future consumer need is
+  approved; current Notification acceptance and status capabilities are not blocked.
+
+### Platform and deployment gates
+
+#### G-GATEWAY-001 — Gateway product, topology, and adapter
+
+- **Question / owner:** Which Gateway product and control/data-plane deployment
+  topology satisfy the mandated Gateway capability? Owner: Platform Core Architecture.
+- **Reviewers:** Security, Operations/SRE, API/module owners, and governance.
+- **Alternatives:** Mature market product candidates; bespoke implementation only if an
+  ADR demonstrates that available products cannot meet requirements. No product is
+  selected.
+- **Constraints:** Sole governed external business entry; preserve module-owned
+  contracts and extraction; edge acceptance is not application authorization. Application
+  revalidates identity, tenant, policy, and operation, failing closed. On control-plane
+  outage, only last-validated routes for available capabilities may continue; route
+  changes pause and discrepancies are observable/reconciled.
+- **Evidence / stopping condition:** ADR evaluates contract/OpenAPI, declarative
+  configuration, deployment fit, auth/traffic controls, observability, availability,
+  lifecycle automation, upgrades, data/control planes, and coupling. Route-lifecycle,
+  outage, and stale-route denial tests pass. Stop when the owner and reviewers approve
+  the ADR.
+- **Blocked work:** Product-specific adapter/configuration, route lifecycle code, and
+  product-dependent deployment work.
+
+#### G-EVENT-001 — Event Bus broker topology
+
+- **Question / owner:** Which RabbitMQ-backed broker topology and adapter configuration
+  satisfy the existing Event Bus semantics? Owner: Platform messaging owner.
+- **Reviewers:** Event-contract owners, persistence owners, Security, and Operations.
+- **Alternatives:** RabbitMQ deployment/topology alternatives; a future alternative only
+  after an explicit architecture decision and compatibility assessment. No broker
+  product substitution is made here.
+- **Constraints:** RabbitMQ is the expected initial broker under the Constitution.
+  Platform Event Bus remains the only governed cross-module asynchronous mechanism.
+  Outbox, at-least-once delivery, idempotent consumers, tenant context, versioned
+  contracts, no historical replay for new subscriptions, delivery-obligation retention,
+  authorized replay, and observable dead-letter handling remain mandatory.
+- **Evidence / stopping condition:** Integration/failure tests demonstrate durable
+  acceptance, retry/replay, duplicate-safe effects, tenant isolation, and recovery without
+  requiring subscriber availability at publish time. Stop when the owner approves
+  topology and operational procedures.
+- **Blocked work:** Production broker topology, subscription provisioning, and
+  deployment-specific delivery/replay operations. Event contracts and semantics proceed.
+
+#### G-OBS-001 — Observability integration
+
+- **Question / owner:** How will mandated OpenTelemetry, structured logs, metrics, and
+  trace propagation integrate across Gateway, application, adapters, and events? Owner:
+  Platform Core observability owner.
+- **Reviewers:** Security, Privacy, tenant/module owners, and Operations/SRE.
+- **Alternatives:** Deployment-selected collectors, exporters, storage, and alerting
+  integrations; no backend or vendor is selected.
+- **Constraints:** OpenTelemetry and structured observability are existing mandates.
+  Correlation and W3C trace context propagate through applicable request/event flows.
+  Tenant attribution cannot grant cross-tenant visibility; credentials, secrets,
+  unnecessary message content, and unauthorized tenant data are excluded.
+- **Evidence / stopping condition:** End-to-end propagation and access-control tests
+  cover Gateway through Application, Infrastructure and events; review confirms
+  redaction, tenant controls, and failure behavior. Stop when deployment observability
+  policy and evidence are approved.
+- **Blocked work:** Backend/exporter-specific instrumentation, dashboards, alert rules,
+  and deployment runbooks.
+
+#### G-DEPLOY-001 — Deployment capacity and service profile
+
+- **Question / owner:** What workload, concurrency, tenant profile, latency/throughput
+  objectives, availability, saturation limits, and recovery objectives apply to each
+  production deployment? Accountable owner: Deployment/platform operations owner.
+- **Reviewers:** Service owner, data owners, Security, and SRE.
+- **Alternatives:** Deployment-specific profiles; no platform-wide tenant cap, universal
+  throughput target, or recovery objective.
+- **Constraints:** Architecture supports capacity changes without business-domain
+  redesign where feasible. Preserve tenant isolation, multi-instance consistency, and
+  private ownership regardless of profile.
+- **Completion condition:** The accountable owner approves the deployment's applicable
+  expected workload, tenant count/profile, peak and sustained concurrency, throughput
+  objective, latency objective, availability objective, saturation limit, horizontal
+  and vertical scaling assumptions, recovery objectives including RTO/RPO where
+  applicable, measurement methodology, test environment, and acceptance evidence.
+  Targets are deployment-specific; no universal numeric values are invented.
+- **Evidence / stopping condition:** Retain the approved profile, owner approval,
+  measurement/test method and environment, measured capacity/saturation/recovery
+  results, and any accepted gaps. Stop only when measured evidence is compared with
+  the approved profile and the accountable owner accepts the result. One deployment
+  cannot support universal claims.
+- **Blocked work:** Production sizing, scaling settings, implementation or release
+  work dependent on capacity assumptions, capacity/performance claims, and
+  deployment-specific acceptance thresholds remain blocked until profile approval.
+
+#### G-RESILIENCE-001 — Dependency failure and recovery
+
+- **Question / owner:** Which deployment-specific failure, failover, backup/restore,
+  recovery, and escalation procedures meet the approved profile? Owner: SRE/Operations.
+- **Reviewers:** Data owners, messaging and Gateway owners, Security, and service owner.
+- **Alternatives:** Deployment-appropriate recovery/failover designs; no universal
+  RPO/RTO or single mandated failover topology.
+- **Constraints:** Failures preserve tenant isolation, authorization, audit, ownership,
+  retention, and pending Event Bus/Notification obligations. A provider outage does not
+  automatically fail unrelated Core capabilities. Gateway outage behavior follows
+  G-GATEWAY-001; uncertain deliveries are not blindly duplicated.
+- **Evidence / stopping condition:** Run documented recovery and dependency-failure
+  scenarios; verify outcomes against the deployment profile and record discrepancies,
+  owners, and remediation. Stop when deployment owners accept test evidence.
+- **Blocked work:** Production failover/restore settings, recovery runbooks, and
+  readiness sign-off.
+
+#### G-COMPLIANCE-001 — External framework applicability
+
+- **Question / owner:** Is any additional external regulatory or assurance framework
+  explicitly brought into scope by a future requirement or deployment obligation?
+  Owner: Governance/compliance lead.
+- **Reviewers:** Legal/privacy, Security, data owners, Operations, and product owner.
+- **Alternatives:** No additional named framework for this v1; a future explicitly
+  mandated framework with defined scope and evidence.
+- **Constraints:** The current specification explicitly excludes additional named
+  frameworks beyond its own and the Constitution's requirements. Technical guidance
+  references do not imply certification obligations.
+- **Evidence / stopping condition:** Record an approved scope only when an authoritative
+  requirement exists; otherwise keep the current v1 exclusion. Stop without inventing
+  ISO, SOC 2, PCI DSS, HIPAA, FedRAMP, or another obligation.
+- **Blocked work:** Framework-specific certification claims or controls only if a
+  future authoritative scope requires them; current Foundation design is not blocked.
 
 ## Application and channel boundaries
 
@@ -42,7 +466,7 @@ not independent performance benchmarks or vendor certification claims.
   the Constitution's OpenAPI, declarative configuration, container/Kubernetes,
   authentication, traffic policy, observability/OpenTelemetry, availability, route
   lifecycle automation, GitOps, upgrade, control/data-plane, and vendor-coupling
-  criteria; Kong remains an initial candidate only.
+  criteria. No Gateway product is selected or prioritized.
 - **Control-plane outage**: Continue using the last successfully validated data-plane
   configuration for capabilities that remain available; pause route registration,
   update, and withdrawal until control-plane recovery. Application capabilities
@@ -84,11 +508,12 @@ not independent performance benchmarks or vendor certification claims.
   initial Tenant Admin when none exists; non-admin users do not by themselves prevent
   bootstrap. Organization Administrator is a user-story persona mapped to Platform
   Operator for provisioning, suspension/reactivation, and initial bootstrap, not a
-  separate role. A Tenant Admin cannot create a root tenant and may request child
-  provisioning only through a future explicitly governed capability; the request does not create or
-  authorize the child. An explicit delegated-authority policy after v1 may grant
-  scoped child creation. Hierarchy or an existing child-administration grant confers
-  neither that permission nor global administration authority.
+  separate role. A Tenant Admin cannot create a root tenant and may submit a request
+  through the current internal `ChildProvisioningRequest` Application capability.
+  The request records business intent only and does not create or authorize the child.
+  An explicit delegated-authority policy after v1 may separately grant scoped child
+  creation. Hierarchy or an existing child-administration grant confers neither that
+  permission nor global administration authority.
 - **Delegated administration**: Treat the parent-child link as organizational metadata,
   never as an authorization grant. A child tenant authority creates or revokes an
   explicit grant for its direct parent, listing allowed canonical operation permissions.
@@ -240,6 +665,65 @@ not independent performance benchmarks or vendor certification claims.
 - **Alternatives considered**: Kafka initially (allowed but not the spec's primary
   assumption); best-effort delivery (violates the spec); infinite hot retention alone
   (ignores configurable archival).
+
+## Platform Notification delivery
+
+- **Decision**: Provide Notification as a first-class, provider-neutral Application
+  capability. The consuming bounded context owns the notification obligation, business
+  meaning, workflow and consequences; Notification owns delivery records, attempts,
+  normalized outcomes, retry state and its private persistence boundary. Model channel
+  separately from provider; EMAIL is the only initially required channel. The initial
+  capability is an Application boundary; any external API or channel exposure remains
+  conditional and must use the existing contract, Gateway, authorization and pre-exposure
+  governance.
+- **Lifecycle evidence**: Keep Platform Notification acceptance, queued, submitted to
+  provider, accepted by provider (where distinguishable), delivered (only with
+  authoritative channel/provider evidence), retryable failure, terminal failure and
+  unknown/indeterminate distinct. Report no stronger fact than evidence supports.
+  Submission is not provider acceptance; acceptance is not delivery or human receipt;
+  delivery and optional open-tracking telemetry are not reading or business action.
+  Timeout or ambiguity is never success. Do not define a human-receipt state or claim
+  generic end-to-end exactly-once delivery.
+- **Authority and privacy**: Resolve tenant/platform scope from authoritative request
+  context; derive recipients from governed logical identity and recipient-resolution
+  capabilities, never caller-selected physical addresses. Preserve IAM/RBAC, tenant
+  isolation, authoritative classification, least privilege, audit, minimization,
+  redaction, encryption, retention and trace/correlation controls. Providers supply
+  transport facts only. Templates are governed/versioned; rendering validates parameters,
+  encodes by context and prevents injection. Action links are navigation/correlation only
+  and require normal authentication and authorization at the destination.
+- **Idempotency and reliability**: Match retries against the intent's business- and
+  delivery-defining fields, including authoritative scope, logical recipient, purpose,
+  channel, template/version, validated parameters, classification, action context and
+  correlation. An equivalent retry replays the accepted result without creating another
+  obligation; a mismatch fails deterministically. Reuse the governed Event Bus/Outbox
+  and dead-letter controls for durable asynchronous delivery where selected; do not
+  create a competing messaging or dead-letter subsystem. Delivery may be at least once
+  with duplicate attempts, while effects remain idempotent where required. Bound and
+  observe retries under deployment policy without choosing universal counts, backoff or
+  timeout values. Publish an Integration Event for a delivery outcome only for an actual
+  consumer need.
+- **Evidence and testing**: Reuse the existing audit, observability, readiness and
+  persistence-governance capabilities. Test state truthfulness and unknown outcomes;
+  recipient, tenant, provider and classification rejection; exact and mismatched
+  idempotent retries; template/action-link safety; private-state ownership; and
+  provider-neutral adapters. Positive evidence proves each reported state is supported;
+  negative evidence proves transport or open telemetry cannot authenticate, authorize,
+  acknowledge, consent, approve or mutate consumer state. These gates are independent
+  from percentage coverage.
+- **Rationale**: FR-122–157 and Constitution v2.4.0 assign delivery facts to Notification
+  while reserving business intent and consequences to consuming contexts. Reusing the
+  existing platform boundaries avoids a second provider, broker, audit or lifecycle
+  authority.
+- **Alternatives considered**: Shared consumer/Notification persistence; caller-supplied
+  addresses or provider fields; provider-specific canonical states; delivery/open signals
+  as proof of human action; an independent notification queue/dead-letter or audit
+  subsystem; mandatory external API or Integration Event; human-receipt state; fixed
+  retry/timeout/retention values. Each either violates the stated ownership/evidence
+  rules or selects a decision the specification defers.
+- **Deferred**: Provider, persistence and broker topology, template engine, token/signing
+  mechanism, tracking technology, external exposure contract, and universal retry,
+  backoff, timeout or retention values remain unselected.
 
 ## Configuration and secrets
 

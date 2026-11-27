@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:platform-core:child-provisioning-request:v1",
+  "title": "Child-Provisioning Request Application Contract",
+  "description": "Current internal Foundation Application contract; no public or external route. It records a Tenant Admin request and never creates a tenant or delegates tenant-creation authority.",
+  "x-application-capability": {
+    "applicationPath": "Application.TenantProvisioning.requestChildProvisioning",
+    "availability": "current_internal",
+    "requestAuthority": "authenticated_tenant_admin_with_valid_session_authoritative_context_and_iam_rbac",
+    "idempotencyScope": "authenticated_principal_tenant_and_operation",
+    "semanticEquivalence": "same stable idempotency identity, authenticated requester, authoritative parent tenant, and every accepted business-intent attribute after effective defaults and only explicit attribute-specific normalization; correlation, trace, and transport metadata are excluded",
+    "exactReplay": "same_canonical_request_returns_the_original_request_identity_and_result",
+    "changedRequest": "idempotency_key_reused",
+    "lifecycle": "RECEIVED_to_CLOSED_terminal_with_exactly_one_of_NOT_APPROVED_WITHDRAWN_FULFILLED",
+    "terminalConcurrency": "at_most_one_terminal_outcome; revalidate_state_and_authority; losing_action_has_zero_conflicting_effect",
+    "operations": {
+      "submit": "records business intent only and never invokes createTenant",
+      "obtainInternalRequestState": "authorized internal Application query",
+      "withdrawOpenRequest": "revalidates current requester authority, tenant context, policy, and open state",
+      "recordNotApprovedOutcome": "records a governed process outcome without creating a RACI AuthorizationDecision",
+      "recordFulfillment": "requires an independently successful createTenant operation, identified Tenant, and authoritative correlated evidence"
+    },
+    "creationAuthority": "platform_operator_only",
+    "creationOperation": "existing_createTenant",
+    "creationAuthorized": false,
+    "requestCreatesTenant": false,
+    "requestReservesTenantOrResources": false,
+    "requestGrantsCreationAuthority": false,
+    "externalRoute": false,
+    "externalExposureChannels": []
+  },
+  "$defs": {
+    "requestChildProvisioningInput": {
+      "type": "object",
+      "required": ["proposedName", "proposedSlug", "idempotencyKey"],
+      "description": "Caller-controlled business intent only. Parent and requester derive from authenticated authority and are not caller-selectable. No child ID, creation flag, initial administrator, delegated permission, or createTenant payload is accepted.",
+      "properties": {
+        "proposedName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Requested display name only; it does not create a Tenant."
+        },
+        "proposedSlug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Proposed value only; canonical createTenant performs deployment-wide case-insensitive uniqueness validation."
+        },
+        "requestReason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional business justification, subject to applicable classification, privacy, and minimization policy."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable key scoped to authenticated principal, tenant, and operation; exact replay returns the same request identity and result, while changed input is rejected with idempotency_key_reused."
+        }
+      },
+      "additionalProperties": false
+    },
+    "requestChildProvisioningResult": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "status",
+        "tenantCreated",
+        "creationAuthorized",
+        "submittedAt",
+        "correlationId",
+        "traceId"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "const": "received"
+        },
+        "tenantCreated": {
+          "type": "boolean",
+          "const": false
+        },
+        "creationAuthorized": {
+          "type": "boolean",
+          "const": false
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false,
+      "description": "Immediate acceptance confirms recording of a request only; it is not authorization, approval, or child creation."
+    },
+    "childProvisioningRequestRecord": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "parentTenantId",
+        "requesterUserId",
+        "proposedName",
+        "proposedSlug",
+        "idempotencyKey",
+        "status",
+        "creationAuthorized",
+        "submittedAt",
+        "correlationId",
+        "traceId",
+        "version",
+        "classification",
+        "auditReference"
+      ],
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentTenantId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Authoritative tenant context at submission; not caller-controlled input."
+        },
+        "requesterUserId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Authenticated requester identity, derived from authority and not caller-controlled."
+        },
+        "proposedName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Accepted business intent only; no tenant is created."
+        },
+        "proposedSlug": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Proposed value only; it reserves no tenant identity, slug, or namespace."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable exact-replay identity scoped to authenticated principal, tenant, and operation. Equivalence also includes every accepted intent attribute and excludes correlation, trace, and transport metadata."
+        },
+        "requestReason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": ["received", "closed"]
+        },
+        "creationAuthorized": {
+          "type": "boolean",
+          "const": false,
+          "description": "A request record never grants authority to create the requested tenant."
+        },
+        "closureOutcome": {
+          "type": "string",
+          "enum": [
+            "not_approved",
+            "fulfilled",
+            "withdrawn"
+          ]
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "closedBy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Attributable principal or service that performed the terminal action."
+        },
+        "createdTenantId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Present only for fulfilled; references the tenant created by the independently authorized Platform Operator operation."
+        },
+        "creationOperation": {
+          "type": "string",
+          "const": "createTenant"
+        },
+        "creationAuthority": {
+          "type": "string",
+          "const": "platform_operator"
+        },
+        "creationEvidenceReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Authoritative evidence reference for the separately successful and independently authorized createTenant operation."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Logical request version for terminal-state concurrency validation; no physical concurrency mechanism is selected."
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Policy-derived classification, never caller-controlled."
+        },
+        "governingAuthorityReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to applicable authority evidence; the reference itself grants no authority."
+        },
+        "auditReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to immutable evidence in the existing Platform Core audit capability; no separate audit store or workflow is introduced."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "received"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["closureOutcome"]
+                },
+                {
+                  "required": ["closedAt"]
+                },
+                {
+                  "required": ["closedBy"]
+                },
+                {
+                  "required": ["createdTenantId"]
+                },
+                {
+                  "required": ["creationOperation"]
+                },
+                {
+                  "required": ["creationAuthority"]
+                },
+                {
+                  "required": ["creationEvidenceReference"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "closed"
+              }
+            },
+            "required": ["status"]
+          },
+          "then": {
+            "required": [
+              "closureOutcome",
+              "closedAt",
+              "closedBy",
+              "governingAuthorityReference"
+            ],
+            "if": {
+              "properties": {
+                "closureOutcome": {
+                  "const": "fulfilled"
+                }
+              },
+              "required": ["closureOutcome"]
+            },
+            "then": {
+              "required": [
+                "createdTenantId",
+                "creationOperation",
+                "creationAuthority",
+                "creationEvidenceReference"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["createdTenantId"]
+                  },
+                  {
+                    "required": ["creationOperation"]
+                  },
+                  {
+                    "required": ["creationAuthority"]
+                  },
+                  {
+                    "required": ["creationEvidenceReference"]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false,
+      "description": "Lifecycle and closure outcomes match the conceptual data model. A fulfilled outcome is recorded only after the independently authorized Platform Operator createTenant operation succeeds; no request status or outcome grants creation authority."
+    },
+    "applicationError": {
+      "type": "object",
+      "required": ["type", "title", "status", "code", "correlationId"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "authentication_required",
+            "authorization_denied",
+            "tenant_context_required",
+            "tenant_context_mismatch",
+            "validation_failed",
+            "idempotency_key_reused",
+            "conflict",
+            "dependency_unavailable"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "description": "Safe diagnostic without cross-tenant resource disclosure or secret values."
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "traceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evidenceReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to attributable denial or conflict evidence when the operation is denied or loses a conflicting transition."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "code": {
+                "enum": [
+                  "authorization_denied",
+                  "tenant_context_mismatch",
+                  "idempotency_key_reused",
+                  "conflict"
+                ]
+              }
+            },
+            "required": ["code"]
+          },
+          "then": {
+            "required": ["traceId", "evidenceReference"]
+          }
+        }
+      ],
+      "additionalProperties": false,
+      "description": "Authorization denials, conflicting idempotency reuse, and losing terminal actions include traceable evidence references."
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/requestChildProvisioningInput"
+    },
+    {
+      "$ref": "#/$defs/requestChildProvisioningResult"
+    },
+    {
+      "$ref": "#/$defs/childProvisioningRequestRecord"
+    },
+    {
+      "$ref": "#/$defs/applicationError"
+    }
+  ]
+}

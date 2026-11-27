@@ -918,7 +918,7 @@
         "effectiveBaseIdx": 0
       }
     ],
-    "refreshedAt": "2026-11-23T12:10:27.068Z",
+    "refreshedAt": "2026-11-24T23:53:50.916Z",
     "inferredPipeline": {
       "shape": "augmented-canonical",
       "pipeline": [
@@ -936,8 +936,8 @@
       "rationale": "Synthesized from canonical spine — no new commands and no stack directives detected."
     },
     "builtFrom": {
-      "compositionFingerprint": "5d71754c22b5111b653ce7c910924657d393dbce",
-      "catalogChangedAt": "2026-11-23T12:10:27.068Z"
+      "compositionFingerprint": "a9ece04c686b2151257a83e5f8d061afb057a897",
+      "catalogChangedAt": "2026-11-24T23:53:50.916Z"
     }
   }
 }

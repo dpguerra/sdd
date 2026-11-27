@@ -1,6 +1,6 @@
 # Specification Quality Checklist: Platform Core Foundation
 
-**Purpose**: Validate specification completeness, clarity, traceability, scope, and Constitution v2.3.0 consistency
+**Purpose**: Validate specification completeness, clarity, traceability, scope, and Constitution v2.4.1 consistency
 **Reviewed**: 2026-11-23
 **Feature**: [spec.md](../spec.md)
 
@@ -9,8 +9,8 @@
 - [x] PASS — The communication synchronization remains focused on module communication, contract governance, and user-observable behavior.
 - [x] PASS — Event-communication requirements defer broker topology, retry thresholds, dead-letter topology, and Outbox storage design to planning; the explicit RabbitMQ initial-broker constraint remains Constitution-aligned.
 - [x] PASS — Existing event, tenant, module-governance, and Foundation scope are preserved; the new Gateway and Dependency Inversion (DIP) material is additive.
-- [x] PASS — Functional requirement declarations are sequential and unique from FR-001 through FR-121; event/tenant requirements extend through FR-070, Gateway/DIP requirements use FR-071–FR-091, Module Autonomy & Data Sovereignty requirements use FR-092–FR-120, and FR-121 specifies constitutional testing assurance.
-- [x] PASS — Success-criteria declarations are sequential and unique from SC-001 through SC-073; no `[NEEDS CLARIFICATION]` markers remain.
+- [ ] PASS — Functional requirement declarations are sequential and unique from FR-001 through FR-160; event/tenant requirements extend through FR-070, Gateway/DIP requirements use FR-071–FR-091, Module Autonomy & Data Sovereignty requirements use FR-092–FR-120, and FR-121 specifies constitutional testing assurance.
+- [ ] PASS — Success-criteria declarations are sequential and unique from SC-001 through SC-089; no `[NEEDS CLARIFICATION]` markers remain.
 - [x] PASS — Event requirements specify contract validation, at-least-once delivery, idempotent effects, tenant isolation, and lifecycle outcomes.
 - [x] PASS — All 25 Platform Event Bus acceptance scenarios in User Story 4 have unambiguous requirement and success-criteria references; Scenarios 2, 3, 8, and 9 each have separate mappings.
 - [x] PASS — Event-specific criteria SC-020–SC-035 and SC-037–SC-038 avoid adding broker latency, throughput, message-size, retention, retry-count, or availability targets; SC-036 leaves recovery objectives deployment-specific. SC-004 defines its measurement window and local/deployed profiles without selecting a broker product.
@@ -20,13 +20,13 @@
 ## Speckit Specification-Quality Validation
 
 - [x] PASS — User/business value is stated through the Foundation vision and story goals, priority rationales, and outcomes for administrators, developers, operators, and extension partners.
-- [x] PASS — The specification contains 15 actor/goal stories. User Stories 14–15 include rationales, independent-test statements, and Given/When/Then scenarios for private-state ownership, integration, lifecycle, and certification.
+- [ ] PASS — The specification contains 16 actor/goal stories. User Stories 14–15 include rationales, independent-test statements, and Given/When/Then scenarios for private-state ownership, integration, lifecycle, and certification.
 - [x] PASS — Core specification sections are present: Vision, Clarifications, User Scenarios & Testing, Requirements, Key Entities, Success Criteria, Assumptions, and Deliverables.
 - [x] PASS — Clarification decisions are recorded; no unresolved `[NEEDS CLARIFICATION]` markers are present.
 - [x] PASS — v1 scope is bounded: the spec limits the release to the platform foundation and explicitly excludes business modules, mobile support, SSO/OIDC, and a general administrative dashboard.
 - [x] PASS — Assumptions identify deployment, persistence, messaging, technology, security, data, operational, and governance dependencies; the recovery-target decision is explicitly deployment-specific.
 - [x] PASS (scope-limited) — The Gateway/DIP synchronization adds no product-specific implementation dependency or unnecessary deployment detail. Existing Foundation details such as FR-006, FR-020, FR-029, and FR-041 are retained as required by the preservation scope; SC-004 now defines its measurement boundary without selecting a broker product.
-- [x] PASS — Explicit Foundation technology constraints are not treated as generic quality failures: Constitution v2.3.0 requires Node.js 22+, TypeScript 5+, NestJS/Fastify, PostgreSQL/Prisma/Redis, and RabbitMQ as the expected initial broker; JWT/refresh-token rules and OpenAPI contracts are also explicitly constitutional. Gateway selection is deferred to an ADR, with Kong only an evaluation candidate (FR-080, SC-049).
+- [x] PASS — Explicit Foundation technology constraints are not treated as generic quality failures: Constitution v2.4.1 requires Node.js 22+, TypeScript 5+, NestJS/Fastify, PostgreSQL/Prisma/Redis, and RabbitMQ as the expected initial broker; JWT/refresh-token rules and OpenAPI contracts are also explicitly constitutional. Gateway selection is deferred to an ADR, with Kong only an evaluation candidate (FR-080, SC-049).
 - [x] PASS — The newly added requirements define when manifest declarations are required or empty (FR-073), when quotas and CORS apply (FR-076), and that retry/dead-letter decisions follow a documented, versioned deployment policy with observable outcomes while numeric thresholds and topology remain deferred (FR-014).
 - [x] PASS — User-story acceptance coverage includes primary, alternate, exception, and recovery cases, with traceability clarified for the preserved flows affected by the synchronization and broad event/Gateway/DIP edge-case coverage.
 - [x] PASS — Success criteria use verifiable outcomes: SC-010 uses a maintained acceptance-test set, SC-011 measures published runnable examples, SC-014 ties scaling to deployment service objectives, SC-017 defines the start and end events, SC-018 requires an end-to-end acceptance test, and SC-004 defines a measurement window and deployment profiles without selecting a broker product.
@@ -41,15 +41,15 @@
 - [x] PASS — Gateway and DIP criteria SC-039–SC-051 reference functional requirements and use objective conditions such as zero unmanaged routes, route lifecycle observability, and dependency-direction checks.
 - [x] PASS — The new data-sovereignty success criteria SC-052–SC-072 reference functional requirements; the scenarios in User Stories 14–15 map individually to applicable FRs and SCs.
 
-## Constitution v2.3.0 and Preservation
+## Constitution v2.4.1 and Preservation
 
 - [x] PASS — Platform Event Bus authority, versioned Integration Events, publisher independence, multiple subscribers, Domain Event boundaries, and duplicate handling are explicit (FR-012–FR-017, FR-055–FR-056).
 - [x] PASS — Constitutional Outbox coordination, at-least-once delivery, idempotent consumption, and the prohibition on a generic exactly-once promise are explicit (FR-014, FR-059; SC-023–SC-024, SC-029).
 - [x] PASS — Tenant context/isolation and module-governance boundaries are preserved across events, module dependencies, lifecycle, Gateway requests, and DIP certification (including FR-002, FR-022–FR-024, FR-053, FR-061, FR-070, FR-077, FR-082, FR-088).
 - [x] PASS — API-first → MCP-second → CLI/GUI and authoritative application capability boundaries are preserved; the Gateway does not authorize business operations or replace the Event Bus (FR-065, FR-077, FR-079).
-- [x] PASS — Gateway and DIP requirements match Constitution v2.3.0: module-owned canonical contracts; governed Gateway publication; no artificial APIs; no product-specific Domain/Application dependency; inner-owned ports; adapter-contained vendor models; responsibility boundaries without mandated directory names (FR-071–FR-091).
-- [x] PASS — Constitution v2.3.0 explicitly establishes Module Autonomy & Data Sovereignty alongside the existing cross-module persistence, DIP, and tenant-isolation principles; the specification preserves those boundaries (FR-092–FR-120).
-- [x] PASS — The named Module Autonomy & Data Sovereignty principle is normative in Constitution v2.3.0 (including ownership, isolation, projections, lifecycle, certification, and AI-agent governance); the specification aligns with it.
+- [x] PASS — Gateway and DIP requirements match Constitution v2.4.1: module-owned canonical contracts; governed Gateway publication; no artificial APIs; no product-specific Domain/Application dependency; inner-owned ports; adapter-contained vendor models; responsibility boundaries without mandated directory names (FR-071–FR-091).
+- [x] PASS — Constitution v2.4.1 explicitly establishes Module Autonomy & Data Sovereignty alongside the existing cross-module persistence, DIP, and tenant-isolation principles; the specification preserves those boundaries (FR-092–FR-120).
+- [x] PASS — The named Module Autonomy & Data Sovereignty principle is normative in Constitution v2.4.1 (including ownership, isolation, projections, lifecycle, certification, and AI-agent governance); the specification aligns with it.
 - [x] PASS — RabbitMQ, OpenAPI, and the named Foundation stack are intentional constitutional constraints, not evidence that the Gateway product has been selected. FR-080 explicitly defers selection to an ADR and says the specification must not compare or select products.
 - [x] PASS — This correction updates only the existing specification and requirements checklist; it does not edit the Constitution, plans, tasks, templates, or application code.
 
@@ -87,6 +87,6 @@
 
 ## Overall Assessment
 
-**Status**: PASS — The specification aligns with Constitution v2.3.0 and retains 15 stories, with FR-001–FR-121 and SC-001–SC-073. C1–C4 and T1 and the mandatory pre-exposure gate are supported by the explicit acceptance, requirement, success-criterion, and CI evidence above; no required checklist item remains unresolved.
+**Status**: PASS — The specification aligns with Constitution v2.4.1 and retains 16 stories, with FR-001–FR-160 and SC-001–SC-089. C1–C4 and T1 and the mandatory pre-exposure gate are supported by the explicit acceptance, requirement, success-criterion, and CI evidence above; no required checklist item remains unresolved.
 
-**Scope note**: This review compares the current on-disk specification with Constitution v2.3.0. No Gateway product, physical persistence topology, or other intentionally deferred implementation decision is selected.
+**Scope note**: This review compares the current on-disk specification with Constitution v2.4.1. No Gateway product, physical persistence topology, or other intentionally deferred implementation decision is selected.

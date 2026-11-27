@@ -1,27 +1,34 @@
 # Feature 001 — Quickstart and Validation Scenarios
 
-**Status:** Future implementation guide. This repository contains no implementation today.
-The HTTP paths and payloads below describe the canonical OpenAPI contract; they do not
-represent commands or services that are currently runnable. No package script,
-deployment command, broker, database, CLI command, SDK, or endpoint is claimed.
+**Status:** Future validation guidance, not runtime evidence. This repository contains
+no implementation today; no scenario below implies that software exists or that tests
+have run. HTTP paths and payloads are examples only where they match the canonical
+OpenAPI contract. No package script, deployment command, broker, database, CLI command,
+SDK, or endpoint is claimed.
 
 > **Tenant authority:** Organization Administrator is a persona mapped to the
 > platform-global Platform Operator for provisioning, suspension/reactivation, and
 > initial Tenant Admin bootstrap. In v1, the operator creates root and child tenants,
 > suspends/reactivates tenants, and bootstraps the initial Tenant Admin when none
 > exists; non-admin users do not by themselves prevent bootstrap. A Tenant Admin may
-> request a child only through a future explicitly governed capability, but the
-> request neither creates nor authorizes a tenant. Hierarchy and child-administration
-> grants confer no creation or global administration authority; scoped delegation
-> after v1 requires an explicit policy.
+> submit a current internal `ChildProvisioningRequest`, but the request neither
+> creates nor authorizes a tenant. Hierarchy and child-administration grants confer
+> no creation or global administration authority; scoped delegation after v1
+> requires an explicit policy.
 
 ## Future setup
 
-The following describes the expected deployment and test environment; it is not a
-current setup procedure:
+The following describes future validation context; it is not a current setup procedure.
+The Constitution-mandated stack is an existing constraint, not a new selection made by
+this guide: Node.js 22+, TypeScript 5+ strict mode, NestJS with Fastify, PostgreSQL,
+Prisma, Redis, RabbitMQ behind platform messaging contracts, OpenTelemetry, structured
+logging, correlation/trace IDs, Docker, and Kubernetes readiness. These constraints do
+not select a physical topology, deployment platform, provider, or implementation
+mechanism; applicable topology and operations remain gated.
 
-- Deploy the implementation with PostgreSQL, a durable broker, Redis only for transient
-  supporting state if retained, and externally managed secrets.
+- Validate the implementation against the mandated stack and externally managed
+  secrets after it exists; preserve logical ownership and isolation independently of
+  any shared physical infrastructure.
 - Use TLS and configure platform-operator bootstrap out of band.
 - Define an isolated test tenant pair (`tenant-a` and `tenant-b`) and a platform
   operator with no tenant role.
@@ -110,19 +117,22 @@ Idempotency-Key: quickstart-admin-login
    a persistence mechanism.
 
 5. **Tenant isolation:** repeat reads, writes, configuration access, event
-   subscriptions, caches, and database queries from `tenant-b` context. A mismatched
+   subscriptions, caches, and database queries from `tenant-b` context. Use an
+   independently authorized tenant identity for tenant business operations; a developer
+   API credential is limited to developer/extension tooling and must never invoke a
+   tenant business capability. A mismatched
    path identifier or payload tenant must produce `403`, and no other tenant's
    metadata or data may appear. Tenant suspension must deny normal operations while
    retaining records.
 
-Future provisioning and suspension validation:
+Provisioning and suspension validation (future test guidance):
 
 - Create a child using Platform Operator authority and the direct parent identifier.
   Attempt root and child creation with a Tenant Admin, including with a child
   administration grant; both attempts must be denied under the current policy.
-- If a future explicitly governed child-provisioning request capability is
-  implemented, verify an authorized Tenant Admin can request a child without
-  creating it or granting creation authority.
+- Verify the current internal Child Provisioning Application capability accepts
+  an authorized Tenant Admin request without creating a tenant or granting
+  creation authority. This remains future validation guidance, not runtime evidence.
 - Verify that only a Platform Operator can bootstrap the initial Tenant Admin and
   that a tenant-scoped actor cannot do so. Test both a tenant with no users and a
   tenant with non-admin users but no Tenant Admin; both permit otherwise valid
@@ -130,13 +140,66 @@ Future provisioning and suspension validation:
   attempts produce only one initial Tenant Admin, and subsequent attempts remain denied.
 - Suspend and reactivate a tenant through Platform Operator authority; deny both
   operations to tenant-scoped roles.
-- Attempt tenant-initiated business operations with tenant JWT, API credentials,
-  subscriptions, cache access, and event consumers. They must fail closed and
-  have no business effect.
+- Attempt tenant-initiated business operations with a tenant JWT. Verify a developer
+  API credential is independently denied for business operations because it is
+  tooling-only. Tenant subscriptions, cache access, and event consumers must also
+  fail closed when tenant business access is suspended and produce no business effect.
 - Configure an explicitly authorized maintenance or background fixture for that
   suspended tenant. It may continue only the authorized controlled work; it must
   preserve tenant context, isolation, audit/correlation, replay/deduplication,
   and event-delivery controls. Normal user-triggered work must remain denied.
+
+### Child Provisioning internal Application validation
+
+This is future validation guidance for a current internal capability, not runtime
+evidence. Validate the internal contract against
+[`contracts/child-provisioning-request.schema.json`](contracts/child-provisioning-request.schema.json).
+Do not add an external REST operation; the intentional absence of Child Provisioning
+submission, query, withdrawal, outcome, and fulfillment routes from `openapi.yaml`
+must remain.
+
+1. Submit an authorized request with an authenticated Tenant Admin, valid session,
+   authoritative parent-tenant context, Foundation IAM/RBAC, and applicable policy.
+2. Verify every accepted request has `creationAuthorized: false`.
+3. Verify submission creates zero tenants.
+4. Verify submission reserves no tenant identity, slug, or namespace.
+5. Verify submission allocates no capacity or infrastructure.
+6. Verify requester identity is derived from authenticated authority, never caller input.
+7. Verify parent tenant is derived from authoritative tenant/platform context, never
+   caller input.
+8. Deny cross-tenant submission without explicit Platform authority; verify zero
+   accepted-request, tenant-creation, and reservation effects and retain attributable
+   denial evidence.
+9. Replay an exact request using the same stable idempotency identity, requester,
+   parent tenant, and all effective business-intent values; verify the same effective
+   result with no duplicate obligation or provisioning effect. Vary correlation,
+   trace, and transport metadata and verify they do not change equivalence.
+10. Reuse an idempotency identity with any materially different compared value;
+    verify deterministic conflict, no additional request or provisioning effect,
+    and attributable conflict evidence.
+11. Withdraw an open request only after current requester authority, tenant context,
+    and policy are revalidated; verify `CLOSED / WITHDRAWN`, audit evidence, zero
+    tenant-creation/reservation effect, and denial of a second withdrawal.
+12. Record `CLOSED / NOT_APPROVED` only as the governed determination that the
+    request will not lead to child provisioning; verify no RACI `AuthorizationDecision`
+    or tenant-creation effect is introduced.
+13. Record `CLOSED / FULFILLED` only after independently authorized Platform Operator
+    `createTenant` succeeds, the created Tenant is identified, and authoritative
+    correlated creation evidence is available.
+14. Race terminal actions and verify at most one outcome becomes authoritative; each
+    action revalidates current state and authority, and losing actions produce zero
+    conflicting governed effects.
+15. Verify attributable audit/evidence for request identity, parent, requester,
+    accepted intent, idempotency, timestamps, state/outcome, terminal actor/service,
+    governing authority, correlation, trace, classification, and (when fulfilled)
+    the Tenant and independent `createTenant` evidence. Preserve isolation, access,
+    retention, privacy, and minimization controls.
+16. Verify there are zero Child Provisioning routes in the public OpenAPI contract
+    and no implied exposure through Gateway, MCP, CLI, GUI, SDK, or automation.
+17. Verify no RACI approval/rejection workflow or `AuthorizationRequest` /
+    `AuthorizationDecision` is introduced; future RACI approval is not tenant creation.
+18. Verify Notification remains optional and its acceptance, failure, retry, or
+    delivery cannot mutate request state or tenant-creation authority.
 
 Future multiple-session logout validation:
 
@@ -151,6 +214,18 @@ Future multiple-session logout validation:
   closed: no status-dependent operation may proceed. Restoring sufficiently
   current status must restore only the authorization/effect that the session
   and channel are otherwise allowed to perform.
+
+Future tenant-user deactivation validation:
+
+- As the authorized Tenant Admin, deactivate a tenant user with an active session
+  and tokens issued in multiple sessions. Deactivation is a retained account-status
+  change, not account deletion: preserve the account and audit history.
+- Immediately reject every refresh token and already-issued access token for that
+  user across all sessions on subsequent requests. Deny new authentication and
+  refresh after deactivation; re-authentication must not revive the account.
+- Verify those denials fail closed if sufficiently current account/session status
+  cannot be established. Reactivation, if separately authorized, does not restore
+  revoked sessions; a fresh sign-in is required.
 
 ## Child-owned delegated tenant administration
 
@@ -215,8 +290,8 @@ must assert identical outcomes and audit evidence; loopback HTTP is not required
 | List tenant-a users as tenant-b | tenant-b | none | none | `403`; no tenant-a disclosure |
 | Read tenant-b configuration as tenant-a | tenant-a | none | none | `403` |
 | Create tenant-a user as user role | tenant-a user | none | none | `403` |
-| Issue tenant credential as developer | tenant-a developer | none | none | allowed only within owner tenant |
-| Issue tenant credential as ordinary user | tenant-a user | none | none | `403` |
+| Issue/manage developer API credential | tenant-a developer | none | none | allowed only within permitted tooling scope |
+| Issue developer API credential as ordinary user | tenant-a user | none | none | `403` |
 | Provision tenant as tenant admin | tenant-a admin | none | none | `403` |
 | Provision tenant as platform operator | none | none | platform_operator | allowed |
 | Create child with hierarchy or an existing child-admin grant | tenant-a admin | none | none | `403` under current policy |
@@ -228,6 +303,15 @@ must assert identical outcomes and audit evidence; loopback HTTP is not required
 Attempt to grant platform-global authority to the Tenant Admin itself and to another
 tenant role. Each attempt must be denied without changing effective authority.
 
+Developer API credentials are separate from tenant-user authentication. Verify they
+can access only authorized developer/extension tooling (such as documentation,
+scaffolding, and partner submissions) and cannot invoke tenant business capabilities,
+including user, configuration, event-publishing/subscription, or Notification business
+operations. Such operations require a separately authorized tenant identity and
+applicable RBAC. Verify credentials cannot be used as a substitute for tenant JWTs
+in the tenant-user/event scenarios below; reject unauthorized scope, cross-tenant use,
+and revoked credentials.
+
 For each denied action, verify authentication/authorization audit output, safe
 `Problem` response, correlation/trace propagation, and no cross-tenant data in logs,
 metrics, traces, or errors. Repeat while pooled database connections are reused and
@@ -236,8 +320,9 @@ during concurrent requests.
 For every implemented channel, retain the channel conformance matrix as a
 cross-channel test: REST, MCP, CLI, portal, SDK, automation, and other external
 integrations must invoke the same application capability and preserve identical
-authorization, tenant context, validation, audit, correlation/trace, idempotency,
-concurrency, and lifecycle outcomes. An operation is not required to gain an
+authentication, tenant scope, IAM/RBAC, policy, validation, canonical Application
+semantics, audit/evidence, idempotency, concurrency/preconditions, correlation/trace,
+error behavior, and lifecycle outcomes. An operation is not required to gain an
 idempotency key merely because it is naturally idempotent or because a channel
 is absent. MCP compositions, and MCP tools that compose multiple operations,
 must apply the same preconditions and atomicity/effect expectations as their
@@ -247,10 +332,11 @@ fixture that was not run.
 
 ## Events: duplicate, retry, replay, and drain
 
-Before publishing, register or discover the event contract. The contract is a JSON
-Schema envelope from `contracts/integration-events-v1.yaml`, not a business-module
-payload. The following future example uses `POST /v1/tenants/<tenant-a-id>/events`
-and tenant JWT or a tenant-bound credential.
+Before publishing, register or discover the event contract. The contract is the JSON
+Schema envelope in `contracts/integration-events-v1.yaml`, not a business-module
+payload. The following future example uses the canonical
+`POST /v1/tenants/<tenant-a-id>/events` operation with a separately authorized tenant
+JWT. A developer API credential is not valid for this tenant business operation.
 
 ```http
 POST /v1/tenants/<tenant-a-id>/events
@@ -286,6 +372,10 @@ Future contract tests must verify:
 - a newly activated subscription receives zero events accepted before activation;
   existing assigned delivery obligations remain and continue through governed
   retry/replay handling;
+- the Platform Event Bus makes no global event-ordering guarantee; where a contract
+  declares ordering requirements, validate out-of-order behavior against that
+  contract, and reject duplicate active registrations for the same module, tenant
+  scope, and event contract version;
 - hot retention does not expire or discard pending, retrying, in-flight, or
   dead-lettered work;
 - tenant-b cannot subscribe to tenant-a events and tenant context is revalidated in
@@ -305,10 +395,17 @@ Idempotency-Key: quickstart-subscription
 {
   "subscriberModuleId":"<approved-module-id>",
   "eventTypes":["platform.TenantCreated"],
-  "aggregateIds":[] ,
-  "retentionDays":30
+  "aggregateIds":[]
 }
 ```
+
+For future validation, if the policy selected through T051 permits a
+subscription retention override, verify it is applied only after T051 closes
+and satisfies the approved retention/lifecycle constraints, including applicable
+classification, privacy, audit/evidence, disposition, replay, and recovery
+requirements. Verify the absence of an approved override does not silently
+create a numerical default, and policy-dependent T053 behavior is not treated
+as ready before T051 passes. Record results as future validation evidence.
 
 Future uninstall test:
 
@@ -439,9 +536,36 @@ Standards test:
 5. After expiry, verify non-compliant modules and their dependents are disabled
    while the core and unaffected modules remain available.
 
+Record measurable versioned criteria and evidence for each standards assessment,
+including the applicable module/artifact and policy versions, findings, grace
+deadline, and enforcement result. Exercise a metadata-compatible standards change
+through governed metadata, versioned contracts, and certification without edits to
+existing Core Domain or Application source. This does not exempt behavior-changing
+or incompatible changes from their normal implementation and release gates.
+
 Scaffolding is future-only. `POST /v1/scaffolds/modules` with a supported
 `ScaffoldModuleRequest` may only generate templates; it must not register, approve,
 or install executable code.
+
+### Future scaffold validation (SC-003)
+
+After implementation exists, prepare a clean supported generation workspace with
+the authoritative Foundation templates, a version-controlled representative module
+fixture, and no existing artifacts for that module. Invoke the canonical scaffold
+workflow with only its declared required inputs. Mechanically compare the result
+against the fixture's applicable contract-derived inventory: module structure and
+Domain/Application/Infrastructure/Presentation boundaries; manifest and governed
+metadata; canonical contracts and declarations; configuration/bootstrap integration
+points; tests; required README/documentation; and certification architecture and
+dependency-rule configuration. Do not invent artifacts for undeclared capabilities.
+
+Measure from invocation after preparation to successful generation with the inventory
+present: expect under five seconds. Enter normal validation/certification without
+manual file creation or editing, registration or dependency-wiring edits, hidden
+allowlist edits, or existing Core Domain/Application source changes. Declared business
+implementation afterwards is not scaffold configuration. Record inventory comparison,
+elapsed time, and change evidence; these are expected future results, not current proof.
+The authoritative criterion is [SC-003](./spec.md#success-criteria).
 
 ## Module data sovereignty and persisted representations
 
@@ -477,6 +601,17 @@ projection, and derived persistence access.
 
 ## Module API declarations and governed publication
 
+The current canonical synchronous REST API contract is
+[`contracts/openapi.yaml`](contracts/openapi.yaml); validate examples and operations
+against it rather than inferring routes from this guide. Module-owned business APIs
+remain defined by their own versioned contracts. Any external exposure, including
+module routes or a channel adapter, is blocked until the applicable canonical contract,
+contract tests, architecture, security/governance, authorization, tenant, and
+channel-compatibility gates have complete, passing, current evidence for the exact
+artifact, declaration, and policy versions. Missing, stale, failed, or mismatched
+evidence fails closed; publication or Gateway acceptance alone is not authorization
+or evidence that exposure is eligible.
+
 Use a reviewed module fixture containing its own versioned OpenAPI document and
 the optional `apis` declaration from
 [`contracts/module-api-declarations.schema.json`](contracts/module-api-declarations.schema.json).
@@ -484,6 +619,14 @@ The module contract remains authoritative for operation IDs, request/response
 schemas, and business errors; the declaration describes which contract operations
 may be published. `contracts/README.md` documents this boundary. Do not create a
 Core-owned replacement business contract or a product-specific Gateway manifest.
+
+For future module registration and certification, verify that an approved module
+with externally consumable synchronous APIs declares and validates each owned
+versioned contract and every operation it may publish. Also register/certify a
+module with no external synchronous API and no `apis` declaration; it must pass
+without an artificial public API. In either case, certification and publication are
+distinct lifecycle outcomes: registration, approval, or catalog publication alone
+does not install, activate, certify, or expose a module.
 
 Validate this declaration against
 `contracts/module-api-declarations.schema.json`, then run the contract validator
@@ -657,9 +800,25 @@ retain applicable event identity, schema version, tenant, correlation/trace
 identifiers, delivery attempt, and outcome while preserving the same
 sensitive-data exclusions.
 
+### Future automatic module telemetry validation (SC-016)
+
+Use a representative compliant module through its canonical Application capability,
+governed API/channel, and Foundation observability abstractions. Its code must contain
+no operation-specific telemetry calls, provider SDK calls, tracing/metrics boilerplate,
+or vendor-specific observability code beyond the canonical integration contract.
+Execute one successful and one failed operation. Capture automatic logs, traces, and
+metrics and verify applicable operation/capability and request identity, safe tenant/
+scope, correlation ID, trace context, outcome, duration, and normalized failure
+classification. Verify success and failure emission, correlation/trace linkage, and
+redaction of sensitive or secret data; verify the module does not require vendor
+instrumentation and remains independent of the observability backend. Record the
+fixture and observations as future evidence against [SC-016](./spec.md#success-criteria);
+no vendor or backend is selected.
+
 ## Credential issuance and secret redaction
 
-Issue a credential only as an authorized tenant developer or tenant administrator:
+Issue a developer API credential only through the authorized developer tooling flow
+and within the issuer's permitted tenant scope:
 
 ```http
 POST /v1/tenants/<tenant-a-id>/api-credentials
@@ -670,7 +829,7 @@ Idempotency-Key: quickstart-credential
 
 {
   "name":"quickstart-ci",
-  "permissions":["events:publish","events:subscribe"]
+  "permissions":["scaffolds:read","scaffolds:write"]
 }
 ```
 
@@ -681,7 +840,9 @@ Future assertions:
 - list/get responses contain prefix and metadata only;
 - revoked credentials fail authentication and no secret is recoverable;
 - a developer can manage only their own credentials; requested scopes cannot
-  exceed the issuer's current tenant authority and are revalidated on use;
+  exceed the issuer's current tenant authority and are revalidated on use; the
+  credential is limited to developer/extension tooling and never authorizes tenant
+  business capabilities;
 - mismatched tenant, ordinary `user` role, and cross-tenant credential use are denied;
 - credential use and revocation are audited.
 
@@ -745,6 +906,41 @@ For a non-secret hot-reload setting, verify a valid update applies immediately,
 an invalid update leaves the last valid value, and audit retains before/after values.
 Database URLs are the explicitly staged exception described by the contract.
 
+For [SC-008](./spec.md#success-criteria), also exercise ordinary business, tenant,
+feature, and RBAC/policy values declared runtime-reloadable: after authorized
+validation and activation, each becomes effective without restart. Inspect the
+governed schema/policy for each item's activation mode. Stage another item only if
+its documented Infrastructure or process bootstrap dependency cannot safely be
+replaced in place; the classification is item-specific, not automatic for a class.
+Verify a valid staged candidate preserves the old effective value until restart and
+an invalid candidate never becomes effective. Inspect captured input, output, logs,
+traces, and evidence for secret redaction. These are future assertions, not passed tests.
+
+## Future documentation-search and type-safety validation
+
+For [SC-010](./spec.md#success-criteria), prepare a version-controlled corpus and
+query-to-expected-document/section mapping. Cover scaffolding with
+`module-scaffolding/quickstart` and `module-scaffolding/template-contract`; API-first
+capabilities with `api-first/application-capability`; IAM/RBAC with
+`identity-access/rbac`; tenant context with `multi-tenancy/tenant-context`; Event Bus
+with `event-bus/publish-and-consume`; and module contracts/certification with
+`module-governance/contracts-and-certification`. Run each query through the developer
+portal and measure search response time: expect at least one mapped identifier in
+the normal user-visible result window in under one second. Test another tenant's
+private content is absent and an unknown topic produces the documented no-match
+result without fabrication. Record fixture revision, per-query results, and timings;
+do not select a search engine or ranking technology.
+
+For [SC-012](./spec.md#success-criteria), run the existing type-check/build toolchain
+on positive canonical Domain/Application, generated-module, and applicable extension/
+SDK contract fixtures; all must compile. Run separate negative fixtures for
+incompatible request/response shapes, invalid and missing required field types,
+prohibited cross-layer typed dependencies where statically checked, and incompatible
+contract versions where statically detectable; each must fail static validation
+without reaching runtime. Record the individual compile outcomes. This proves only
+statically representable type-contract violations, not runtime business, authorization,
+network, persistence, schema, or external-data failures.
+
 ## Portal accessibility gate
 
 Before a release, evaluate the complete in-scope documentation and developer portal
@@ -782,11 +978,114 @@ This is a deployment release/operations gate. The exact format, approval/ownersh
 workflow, test mechanism, and cadence remain deployment decisions; recovery evidence
 must be sufficient to show whether the named deployment met its own objectives.
 
+For each deployment, also document and test its own active-tenant capacity,
+concurrency, workload mix, service objectives, availability and saturation profile.
+Record the environment, measurement method, observed limits, and accepted gaps.
+There is no platform-wide tenant cap, universal capacity target, or common numeric
+recovery objective; do not infer production capacity from a test scale figure alone.
+
+## Future Notification capability validation scenario
+
+This is future internal Application-contract guidance, not a runnable procedure
+or a proposal for an external route. Validate against
+[`contracts/notification-application.schema.json`](contracts/notification-application.schema.json)
+and the applicable Notification requirements. Its operations describe
+`submitNotificationIntent` and `getNotificationDeliveryState`; they do not define
+HTTP endpoints. From a consuming context's authenticated, authorized business
+action, invoke the canonical Application capability with a provider-neutral
+`NotificationIntent`. Submission returns only an immediate acceptance or rejection:
+acceptance confirms the intent was accepted by Platform Notification and does not
+wait for or imply queueing, provider submission, delivery, receipt, or reading.
+Validate the schema's required `source`, `scope`, logical `recipient`, `purpose`,
+`notificationType`, `channel`, `template`, `locale`, `parameters`,
+`classification`, `semanticCategory`, `correlationId`, and `idempotencyKey`;
+applicable `importance`, action context, and trace context remain governed and
+provider-neutral.
+
+For accepted intent fixtures, verify the authenticated Application context—not
+caller assertions—establishes tenant/platform scope, caller authority, and logical
+recipient authorization. Cover a tenant-scoped caller attempting another tenant's
+recipient or delivery state and an unprivileged caller asserting platform scope;
+deny both without revealing cross-tenant resource existence. Reject physical email
+addresses or arbitrary principal/group substitution, caller-selected provider or
+transport fields, unauthorized/disabled recipients, unauthorized templates or versions,
+inactive templates, unsupported template channel/locale, missing/undeclared/invalid
+template parameters, header injection, HTML/script injection, unsafe URLs, and
+sensitive-data or secret leakage. Reject classification downgrade/conflict and retain
+denial evidence. Action context may resolve only to an approved
+host/route through governed destination/navigation policy; test no open redirects, no
+permanent authentication/authorization/session/tenant/business credentials, minimized
+sensitive path/query data, correlation-only context, and compatibility with downstream
+login. It does not bypass downstream authentication, tenant, IAM/RBAC, business
+authorization, policy, or stale-state checks.
+
+For rejected submissions, verify the schema's Problem fields (`type`, `title`,
+`status`, `code`, `correlationId`, and optional `detail`, `instance`, and `errors`)
+and safe correlation. Errors must not expose secrets, provider diagnostics, or
+cross-tenant resource existence; each `errors` entry follows the canonical
+field-error schema. Verify distinct normalized codes for invalid intent, unauthorized
+caller or scope, unauthorized/disabled recipient, unauthorized template, invalid
+parameters, classification conflict, prohibited channel, unsafe action context,
+idempotency conflict, capability/channel unavailability, and unavailable or
+indeterminate delivery state. Do not define stale-precondition or retry-not-eligible
+errors for operations that expose neither preconditions nor caller-operated retry.
+
+For EMAIL, verify provider-neutral, evidence-supported delivery lifecycle facts only:
+`accepted_by_platform_notification`, `queued`, `submitted_to_provider`,
+`accepted_by_provider`, `delivered`, `retryable_failure`, `terminal_failure`, or
+`unknown` as applicable. Submission is not provider acceptance; provider acceptance
+is not delivery or human receipt; delivery is not proof of reading or action, and a
+delivery failure is not a business rejection. A
+provider timeout or ambiguous result after submission remains `unknown` unless
+authoritative evidence establishes a different state. Test exact intent retry using
+the same idempotency identity and all defining fields: it returns the recorded
+acceptance/result without creating another business notification obligation.
+Conflicting reuse with changed defining fields is rejected. Internal delivery retry
+is governed, bounded, observable, attributable, and safe against duplicate effects
+or consumer business actions; do not specify a universal retry count, backoff,
+timeout, or retention duration and do not claim exactly-once delivery. Terminal
+failure is not success; any replay is separately authorized and governed.
+
+Exercise `getNotificationDeliveryState` only through the authorized Application
+capability after resolving caller, tenant/platform scope, recipient access, and
+delivery ownership. A tenant caller cannot retrieve another tenant's state; explicit
+platform authority must authorize the exact operation. Status is provider-neutral
+and does not require the consumer to call a provider. No Notification
+delivery-outcome Integration Event is required for the current release absent an
+independent consumer need; immediate acceptance uses the synchronous capability.
+Do not introduce a competing Event Bus, audit, persistence, retry, or dead-letter
+subsystem.
+
+Verify applicable audit, correlation, trace, classification, privacy, and redaction
+evidence without exposing credentials, provider diagnostics, physical addresses, or
+unnecessary message content. Verify provider-adapter TLS 1.2+ and certificate
+validation, Infrastructure-only credential access, rotation, and least privilege.
+Apply required access, classification, tenant isolation, retention, disposition, and
+secret suppression to each applicable persisted copy. Provider/channel delivery
+telemetry never authenticates or authorizes a user and never changes the consuming
+context's business state. Optional open tracking remains optional, non-authoritative
+telemetry; it is not identity, tenant proof, receipt, approval, acknowledgment, consent,
+authorization, or a business action. Only the consuming context's authenticated and
+authorized business capability can change that context's state.
+
+Exercise readiness through existing Platform Core lifecycle governance: Notification
+contributes observable capability/channel health; EMAIL/provider unavailability is
+distinguishable and does not automatically make all Platform Core unavailable.
+Degraded delivery must not bypass authentication, authorization, tenant isolation,
+policy, required human action, or audit/evidence. Verify readiness failure or
+dependency uncertainty cannot produce a false delivery-success state. If an
+external Notification exposure is later required, it must use the governed Gateway,
+declared canonical contract, and all applicable pre-exposure gates; no external route
+is specified here. See [data-model.md](data-model.md) and the [Platform Notification
+capability contract](contracts/README.md#platform-notification-capability-contract).
+
 ## Future validation gates
 
 Before releasing a future implementation, the automated suite must cover:
 
-- OpenAPI 3.1 and integration JSON Schema parsing and version compatibility;
+- semantic OpenAPI 3.1 and JSON Schema Draft 2020-12 validation, local-reference
+  resolution, fixture validation, and version compatibility; canonical machine-readable
+  contracts pass before any externally exposed controller/adapter is enabled;
 - HTTP and channel-conformance contract tests;
 - 15-minute JWT and 7-day refresh behavior, credential expiry/revocation, and
   one-time-first-tenant-administrator bootstrap; concurrent global
@@ -795,8 +1094,8 @@ Before releasing a future implementation, the automated suite must cover:
   for the current session only, continued usability of other sessions, and
   fail-closed missing/stale session status;
 - Platform Operator-only root/child creation in v1, suspension/reactivation, and
-  initial Tenant Admin bootstrap; future governed child requests cannot create a
-  tenant or grant authority;
+  initial Tenant Admin bootstrap; the current internal ChildProvisioningRequest
+  cannot create a tenant or grant authority;
 - cross-tenant read/write/configuration/event/cache/database and pooled-session tests;
 - suspended-tenant tenant-initiated denial and only explicitly authorized
   controlled background/maintenance work;
@@ -834,13 +1133,18 @@ Before releasing a future implementation, the automated suite must cover:
   errors;
 - redaction in credentials, configuration, audit, logs, traces, metrics, and errors;
 - staged database restart and last-valid-value preservation;
-- immutable seven-year audit retention and 30-day event hot retention semantics while
-  preserving undelivered obligations;
+- immutable seven-year audit retention;
+- after T051 selects the event-retention/lifecycle rule, verify its consistent
+  application, applicable replay and recovery windows, classification, privacy,
+  audit/evidence, and disposition requirements while preserving undelivered
+  obligations. Verify policy-dependent T053 behavior is not treated as ready
+  before T051 passes; record the results as future validation evidence;
 - independent constitutional coverage gates: Domain 85% minimum and at least 95%
   for every critical Domain scope; Application 85% minimum and at least 95% for
   every critical Application scope; Infrastructure 70%; Presentation 60%; and
-  unit tests for every generated feature 85%; required unit, integration, contract,
-  architecture, end-to-end, and applicable security/authorization boundary gates
+  unit tests for every generated feature 85%; required unit, contract, architecture,
+  integration, end-to-end, security, authorization, tenant-isolation, lifecycle/
+  recovery, migration, Notification, and applicable module-certification suites
   must pass independently, with zero untested or failing mandatory boundaries
   masked by aggregate coverage;
 - all applicable feature success criteria and deployment-specific performance

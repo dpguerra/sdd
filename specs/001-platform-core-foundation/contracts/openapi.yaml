@@ -43,6 +43,7 @@ x-identity-and-session-policy:
   logout: revoke only the authenticated session's refresh credentials and immediately reject that session's already-issued access tokens on subsequent requests; other sessions remain usable
   sessionValidation: obtain sufficiently current session status for each applicable authorization check; deny if required status cannot be established
   refreshReplay: authenticate the refresh request and revalidate current session status before returning any retry result; never return tokens for a revoked session
+  deactivation: soft_status_change; retain_account_and_audit_history; block_new_authentication; immediately_invalidate_all_refresh_tokens_and_issued_access_tokens_for_all_user_sessions
   implementationChoices: normalization, uniqueness persistence, session-revocation storage, and recovery strategy are not prescribed here
 x-data-ownership-and-protection:
   ownership: each bounded context owns its authoritative data, private persistence boundary, migrations, and applicable Outbox or consumer-owned Inbox
@@ -163,7 +164,7 @@ x-tenant-provisioning-authority:
   childCreation:
     currentPolicy: platform_operator_only
     parentTenantId: organizational_relationship_only; grants_no_authority
-    tenantAdminRequestCapability: future_optional_governed_capability; a_request_never_creates_a_tenant_or_grants_creation_authority
+    tenantAdminRequestCapability: current_internal_governed_capability; a_request_never_creates_a_tenant_or_grants_creation_authority
     futureDelegationAfterV1: requires_explicit_scoped_policy; not_implied_by_membership_hierarchy_or_existing_child_administration
   initialTenantAdminBootstrap:
     authority: platform_operator_only
@@ -206,6 +207,13 @@ x-authorization-policy:
     scaffolds:write: [scaffoldModule]
     configuration:read: [listTenantConfigurations, getTenantConfiguration]
     telemetry:write: [ingestModuleTelemetry]
+  credentialAuthority: |
+    ApiCredential is a tenant-bound tooling principal, not a tenant-user identity or a
+    substitute for TenantJWT. It may invoke only the explicitly allowlisted
+    developer/extension tooling operations granted by its credentialScopes. It MUST NOT
+    invoke tenant business capabilities, tenant business-module APIs, or any operation
+    outside that allowlist, and it acquires no tenant-user RBAC permissions. A business
+    capability requires a separately authenticated and authorized tenant identity.
   credentialRule: |
     Requested scopes must be from this catalog and a subset of the issuer's
     current tenant authority. Revalidate the owner's authority at use; the
@@ -254,7 +262,11 @@ x-audit-policy:
       decisionOrSupportingEvidenceReference: required
       policyVersion: recorded_when_applicable
 x-event-retention-policy:
-  defaultHotRetentionDays: 30
+  description: >-
+    Retention values and lifecycle rules are selected by the applicable event-delivery
+    policy; no universal numeric default exists. Values are not authoritative until
+    T051 closes the decision, and policy-dependent T053 work remains blocked until
+    T051 passes.
   afterExpiry: archive
   pendingDeliveryObligations: never_expire_or_discard_until_processed
 x-standards-grace-policy:
@@ -553,12 +565,16 @@ paths:
         Tenant identity and isolation boundaries are provisioned by the
         platform; callers cannot select another tenant's isolation root. An
         optional parentTenantId establishes only the direct organizational
-        relationship and grants no authority. A future child-provisioning
-        request capability would be explicitly governed and would not create a
-        tenant or grant creation authority; no request operation is defined
-        here. Any scoped creation delegation after v1 requires an explicit
-        policy. Slugs must be unique deployment-wide under case-insensitive
-        comparison, regardless of parent-child relationships.
+        relationship and grants no authority. ChildProvisioningRequest is a
+        current internal Foundation Application capability that records
+        governed business intent only. It does not create or authorize tenant
+        creation, reserve tenant identity, slug, namespace, capacity, or
+        infrastructure. The separately and independently authorized
+        createTenant operation remains authoritative; no
+        ChildProvisioningRequest REST route exists. Any scoped creation
+        delegation after v1 requires an explicit policy. Slugs must be unique
+        deployment-wide under case-insensitive comparison, regardless of
+        parent-child relationships.
       x-authority: platform_operator
       security:
         - PlatformJWT: []
@@ -619,9 +635,14 @@ paths:
       tags: [Tenants]
       operationId: updateTenant
       summary: Update tenant metadata
-      description: Tenant slug changes are checked for deployment-wide case-insensitive uniqueness, regardless of parent-child relationships.
+      description: |
+        Tenant slug changes are checked for deployment-wide case-insensitive uniqueness,
+        regardless of parent-child relationships. Tenant Admin access interprets
+        FR-002, FR-003, FR-007, FR-070, and User Story 1.
       security:
+        - TenantJWT: []
         - PlatformJWT: []
+      x-authorized-roles: [tenant_admin]
       parameters:
         - $ref: "#/components/parameters/DelegatedTenantGrant"
         - $ref: "#/components/parameters/CorrelationId"
@@ -920,7 +941,13 @@ paths:
     patch:
       tags: [Identity]
       operationId: updateTenantUser
-      summary: Update a user profile
+      summary: Update a user profile or deactivate a user
+      description: |
+        Requires Tenant Admin authority. Deactivation is a soft status change: retain
+        the account and audit history, block new authentication, and immediately
+        invalidate all refresh tokens and already-issued access tokens across the
+        user's sessions. Reactivation does not restore revoked sessions.
+      x-authorized-roles: [tenant_admin]
       security:
         - TenantJWT: []
       parameters:
@@ -2883,9 +2910,11 @@ components:
       in: header
       name: X-API-Credential
       description: |
-        Tenant-bound, permission-scoped credential. The server resolves its
-        tenant from the credential verifier; any path tenant must match.
-        Credential secrets are shown only on initial issuance.
+        Tenant-bound, permission-scoped developer/extension tooling credential, not a
+        TenantJWT or tenant-user identity. The server resolves its tenant from the
+        credential verifier; any path tenant must match. It cannot invoke tenant
+        business capabilities or tenant business-module APIs and cannot acquire user
+        RBAC grants. Credential secrets are shown only on initial issuance.
   parameters:
     TenantId:
       name: tenantId
@@ -3089,6 +3118,20 @@ components:
             - secret_unavailable
             - rate_limited
             - dependency_unavailable
+            - notification_intent_invalid
+            - notification_caller_unauthorized
+            - notification_scope_mismatch
+            - notification_recipient_unauthorized
+            - notification_recipient_disabled
+            - notification_template_unauthorized
+            - notification_parameters_invalid
+            - notification_classification_conflict
+            - notification_channel_prohibited
+            - notification_action_context_unsafe
+            - notification_capability_unavailable
+            - notification_channel_unavailable
+            - notification_status_unavailable
+            - notification_status_indeterminate
         correlationId:
           type: string
         errors:
@@ -3353,7 +3396,8 @@ components:
             $ref: "#/components/schemas/TenantRole"
         status:
           type: string
-          enum: [active, suspended]
+          enum: [active, deactivated]
+          description: Deactivation is a soft state change; account and audit history are retained.
         createdAt:
           type: string
           format: date-time
@@ -3414,7 +3458,8 @@ components:
           maxLength: 200
         status:
           type: string
-          enum: [active, suspended]
+          enum: [active, deactivated]
+          description: Deactivation blocks new authentication and immediately revokes all user sessions; reactivation does not restore revoked sessions.
       additionalProperties: false
     ReplaceRolesRequest:
       type: object
@@ -3663,7 +3708,11 @@ components:
         retentionDays:
           type: integer
           minimum: 1
-          description: Optional tenant-scoped archive retention override; pending obligations are never expired.
+          description: >-
+            Optional tenant-scoped archive retention override permitted by the
+            applicable event-delivery policy only after T051 closes its decision.
+            No universal numeric default exists; policy-dependent T053 work remains
+            blocked until T051 passes. Pending obligations are never expired.
       additionalProperties: false
     EventSubscription:
       type: object

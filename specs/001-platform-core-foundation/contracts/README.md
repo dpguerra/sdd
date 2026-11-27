@@ -16,8 +16,20 @@
   versioned canonical API contract references, publishable operations,
   compatibility and security/context requirements, observability, abstract
   publication metadata, operational endpoint declarations, and applicable
-  outbound capability/provider requirements. Modules without externally
-  consumable synchronous APIs may omit API declarations.
+  outbound capability and channel requirements. A module may declare a
+  provider-neutral Platform Notification capability requirement without naming
+  a provider; provider details are not module business dependencies. Modules
+  without externally consumable synchronous APIs may omit API declarations.
+- `notification-application.schema.json` defines internal, provider-neutral
+  synchronous Application contracts for Notification intent submission and
+  authorized delivery-state query. It does not define an external route or a
+  delivery retry operation.
+- `child-provisioning-request.schema.json` defines the current, internal
+  Child Provisioning Application contract and its submission, result, lifecycle,
+  evidence, and attributable error records. It adds no public/external REST route
+  and grants no tenant-creation authority. Its absence from `openapi.yaml` is
+  intentional: there are zero public routes for request submission, query,
+  withdrawal, outcomes, or fulfillment.
 
 The module API declaration schema describes what a module owns and requests
 for governed publication; it is not a substitute for the module's canonical
@@ -44,6 +56,10 @@ evaluates the applicable gates.
   email may identify one account in different tenants, but uniqueness within a
   tenant and tenant-qualified sign-in are case-insensitive. These contracts do
   not select a normalization or persistence mechanism.
+- Tenant-user deactivation is a soft status change. The account and audit
+  history remain; deactivation blocks new authentication and immediately
+  invalidates every refresh token and already-issued access token for every
+  session of that user. It is not account deletion.
 - In v1, the platform-global Platform Operator is the authoritative actor for
   root- and child-tenant creation, tenant suspension and reactivation, and
   initial Tenant Admin bootstrap. `Organization Administrator` is the User
@@ -55,14 +71,33 @@ evaluates the applicable gates.
   The tenant-creation operation accepts an optional direct parent identifier,
   but only Platform Operator authority may create the child; the relationship
   itself grants no authority.
-- The child-provisioning request capability is future and, if introduced,
-  must be explicitly governed. It does not create a tenant or itself grant
-  creation authority; under v1 policy, creation remains a Platform Operator
-  action. No child-provisioning request endpoint is defined here because the
-  capability is optional and its contract is unspecified. Future scoped
-  child-creation delegation after v1 requires an explicit policy and is not
-  implied by tenant membership, hierarchy, or an administrative grant for an
-  existing child.
+- `Application.TenantProvisioning.requestChildProvisioning` is a current,
+  internal Application capability only. It requires an authenticated principal,
+  valid session, authoritative tenant context, Foundation IAM/RBAC, and applicable
+  Tenant Admin authority. Requester and parent context are authoritative and are
+  not caller-controlled input. The contract is defined in
+  `child-provisioning-request.schema.json`; it has no public/external REST route
+  and implies no exposure through Gateway, MCP, CLI, GUI, SDK, or automation.
+  Submission accepts business intent only and can neither create a tenant nor
+  authorize or invoke `createTenant`. It reserves no tenant identity, slug,
+  namespace, capacity, or infrastructure, and `creationAuthorized` remains
+  `false`. `createTenant` remains separate and is the sole authoritative
+  tenant-creation operation under Platform Operator authority.
+
+  The lifecycle is `RECEIVED` → `CLOSED`, with `CLOSED` terminal and exactly one
+  outcome: `NOT_APPROVED`, `WITHDRAWN`, or `FULFILLED`. Exact idempotent replay
+  returns the same effective request without duplicate obligation or provisioning
+  effect; materially different reuse fails deterministically. Withdrawal requires
+  current authority and applicable policy. `NOT_APPROVED` records a governed
+  request outcome, not a RACI `AuthorizationDecision`. `FULFILLED` is recorded
+  only after the independently authorized `createTenant` operation succeeds, the
+  resulting Tenant is identified, and authoritative correlated evidence exists.
+  The request never retrospectively grants authority. Attributable audit/evidence
+  includes requester, authoritative parent, accepted intent, idempotency identity,
+  lifecycle/actor/authority, correlation and trace; denial and conflict evidence
+  is retained. Notification remains optional and cannot mutate request state.
+  Hierarchy or child-administration grants no creation authority; future external
+  exposure requires a new governed contract and pre-exposure gate.
 - Suspended tenants cannot initiate business operations. Explicitly authorized
   background processing and maintenance may continue under that tenant's
   context with isolation, audit, and event-delivery controls intact. Only a
@@ -105,6 +140,13 @@ evaluates the applicable gates.
   store or concurrency-control mechanism. API credential
   secrets are disclosed only in the initial successful issuance response;
   retries and all later reads return metadata only.
+- Developer API credentials are tenant-bound tooling credentials, not tenant
+  user identities or bearer authority for tenant business capabilities. They
+  can invoke only the explicitly scoped developer/extension tooling operations
+  in `x-authorization-policy.credentialScopes`; they cannot invoke tenant
+  business-module APIs or gain a tenant user's RBAC grants. Business
+  capabilities require a separately authenticated and authorized tenant
+  identity. Credential scope and owner-authority checks remain deny-by-default.
 - A new or materially changed capability or channel is not exposed until its
   applicable canonical-contract, contract-test, architecture-test,
   security/governance, and channel-compatibility gates pass. Missing, failed,
@@ -198,14 +240,201 @@ evaluates the applicable gates.
 - Event delivery is at least once, not distributed exactly once. Stable event
   identity, transactional outbox publication, consumer deduplication, retry,
   dead-letter alerting, authorized replay, and retention/archive behavior must
-  preserve delivery obligations. Hot retention defaults to 30 days; expired
-  records are archived, and undelivered events never expire or disappear.
+  preserve delivery obligations; undelivered events never expire or disappear.
+  The applicable event-delivery policy selects the retention and archival
+  lifecycle. T051 must close that decision before policy-dependent T053 work;
+  no universal numerical duration is authoritative. The selected policy accounts
+  for applicable replay, recovery windows, classification, privacy, audit/evidence,
+  disposition, and operational recovery requirements.
 - WCAG 2.2 Level AA conformance for the documentation and developer portals is
   a release gate, with representative human evaluation and automated
   regression checks; it is not represented as a REST endpoint.
 - Recovery-point, restoration-time, test type, ownership, and evidence are
   deployment-specific release/operations gates. The contract defines no
   platform-wide numeric RPO/RTO or recovery endpoint.
+
+## Platform Notification capability contract
+
+Feature 001 requires a first-class, provider-neutral Platform Notification
+Application capability (FR-122–FR-157; Constitution v2.4.0). The consuming
+bounded context owns why and when a notification is required, its business
+obligation and workflow, and the consequences of delivery outcomes.
+Platform Notification owns governed delivery processing, delivery and attempt
+records, normalized delivery facts, retry state, and applicable evidence.
+Providers supply transport only. Notification MUST NOT mutate consumer business
+state or treat delivery as business authority. The canonical intent and
+delivery contracts remain provider-neutral; an inner-owned delivery port is
+implemented by an Infrastructure adapter where an external boundary exists.
+Provider APIs, SDKs, models, and credentials do not belong in Domain,
+authoritative Application logic, canonical contracts, or module manifests.
+Notification owns its private persistence; consuming modules use governed
+contracts and MUST NOT access or mutate that persistence directly.
+
+The canonical intent identifies its source capability, authoritative tenant or
+explicitly authorized platform scope, logical recipient, purpose and
+`notificationType`, permitted channel, governed template/version, validated
+parameters, applicable classification, action/navigation context,
+`semanticCategory`, applicable delivery `importance`, correlation, and
+idempotency identity, without provider-specific fields or credentials. Logical
+recipients are distinct from physical destinations: resolve destinations through governed
+identity/recipient-resolution capabilities, and do not treat an email address
+as identity, membership, authorization, or business authority. Caller-supplied
+tenant, recipient, or scope values cannot override authenticated context.
+Recipient selection, group expansion, status access, and platform-global
+activity require the applicable authority and tenant boundary; unauthorized
+cross-tenant access or arbitrary physical-address substitution fails closed
+and is attributable. Effective classification is governed by source,
+consumer, template, tenant/platform, destination/channel, and security policy;
+callers cannot lower or remove it. Conflicts resolve to the most restrictive
+applicable classification or fail closed. Minimize content, apply required
+redaction and protection, and never include secrets.
+
+EMAIL is the only initially required channel; channel and provider are separate,
+and future channels are not required. Governed, versioned templates define
+channel, locale, parameter schema, classification constraints, and approved
+rendering. Validate required and applicable allowed parameters, encode for the
+rendering context, and reject header, HTML/script, and unsafe URL injection.
+Arbitrary caller-supplied executable content is not required or permitted.
+Template rendering is governed and context-safe; no rendering engine is
+selected. Action/navigation input is limited to an approved route identifier
+and optional opaque authorized context reference. The caller cannot supply a
+URL, host, arbitrary route, or free-form path/query. Resolve destinations only
+through approved host/route policy, prevent open redirects, minimize sensitive
+path/query data, and exclude all authentication, authorization, session,
+tenant, and business credentials. Action links carry navigation and correlation
+context only, remain compatible with normal downstream login, and require
+downstream authentication, tenant, IAM/RBAC, business-authorization, policy,
+and stale-state checks. Link possession or clicking is not authorization or a
+business action. No token or signing technology is selected.
+
+The internal Application contract has two synchronous operations:
+`submitNotificationIntent` returns an immediate `accepted` or `rejected`
+decision only. Acceptance means accepted by Platform Notification and is not a
+claim of queueing, submission, delivery, receipt, or reading. Exact identity
+replay returns the original accepted result without creating another
+obligation; changed business/delivery fields or correlation with the same
+idempotency identity returns `idempotency_key_reused`. The only other
+operation is `getNotificationDeliveryState`, available only after current
+authorization and tenant/platform scope validation. It returns normalized
+provider-neutral facts, or a stable authorization/not-found error that does
+not disclose cross-tenant resource existence. Both operations use the existing
+Platform Core correlation, tracing, audit, and RFC 9457-style `Problem`
+conventions. The first accepted request receives a stable platform-assigned
+`intentId`; exact idempotent replay returns that same identity and result.
+Neither operation has an `If-Match` precondition or exposes a delivery-retry
+action.
+
+Notification Problem codes distinguish `notification_intent_invalid`,
+`notification_caller_unauthorized`, `notification_scope_mismatch`,
+`notification_recipient_unauthorized`, `notification_recipient_disabled`,
+`notification_template_unauthorized`, `notification_parameters_invalid`,
+`notification_classification_conflict`, `notification_channel_prohibited`,
+`notification_action_context_unsafe`, `notification_capability_unavailable`,
+`notification_channel_unavailable`, `notification_status_unavailable`, and
+`notification_status_indeterminate`. Shared codes include the existing
+`authentication_required`, `tenant_context_required`,
+`tenant_context_mismatch`, `resource_not_found`, `idempotency_key_reused`,
+`rate_limited`, and `dependency_unavailable`. Provider diagnostics and
+provider-specific error codes never enter the canonical error contract.
+There is no `retry_not_eligible` code because no caller-operated retry
+operation exists; stale-precondition errors are not applicable to these
+operations.
+
+Canonical entities are `NotificationIntent`,
+`NotificationIntentSubmissionResult`, `NotificationDelivery`,
+`NotificationDeliveryAttempt`, and `NotificationDeliveryState`. Delivery
+states are `accepted_by_platform_notification`, `queued`,
+`submitted_to_provider`, `accepted_by_provider`, `delivered`,
+`retryable_failure`, `terminal_failure`, and `unknown`; attempt outcomes use
+the applicable provider-neutral subset. No human-receipt or reading state is
+defined. The contracts contain logical recipient references and normalized
+errors/outcomes only, never provider names, provider models, credentials,
+physical destination addresses, provider diagnostics, arbitrary headers, or
+provider routing fields. No consumer-facing retry operation is defined:
+retry policy and execution remain governed within Notification and the
+existing delivery infrastructure; submission idempotency is not a retry
+command.
+
+Report only lifecycle facts supported by evidence, distinctly where
+applicable: accepted by Platform Notification, queued, submitted to provider,
+accepted by provider, delivered, retryable or terminal failure, and
+unknown/indeterminate. Submission is not provider acceptance; provider
+acceptance is not delivery or human receipt; delivery and open tracking do not
+prove reading, approval, acknowledgment, consent, authorization, or another
+business action. Timeout or ambiguous outcomes are not success. Delivery
+failures and retries do not determine consumer workflow outcomes. If monitoring
+requests notification, monitoring remains authoritative for alert state.
+Notification contributes its own readiness/health to existing lifecycle
+governance; an unavailable EMAIL provider does not by itself make all Platform
+Core unavailable or bypass required controls.
+
+Exact retries using the same stable notification/idempotency identity replay
+the accepted result without creating duplicate notification obligations;
+reuse with a changed business- or delivery-defining field, including
+correlation, fails deterministically. At-least-once processing and duplicate
+attempts may occur; processing must be idempotent where required, and generic
+end-to-end exactly-once delivery is not claimed. Retry is bounded, observable,
+attributable, policy-configurable, and safe against duplicate effects.
+Terminal failure and any dead-letter handling use normalized outcomes and
+existing platform governance; do not introduce a competing messaging, retry,
+or dead-letter subsystem. No universal numeric retry count, backoff, timeout,
+or retention is prescribed.
+
+Use existing Platform Core audit/evidence and observability boundaries.
+Attributable evidence and authorized status access preserve applicable intent,
+delivery, attempt, recipient reference, template/version, normalized outcome,
+retry decision, tenant/scope, policy/configuration, timestamps, correlation,
+and trace context. Logs, metrics, and evidence exclude secrets and credentials,
+minimize message content, and keep provider diagnostics within authorized
+Infrastructure/operations boundaries. Persisted records and governed copies
+preserve classification, tenant isolation, access, applicable AES-256 at-rest
+protection, and deployment-defined retention/disposition; no storage or
+persistence topology is selected.
+
+No Notification delivery-outcome Integration Event is required for the current
+release because no independent consumer requiring one is identified by the
+specification. No event schema or event type is a placeholder. An outcome
+Integration Event may be proposed only for a separately identified independent
+consumer and then must pass existing event governance. A `NotificationIntent`
+is not automatically an Integration Event.
+
+Notification external API or channel exposure is conditional on a consumer and
+exposure requirement and remains subject to canonical-contract, authorization,
+security/governance, and pre-exposure gates. Any external API uses the governed
+Gateway and canonical API lifecycle; any other exposed channel invokes the
+same Application capability and preserves its semantics. A Notification
+external route is not added by these internal contracts.
+
+### Required Notification certification evidence
+
+Applicable contract, architecture, integration, and security certification
+gates require both positive and negative evidence, and each applicable gate is
+blocking. Positive evidence MUST show provider-neutral intents and declared
+capability/channel requirements without provider names; governed logical
+recipient resolution without physical-address substitution, tenant and
+classification enforcement, content minimization/redaction, approved safe
+templates/action contexts, inward-owned ports with Infrastructure adapters,
+immediate accept/reject semantics, truthful normalized lifecycle facts,
+deterministic exact retries, safe bounded retries, authorized status access,
+audit/observability, and persistence isolation. Evidence MUST prove accepted
+means only accepted by Platform Notification and that URL destinations,
+credentials, redirects, tenant context, and sensitive URL data are governed.
+Where external exposure or an outcome event is required, evidence also verifies
+its applicable canonical contract and gates.
+
+Negative evidence MUST reject provider SDK/model/credential leakage and
+provider-shaped business dependencies; caller-selected providers, arbitrary
+recipients, physical-address substitution, cross-tenant or unauthorized
+platform scope, classification downgrade, unsafe content/URLs, and direct
+consumer persistence access. It MUST prove that `submitted_to_provider` is not
+`accepted_by_provider`, provider acceptance or delivery/open tracking is not
+human receipt or a business action, and unknown/timeout/terminal failure is
+never reported as success. It MUST also prove that exact retries create no
+duplicate obligation, conflicting identity reuse fails, delivery/open telemetry
+does not mutate consumer or alert state, and channel unavailability does not
+bypass controls or automatically fail unrelated capabilities. No percentage
+threshold substitutes for these applicable positive and negative evidence
+gates.
 
 ## Channel conformance
 
@@ -247,11 +476,11 @@ business modules to this contract.
 - The contract maps the User Story 1 `Organization Administrator` persona to
   the platform-global Platform Operator for provisioning,
   suspension/reactivation, and initial Tenant Admin bootstrap, as specified. The
-  optional governed child-provisioning request capability has no endpoint here;
-  if introduced, it must not create a child and must preserve the current
-  Platform Operator-only creation policy unless a future explicit policy
-  delegates scoped authority. The first Platform Operator remains an out-of-band
-  deployment responsibility.
+  current Child Provisioning capability is an internal Application contract only;
+  it has no external route and cannot create a child or authorize creation. The
+  Platform Operator creates through `createTenant`; future scoped creation
+  delegation requires a separate explicit policy. The
+  first Platform Operator remains an out-of-band deployment responsibility.
 - The initial Tenant Admin bootstrap endpoint implements the specified
   Platform Operator-only bootstrap authority and one-time condition. The
   precondition is that no Tenant Admin exists, not that the tenant has no users.
@@ -300,9 +529,17 @@ Before any channel is released, automate at least the following:
    when no Tenant Admin exists (including when non-admin users already exist).
    Verify bootstrap is denied once a Tenant Admin exists and tenant-scoped
    attempts are denied. Child-provisioning requests do not create tenants;
-   hierarchy and grants do not confer creation authority, and any future scoped
-   creation delegation is absent unless an explicit policy authorizes it. Verify
-   child-owned
+   verify exact replay returns the same request ID, changed-payload reuse of the
+   same idempotency key is rejected, statuses are only `received`/`closed`, and
+   closure uses only `not_approved`/`fulfilled`/`withdrawn`. A fulfilled disposition links only
+   to an independently completed Platform Operator `createTenant` operation;
+   no request status or disposition grants creation authority. Hierarchy and
+   grants do not confer creation authority, and any future scoped creation
+   delegation is absent unless an explicit policy authorizes it. Verify
+   deactivation retains the account and audit history while blocking login and
+   immediately invalidating every session's refresh and issued access tokens.
+   Prove developer API credentials are restricted to their explicit tooling
+   scopes and cannot invoke tenant business capabilities. Verify child-owned
    direct-parent grants with operation scope, child-context execution,
    non-transitivity and revocation, and password/refresh secret non-disclosure.
 3. Exercise cross-tenant reads, writes, configuration, event subscription and
@@ -353,6 +590,10 @@ Before any channel is released, automate at least the following:
     Run contract-conformance tests for portals, CLI, SDK, and any MCP or
     automation adapter. Assert no channel can bypass canonical authorization,
     tenancy, validation, audit, idempotency, concurrency, or lifecycle rules.
+    Validate Notification's internal synchronous accept/reject and authorized
+    status-query contracts, positive/negative provider, authority, recipient,
+    classification, privacy, idempotency and URL-safety evidence, and confirm
+    no delivery-outcome Integration Event is required or left as a placeholder.
 11. Run API end-to-end flows for tenant provisioning, user/role assignment,
     one-time API credential issuance, scaffold generation, module approval and
     install/uninstall, standards/compliance reporting, documentation search,

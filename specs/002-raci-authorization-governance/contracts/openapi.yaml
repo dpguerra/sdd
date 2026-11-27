@@ -1,0 +1,3501 @@
+openapi: 3.1.0
+info:
+  title: RACI Authorization Governance API
+  version: 1.0.0
+  summary: Canonical synchronous contract for RACI authorization governance.
+  description: |
+    Versioned, channel-independent contract owned by the RACI bounded context.
+    Foundation IAM/RBAC remains authoritative for identity, session validity,
+    tenant membership/context, platform authority, and permission eligibility.
+    The RACI Application capability is authoritative for governance policy,
+    plans, decisions, lifecycle transitions, and execution authorization.
+    Gateway authentication or any channel result is not an authoritative
+    authorization decision. Externally exposed routes are published only by
+    the governed Platform API Gateway.
+servers:
+  - url: /v1
+    description: Version 1 API
+tags:
+  - name: Policies
+  - name: Role bindings
+  - name: Risk and governed operations
+  - name: Authorization
+  - name: Delegation and emergency access
+  - name: Notifications
+  - name: Evidence
+security:
+  - TenantJWT: []
+x-tenant-isolation:
+  required: true
+  resolution: verified Foundation authentication and tenant membership/context
+  callerSelectedTenant: false
+  mismatchBehavior: deny without exposing cross-tenant resource existence
+  enforcement: RACI Application authorization and tenant-scoped access to RACI-owned governance state
+x-authorization-authority:
+  identityAndPermissions: Foundation IAM/RBAC
+  governancePolicyAndDecision: RACI Application capability
+  gatewayOrChannelDecisionAuthoritative: false
+  failClosedWhenContextOrCurrentAuthorityUnavailable: true
+  audit: Foundation immutable audit/evidence capability
+x-authorization-scope-policy:
+  tenantScope: TenantJWT and verified Foundation tenant membership/context
+  organizationOrPlatformWideScope: separately authenticated PlatformJWT and explicit platform authority
+  pathOrPayloadScopeIdentifierGrantsAuthority: false
+  roleBindingGrantsFoundationPermission: false
+x-external-publication:
+  contractOwner: RACI bounded context
+  externalPublication: governed Platform API Gateway only
+  gatewayIsAuthorizationAuthority: false
+x-idempotency:
+  keyRequiredOnlyFor: operations whose logical operation identity is needed for safe retry
+  scope: authenticated principal, effective tenant when applicable, and operation
+  exactReplay: return original outcome without repeating effects
+  replayAuthorization: reauthenticate and reauthorize before resolving any replay
+  replayPrecedence: resolve an authorized exact replay before evaluating its original If-Match precondition
+  changedRequestWithSameKey: HTTP 409 idempotency_key_reused
+  retention: deployment-defined supported retry and asynchronous completion windows
+  storageTechnology: unspecified
+x-consultation-deadline:
+  deadlineSource: effective policy
+  beforeDeadline: unanswered required consultation keeps request pending and non-executable
+  silenceIsConsent: false
+  atOrAfterDeadline: explicit expired decision; request cannot execute or be revived by a late response
+  lateResponse:
+    result: late_evidence_only
+    consultationSatisfied: false
+    authorizationStatus: expired
+    executable: false
+    createsPlanOrDecision: false
+    triggersExecution: false
+    expirationEvidence: immutable
+  lateResponseRetry:
+    equivalentKeyAndPayload: replay original late_evidence_only result and evidence reference without duplicate evidence or effects
+    changedPayloadWithSameKey: HTTP 409 idempotency_key_reused
+  deadlineRace:
+    result: one authoritative outcome; at or after deadline expiry is terminal and a competing response cannot make the request executable
+    mechanism: deferred to the existing concurrency decision gate
+  reevaluation: new AuthorizationRequest or another explicitly governed lifecycle permitted by the authoritative specification; never implicit in the late-response operation
+paths:
+  /governance/policies:
+    get:
+      tags: [Policies]
+      operationId: listResponsibilityPolicies
+      summary: List policies visible in the resolved governance scope
+      description: |
+        Returns only policies visible to the authenticated tenant context or
+        explicitly authorized platform authority. Platform-wide policies may
+        be included in effective-policy resolution without exposing their
+        contents to an unauthorized tenant administrator.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Policies visible to the caller.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyPage"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+    parameters:
+      - $ref: "#/components/parameters/CorrelationId"
+      - $ref: "#/components/parameters/Traceparent"
+  /governance/policies/{policyId}:
+    parameters:
+      - $ref: "#/components/parameters/PolicyId"
+    get:
+      tags: [Policies]
+      operationId: getResponsibilityPolicy
+      summary: Get the current policy version
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Current policy representation.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsibilityPolicy"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+    put:
+      tags: [Policies]
+      operationId: putResponsibilityPolicy
+      summary: Create or publish a policy version
+      description: |
+        Conditional replacement publishes a new immutable policy version;
+        prior decisions retain the versions they used. Mandatory inherited
+        requirements cannot be weakened by narrower scopes. Creation uses
+        If-None-Match: *; replacement uses If-Match. This naturally idempotent
+        PUT does not require Idempotency-Key.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IfMatchOptional"
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResponsibilityPolicyInput"
+      responses:
+        "200":
+          description: A new current policy version was published.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsibilityPolicy"
+        "201":
+          description: Policy created.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsibilityPolicy"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/policies/{policyId}/versions/{version}:
+    parameters:
+      - $ref: "#/components/parameters/PolicyId"
+      - $ref: "#/components/parameters/Version"
+    get:
+      tags: [Policies]
+      operationId: getResponsibilityPolicyVersion
+      summary: Retrieve an immutable historical policy version
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Immutable policy version.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponsibilityPolicy"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /governance/role-bindings:
+    get:
+      tags: [Role bindings]
+      operationId: listRoleBindings
+      summary: List role bindings in the resolved governance scope
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/ScopeId"
+        - $ref: "#/components/parameters/RoleIdQuery"
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Bindings visible in the resolved tenant context.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleBindingPage"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+    parameters:
+      - $ref: "#/components/parameters/CorrelationId"
+      - $ref: "#/components/parameters/Traceparent"
+  /governance/role-bindings/{bindingId}:
+    parameters:
+      - $ref: "#/components/parameters/BindingId"
+    get:
+      tags: [Role bindings]
+      operationId: getRoleBinding
+      summary: Get a role binding
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Current binding.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleBinding"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+    put:
+      tags: [Role bindings]
+      operationId: putRoleBinding
+      summary: Create or revise a scoped role binding
+      description: |
+        A binding resolves an existing Foundation role to eligible principals;
+        it does not grant IAM/RBAC permission. New bindings use
+        If-None-Match: *; replacement requires If-Match and creates a new
+        version. The PUT is naturally idempotent and needs no Idempotency-Key.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IfMatchOptional"
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleBindingInput"
+      responses:
+        "200":
+          description: Binding revised.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleBinding"
+        "201":
+          description: Binding created.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleBinding"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/role-bindings/{bindingId}/versions/{version}:
+    parameters:
+      - $ref: "#/components/parameters/BindingId"
+      - $ref: "#/components/parameters/Version"
+    get:
+      tags: [Role bindings]
+      operationId: getRoleBindingVersion
+      summary: Retrieve an immutable historical binding version
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Immutable role-binding version.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleBinding"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /governance/risk-rules:
+    get:
+      tags: [Risk and governed operations]
+      operationId: listRiskRules
+      summary: List risk rules visible in the resolved governance scope
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Risk rules visible to the caller.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskRulePage"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+    parameters:
+      - $ref: "#/components/parameters/CorrelationId"
+      - $ref: "#/components/parameters/Traceparent"
+  /governance/risk-rules/{riskRuleId}:
+    parameters:
+      - $ref: "#/components/parameters/RiskRuleId"
+    get:
+      tags: [Risk and governed operations]
+      operationId: getRiskRule
+      summary: Get the current risk rule version
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Current risk rule.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskRule"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+    put:
+      tags: [Risk and governed operations]
+      operationId: putRiskRule
+      summary: Create or revise risk classification controls
+      description: Risk labels do not imply a universal approval workflow; the effective policy defines controls.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IfMatchOptional"
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiskRuleInput"
+      responses:
+        "200":
+          description: Risk rule revised as a new version.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskRule"
+        "201":
+          description: Risk rule created.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskRule"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/risk-rules/{riskRuleId}/versions/{version}:
+    parameters:
+      - $ref: "#/components/parameters/RiskRuleId"
+      - $ref: "#/components/parameters/Version"
+    get:
+      tags: [Risk and governed operations]
+      operationId: getRiskRuleVersion
+      summary: Retrieve an immutable historical risk-rule version
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Immutable risk-rule version.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskRule"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /governance/operations:
+    get:
+      tags: [Risk and governed operations]
+      operationId: listGovernedOperations
+      summary: List operation registrations visible to the caller
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Governed operation registrations.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernedOperationPage"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+    parameters:
+      - $ref: "#/components/parameters/CorrelationId"
+      - $ref: "#/components/parameters/Traceparent"
+  /governance/operations/{operationType}:
+    parameters:
+      - $ref: "#/components/parameters/OperationType"
+    get:
+      tags: [Risk and governed operations]
+      operationId: getGovernedOperation
+      summary: Get an operation registration
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Operation registration and current version.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernedOperation"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+    put:
+      tags: [Risk and governed operations]
+      operationId: putGovernedOperation
+      summary: Register or revise a governed operation type
+      description: |
+        Registering an operation designates it as subject to RACI governance.
+        No operation may execute without a valid matching policy, binding,
+        decision rule, and required RACI capability. Registration changes are
+        audited. Creation uses If-None-Match: *; revision requires If-Match.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IfMatchOptional"
+        - $ref: "#/components/parameters/IfNoneMatch"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernedOperationInput"
+      responses:
+        "200":
+          description: Registration revised.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernedOperation"
+        "201":
+          description: Operation registered.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernedOperation"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests:
+    post:
+      tags: [Authorization]
+      operationId: createAuthorizationRequest
+      summary: Submit an operation for governance evaluation
+      description: |
+        Records a request but does not execute the target operation. The
+        authenticated principal and effective tenant are derived from
+        Foundation context and cannot be asserted by the caller. The
+        application checks Foundation IAM/RBAC before resolving RACI.
+        Idempotency-Key is required because a retry must not create another
+        request.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthorizationRequestInput"
+      responses:
+        "201":
+          description: Request recorded; no governed operation was executed.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationRequest"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "422":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    get:
+      tags: [Authorization]
+      operationId: getAuthorizationRequest
+      summary: Retrieve request lifecycle and current status
+      description: |
+        Status resolution at or after any required consultation deadline
+        reports the explicit expired outcome, independent of any cached status.
+        Authorization is non-executable at the deadline; evaluation records
+        expiry. A request cannot be revived by a late response.
+      parameters:
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Current request state.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationRequest"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/evaluate:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: evaluateAuthorizationRequest
+      summary: Resolve current policy, plan, and decision
+      description: |
+        Re-evaluates authoritative current inputs and records a durable
+        deterministic plan and decision. The request ETag is a required
+        concurrency precondition. An unanswered required consultation before
+        its deadline remains pending and non-executable; at or after the
+        deadline the result is explicitly expired. An expired or stale request
+        cannot be made executable by an old response. Idempotency-Key makes
+        retries of this decision operation safe. Reauthentication and
+        reauthorization precede exact replay resolution, which precedes
+        If-Match evaluation.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Evaluation completed or remains pending.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationEvaluation"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/plan:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    get:
+      tags: [Authorization]
+      operationId: getAuthorizationPlan
+      summary: Retrieve the current or historical evaluated plan
+      parameters:
+        - name: version
+          in: query
+          required: false
+          description: Omit for the current plan; an explicit version is immutable.
+          schema:
+            type: integer
+            minimum: 1
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Plan and its effective policy/binding versions.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationPlan"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/decision:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    get:
+      tags: [Authorization]
+      operationId: getAuthorizationDecision
+      summary: Retrieve the authoritative decision and its reasons
+      responses:
+        "200":
+          description: Decision, including an explicit non-executable reason where applicable.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationDecision"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/approvals:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: submitApprovalResponse
+      summary: Approve or reject a required approval
+      description: |
+        Only a principal eligible under current Foundation IAM/RBAC, binding,
+        and effective policy may respond. The request ETag serializes the
+        response with concurrent approval, cancellation, or execution. A
+        repeated exact submission returns its original response and is never
+        counted twice. Reuse of the same key with changed content conflicts.
+        Rejection prevents execution under this request.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalInput"
+      responses:
+        "201":
+          description: Response recorded once.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Approval"
+        "200":
+          description: Exact replay of the prior response.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Approval"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "422":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/consultations:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: submitConsultationResponse
+      summary: Record an outcome for a required consultation
+      description: |
+        Only a currently eligible consulted principal may respond under current
+        Foundation IAM/RBAC, tenant scope, and request ownership. Each
+        consultation's deadline is derived from effective policy and included
+        in the plan. Before the deadline, no response keeps the request pending
+        and non-executable. At or after the deadline, expiry is explicit and
+        irrevocable for this request; silence is not consent.
+
+        A new response received for an already expired request is retained only
+        as immutable late evidence and returns result late_evidence_only with
+        authorizationStatus expired and executable false. It does not satisfy
+        the consultation, change the request or historical decision, create an
+        AuthorizationPlan or AuthorizationDecision, trigger execution, or
+        overwrite the original expiration evidence. The response includes a
+        reference to that immutable expiration evidence. Any subsequent
+        evaluation requires a new AuthorizationRequest or another explicitly
+        governed lifecycle permitted by the authoritative specification; this
+        operation never initiates reevaluation.
+
+        A response ordered before the deadline may participate in normal
+        consultation handling. The deadline race has one authoritative
+        outcome: at or after the deadline, expiration is terminal and a
+        competing response cannot make the request executable. The concrete
+        concurrency mechanism remains deferred to its existing decision gate.
+        A new submission with a stale If-Match returns 412 without recording
+        evidence. Reauthentication and reauthorization precede exact replay
+        resolution, which precedes If-Match evaluation. An equivalent exact
+        retry returns the original result and evidence reference without
+        duplicate evidence; reuse of the key with a materially different
+        payload returns 409 idempotency_key_reused.
+
+        Standard Problem codes distinguish authentication_required (401),
+        authorization_denied (403), idempotency_key_reused or lifecycle_conflict
+        (409), precondition_failed (412), and validation_failed (400 or 422).
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+        - $ref: "#/components/parameters/Tracestate"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsultationInput"
+      responses:
+        "201":
+          description: |
+            New response recorded. result is accepted when received before
+            expiration, or late_evidence_only when the request was already
+            expired. Late evidence does not satisfy the consultation.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationSubmissionResult"
+        "200":
+          description: |
+            Exact replay of the prior result and evidence reference. No second
+            response or evidence record is created.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsultationSubmissionResult"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "422":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/cancellation:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: cancelAuthorizationRequest
+      summary: Cancel a request before execution begins
+      description: |
+        Requires current request version and an idempotency key. A cancellation
+        ordered before successful execution-claim consumption makes the claim
+        non-executable; subsequent acquisition fails and performs no governed
+        side effect. Cancellation racing claim consumption has one
+        authoritative order: if cancellation wins, acquisition fails; if
+        consumption wins, cancellation cannot claim to have prevented or
+        reversed execution. A late approval cannot revive a cancelled request.
+        Business compensation remains the Operation Owner's responsibility.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonInput"
+      responses:
+        "200":
+          description: Cancellation outcome.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationRequest"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/execution-authorization:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: authorizeExecution
+      summary: Revalidate and claim the right to begin execution
+      description: |
+        The registered Operation Owner MUST invoke this capability immediately
+        before the first irreversible governed side effect. It revalidates the
+        current claim authority and all applicable predicates: claim
+        authenticity and structure; tenant/platform scope; Operation Owner;
+        request, decision and decision version; governed operation and
+        contract version; target/resource identity and applicable version or
+        precondition; execution plan and version; current identity, IAM/RBAC,
+        policy, bindings, delegation, risk, approvals, consultations, tenant
+        state, validity, cancellation/revocation, consumption state, and
+        required fencing/precondition state. It fails closed if any required
+        authority is unavailable or stale.
+
+        A successful acquisition atomically records one claim issuance and
+        consumption for the stable executionId and returns
+        outcome=authorized, executable=true, and acquisitionResult=acquired.
+        The returned claim is consumed: it is not a reusable token, and
+        possession of an earlier response or a replay MUST NOT authorize a
+        later or second side effect. The Operation Owner performs the target
+        operation only after successful acquisition and immediately at the
+        side-effect boundary; this operation never executes the target
+        operation. Failed validation or acquisition returns a deterministic
+        non-executable outcome and immutable evidence, and the Operation Owner
+        MUST perform zero governed side effects.
+
+        For one single-execution claim, competing executors cannot both
+        acquire valid authority. A losing attempt receives
+        acquisitionResult=already_consumed or another applicable
+        non-executable result and performs zero governed side effects. This
+        does not promise distributed exactly-once business execution. Where
+        fencing is required, the Operation Owner MUST reject a stale
+        fencing/precondition at the side-effect boundary; an older
+        claim/reference cannot authorize a commit.
+
+        Expiry returns outcome=expired; stale inputs or revocation return
+        outcome=authorization_stale or the applicable blocked result;
+        cancellation returns outcome=cancelled; and a prior consumption
+        returns outcome=already_claimed. These outcomes have executable=false.
+        A stale target/resource If-Match returns the existing 412
+        precondition_failed Problem; wrong owner returns 403
+        authorization_denied; wrong tenant returns 403
+        tenant_context_mismatch; changed-payload key reuse returns 409
+        idempotency_key_reused; and inability to establish current authority
+        returns 503 dependency_unavailable. No new HTTP status or Problem
+        code is introduced.
+
+        An exact keyed retry returns the recorded acquisition result and claim
+        identity with replayed=true, but does not create, renew, or restore
+        execution authority. On replay, acquisitionResult repeats the
+        recorded result, while executable MUST be false. The Operation Owner
+        MUST NOT perform a new side effect solely because an acquisition
+        result is replayed. A materially different payload with the same key
+        returns the existing 409 idempotency_key_reused Problem. The
+        Operation Owner may invoke this same RACI Application capability
+        in-process; HTTP loopback is not required, and all authentication,
+        tenant, IAM/RBAC, RACI, request, claim, idempotency, concurrency,
+        precondition, evidence, correlation, trace, and error semantics remain
+        identical.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionAuthorizationInput"
+      responses:
+        "200":
+          description: Execution authorization outcome, including an exact replay.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionAuthorization"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/execution-outcome:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    post:
+      tags: [Authorization]
+      operationId: recordExecutionOutcome
+      summary: Record operation-owner execution and verification outcome
+      description: |
+        The registered Operation Owner reports progress or a terminal
+        success, failure, or unknown result only for the successfully
+        consumed claim and its executionId. The report is bound to the claim,
+        request, decision/version, tenant, operation, target/resource,
+        execution-plan version, Operation Owner, correlation, trace, and
+        evidence. RACI records the attributable outcome but does not execute
+        the target operation or own its business transaction. Current
+        Foundation identity, tenant, and permission context are revalidated.
+        The request ETag serializes progress with other lifecycle transitions.
+        An equivalent retry returns the existing report without repeating
+        the business side effect; a conflicting duplicate outcome fails
+        deterministically using the existing Problem conventions. Outcome
+        reporting never changes the authorization decision that allowed the
+        side-effect boundary to be crossed.
+
+        If the Operation Owner cannot determine whether the side effect
+        occurred after successful claim consumption, it MUST report an
+        unknown result and require recovery/reconciliation; it MUST NOT
+        blindly obtain fresh execution authority. If the side effect
+        succeeded but reporting failed, retry only this outcome operation,
+        never the side effect.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutionOutcomeInput"
+      responses:
+        "200":
+          description: Current recorded execution outcome.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExecutionOutcome"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/delegations:
+    get:
+      tags: [Delegation and emergency access]
+      operationId: listDelegations
+      summary: List delegations visible in the resolved governance scope
+      parameters:
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Authorized delegation listing.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DelegationPage"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+    post:
+      tags: [Delegation and emergency access]
+      operationId: grantDelegation
+      summary: Grant bounded delegatable authority
+      description: |
+        The Application verifies the grantor's current delegatable authority,
+        recipient eligibility, policy permission, scope containment, and
+        validity. A delegation cannot exceed grantor authority or override a
+        mandatory control. Idempotency-Key is required for safe retries.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DelegationInput"
+      responses:
+        "201":
+          description: Delegation granted.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delegation"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "422":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/delegations/{delegationId}:
+    parameters:
+      - $ref: "#/components/parameters/DelegationId"
+    get:
+      tags: [Delegation and emergency access]
+      operationId: getDelegation
+      summary: Get a delegation
+      responses:
+        "200":
+          description: Current delegation state.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delegation"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /governance/delegations/{delegationId}/revocation:
+    parameters:
+      - $ref: "#/components/parameters/DelegationId"
+    post:
+      tags: [Delegation and emergency access]
+      operationId: revokeDelegation
+      summary: Revoke a delegation
+      description: A revoked delegation cannot authorize execution; any dependent pending request must be reevaluated and may become stale or non-executable.
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonInput"
+      responses:
+        "200":
+          description: Revoked delegation.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delegation"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /break-glass-authorizations:
+    post:
+      tags: [Delegation and emergency access]
+      operationId: requestBreakGlassAuthorization
+      summary: Request explicitly governed emergency authorization
+      description: |
+        Requires current authentication, applicable active emergency policy
+        and authority, an in-scope operation, explicit justification, and a
+        bounded validity period. The Application resolves the operator from
+        Foundation context; caller-supplied identity does not grant authority.
+        Required stakeholders are notified and configured retrospective review
+        obligations are recorded. No emergency request bypasses IAM/RBAC,
+        tenant isolation, or mandatory governance. Idempotency-Key is required
+        to ensure a retry cannot create a second emergency authorization.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BreakGlassInput"
+      responses:
+        "201":
+          description: Emergency authorization and any required review obligation recorded.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassAuthorization"
+        "400":
+          $ref: "#/components/responses/StandardError"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "422":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /break-glass-authorizations/{authorizationId}:
+    parameters:
+      - $ref: "#/components/parameters/BreakGlassAuthorizationId"
+    get:
+      tags: [Delegation and emergency access]
+      operationId: getBreakGlassAuthorization
+      summary: Get emergency authorization and retrospective review status
+      responses:
+        "200":
+          description: Emergency authorization with validity and review obligation.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassAuthorization"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /break-glass-authorizations/{authorizationId}/review:
+    parameters:
+      - $ref: "#/components/parameters/BreakGlassAuthorizationId"
+    post:
+      tags: [Delegation and emergency access]
+      operationId: completeBreakGlassReview
+      summary: Record completion of a required retrospective review
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "200":
+          description: Review obligation completed.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BreakGlassAuthorization"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/notifications:
+    get:
+      tags: [Notifications]
+      operationId: listGovernanceNotifications
+      summary: List notification delivery outcomes visible to the caller
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/NotificationStatus"
+        - name: requestId
+          in: query
+          required: false
+          schema:
+            type: string
+            minLength: 1
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Recipient-resolved notifications and delivery statuses, subject to caller authorization.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPage"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /governance/notifications/{notificationId}:
+    parameters:
+      - $ref: "#/components/parameters/NotificationId"
+    get:
+      tags: [Notifications]
+      operationId: getGovernanceNotification
+      summary: Get notification delivery status
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      responses:
+        "200":
+          description: Notification status; failed delivery is never represented as delivered.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+  /governance/notifications/{notificationId}/retries:
+    parameters:
+      - $ref: "#/components/parameters/NotificationId"
+    post:
+      tags: [Notifications]
+      operationId: retryGovernanceNotification
+      summary: Retry a failed notification delivery
+      description: |
+        Only an authorized caller may request retry of an eligible failed
+        delivery. Retry status remains observable and is not reported as
+        delivered until delivery succeeds. The key makes each retry operation
+        safely repeatable; retrying does not alter an already recorded
+        authorization decision or execution outcome.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - $ref: "#/components/parameters/IfMatch"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "202":
+          description: Retry accepted; delivery remains pending until confirmed.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "409":
+          $ref: "#/components/responses/StandardError"
+        "412":
+          $ref: "#/components/responses/StandardError"
+        "428":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+  /authorization-requests/{requestId}/evidence:
+    parameters:
+      - $ref: "#/components/parameters/RequestId"
+    get:
+      tags: [Evidence]
+      operationId: getAuthorizationEvidence
+      summary: Retrieve authorized evidence for reconstructing a decision
+      description: |
+        Returns evidence from the Foundation immutable audit/evidence
+        capability and RACI's authorized governance view; it does not establish
+        a parallel platform-wide audit system. Access is tenant-scoped and
+        requires explicit audit/evidence permission. Cross-tenant access is
+        denied unless separately modeled platform authority is verified and
+        the target tenant context is still enforced.
+      security:
+        - TenantJWT: []
+        - PlatformJWT: []
+      parameters:
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: pageToken
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: "#/components/parameters/CorrelationId"
+        - $ref: "#/components/parameters/Traceparent"
+      responses:
+        "200":
+          description: Evidence sufficient to reconstruct available inputs and outcomes.
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorizationEvidence"
+        "401":
+          $ref: "#/components/responses/StandardError"
+        "403":
+          $ref: "#/components/responses/StandardError"
+        "404":
+          $ref: "#/components/responses/StandardError"
+        "503":
+          $ref: "#/components/responses/StandardError"
+components:
+  securitySchemes:
+    TenantJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Foundation-authenticated access token with verified identity,
+        sufficiently current session status, tenant membership, and resolved
+        tenant context. The caller cannot select a tenant through a path,
+        query, header, or request body.
+    PlatformJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Separately authenticated platform authority. Tenant roles and RACI
+        bindings cannot grant platform authority. The Application still
+        revalidates platform authority and applicable target tenant context.
+  parameters:
+    PolicyId:
+      name: policyId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    BindingId:
+      name: bindingId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    RiskRuleId:
+      name: riskRuleId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    OperationType:
+      name: operationType
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    DelegationId:
+      name: delegationId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    BreakGlassAuthorizationId:
+      name: authorizationId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    Version:
+      name: version
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    ScopeId:
+      name: scopeId
+      in: query
+      required: false
+      description: Filter within the caller's resolved scope; never selects or grants a tenant context.
+      schema:
+        type: string
+        minLength: 1
+    RoleIdQuery:
+      name: roleId
+      in: query
+      required: false
+      description: Existing Foundation role identifier; a binding does not grant that role's permissions.
+      schema:
+        type: string
+        minLength: 1
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Validated and propagated or generated by the platform; echoed on every response.
+      schema:
+        type: string
+        maxLength: 128
+    Traceparent:
+      name: traceparent
+      in: header
+      required: false
+      description: Validated and propagated W3C Trace Context parent; a trace is created when absent.
+      schema:
+        type: string
+        minLength: 1
+    Tracestate:
+      name: tracestate
+      in: header
+      required: false
+      description: Validated and propagated W3C Trace Context state associated with traceparent.
+      schema:
+        type: string
+        maxLength: 512
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Stable opaque operation key scoped to authenticated principal,
+        effective tenant when applicable, and operation. Exact concurrent or
+        subsequent retries have one effect and return the original outcome.
+        Reuse with a different canonical request returns 409
+        idempotency_key_reused. Deployment-defined retention covers supported
+        retries and asynchronous completion; no storage technology or
+        universal numeric retention is selected.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Strong ETag of the current request/resource version; missing returns 428 and stale returns 412 without applying the mutation.
+      schema:
+        type: string
+        minLength: 1
+    IfMatchOptional:
+      name: If-Match
+      in: header
+      required: false
+      description: Required to replace an existing resource; mutually exclusive with If-None-Match.
+      schema:
+        type: string
+        minLength: 1
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: Use * only to create a resource that does not yet exist; mutually exclusive with If-Match. Exactly one precondition is required.
+      schema:
+        type: string
+        const: "*"
+    PageToken:
+      name: pageToken
+      in: query
+      required: false
+      schema:
+        type: string
+    PageSize:
+      name: pageSize
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  headers:
+    CorrelationId:
+      description: Correlation identifier for this request and downstream work.
+      schema:
+        type: string
+    ETag:
+      description: Strong opaque entity version used for conditional updates.
+      schema:
+        type: string
+  responses:
+    StandardError:
+      description: RFC 9457-style error with a stable code and correlation identifier; no credentials, secrets, or cross-tenant existence details.
+      headers:
+        X-Correlation-Id:
+          $ref: "#/components/headers/CorrelationId"
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Scope:
+      type: object
+      required: [level, id]
+      properties:
+        level:
+          type: string
+          enum: [organization, tenant, project, environment, service, module, resourceType, operation]
+        id:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Scope identifier is interpreted only within verified authorization context.
+        parentScopeId:
+          type: [string, "null"]
+          maxLength: 255
+      additionalProperties: false
+    RaciAssignment:
+      type: object
+      required: [responsible, accountable, consulted, informed]
+      properties:
+        responsible:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleReference"
+        accountable:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/RoleReference"
+        consulted:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConsultedRoleRequirement"
+        informed:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleReference"
+      additionalProperties: false
+    RoleReference:
+      type: object
+      required: [roleId]
+      properties:
+        roleId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Existing Foundation role reference; not a new identity or permission grant.
+        required:
+          type: boolean
+          default: true
+      additionalProperties: false
+    ConsultedRoleRequirement:
+      type: object
+      required: [roleId, responseRequired, deadline]
+      properties:
+        roleId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Existing Foundation role reference; not a new identity or permission grant.
+        required:
+          type: boolean
+          default: true
+        responseRequired:
+          type: boolean
+          const: true
+        deadline:
+          $ref: "#/components/schemas/ConsultationDeadline"
+      additionalProperties: false
+    ConsultationDeadline:
+      oneOf:
+        - type: object
+          required: [kind, durationSeconds]
+          properties:
+            kind:
+              const: relativeToRequest
+            durationSeconds:
+              type: integer
+              minimum: 1
+          additionalProperties: false
+        - type: object
+          required: [kind, durationSeconds]
+          properties:
+            kind:
+              const: relativeToPlan
+            durationSeconds:
+              type: integer
+              minimum: 1
+          additionalProperties: false
+      description: Policy duration from request or plan creation; the resolved absolute deadline is recorded in each plan.
+    ApprovalRequirement:
+      type: object
+      required: [roleId, threshold]
+      properties:
+        roleId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        threshold:
+          type: integer
+          minimum: 1
+          description: Explicit number of distinct eligible principals required.
+        separationOfDuties:
+          type: array
+          items:
+            type: string
+            enum: [requester, responsible, accountable, consulted, approver, executor]
+          uniqueItems: true
+      additionalProperties: false
+    PolicyRequirement:
+      type: object
+      required: [id, classification, control]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 255
+        classification:
+          type: string
+          enum: [mandatory, overridable, delegatable]
+        control:
+          type: string
+          enum: [approval, consultation, notification, separationOfDuties, executionConstraint, riskControl]
+        value:
+          description: Typed policy control value interpreted by RACI; not a vendor or channel model.
+        sourceScope:
+          $ref: "#/components/schemas/Scope"
+        sourcePolicyId:
+          type: [string, "null"]
+        sourcePolicyVersion:
+          type: [integer, "null"]
+          minimum: 1
+        overrideReasonRequired:
+          type: boolean
+          default: false
+      additionalProperties: false
+    ResponsibilityPolicyInput:
+      type: object
+      required: [name, scope, operationTypes, assignments, requirements, classification, effectivePeriod, status]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        scope:
+          $ref: "#/components/schemas/Scope"
+        operationTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+        assignments:
+          $ref: "#/components/schemas/RaciAssignment"
+        requirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/PolicyRequirement"
+        approvalRequirements:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApprovalRequirement"
+        allowAutomaticAuthorization:
+          type: boolean
+          default: false
+        allowDelegation:
+          type: boolean
+          default: false
+        allowBreakGlass:
+          type: boolean
+          default: false
+        riskRuleIds:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        classification:
+          type: string
+          enum: [public, internal, confidential, restricted]
+        effectivePeriod:
+          $ref: "#/components/schemas/EffectivePeriod"
+        status:
+          type: string
+          enum: [draft, active, inactive]
+        precedence:
+          type: [integer, "null"]
+          description: Required to resolve equally applicable rules; unresolved conflicts fail closed.
+    ResponsibilityPolicy:
+      allOf:
+        - $ref: "#/components/schemas/ResponsibilityPolicyInput"
+        - type: object
+          required: [policyId, version, status, createdAt, updatedAt]
+          properties:
+            policyId:
+              type: string
+            version:
+              type: integer
+              minimum: 1
+            status:
+              type: string
+              enum: [draft, active, inactive]
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            createdBy:
+              type: string
+              description: Server-resolved principal reference.
+      unevaluatedProperties: false
+    EffectivePeriod:
+      type: object
+      required: [startsAt]
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: [string, "null"]
+          format: date-time
+      additionalProperties: false
+    PolicyPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResponsibilityPolicy"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    RoleBindingInput:
+      type: object
+      required: [scope, roleId, principalIds, effectivePeriod]
+      properties:
+        scope:
+          $ref: "#/components/schemas/Scope"
+        roleId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Existing Foundation role identifier.
+        principalIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+            maxLength: 255
+        effectivePeriod:
+          $ref: "#/components/schemas/EffectivePeriod"
+        status:
+          type: string
+          enum: [active, inactive]
+          default: active
+        reason:
+          type: [string, "null"]
+          maxLength: 2000
+    RoleBinding:
+      allOf:
+        - $ref: "#/components/schemas/RoleBindingInput"
+        - type: object
+          required: [bindingId, version, createdAt, updatedAt]
+          properties:
+            bindingId:
+              type: string
+            version:
+              type: integer
+              minimum: 1
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            createdBy:
+              type: string
+      unevaluatedProperties: false
+    RoleBindingPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleBinding"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    RiskRuleInput:
+      type: object
+      required: [name, scope, operationTypes, classification, conditions, effectivePeriod, status]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        scope:
+          $ref: "#/components/schemas/Scope"
+        operationTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        classification:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        conditions:
+          type: array
+          description: Explicit, versioned predicates over declared operation/resource facts; no provider-specific expression model.
+          items:
+            $ref: "#/components/schemas/RiskCondition"
+        effectivePeriod:
+          $ref: "#/components/schemas/EffectivePeriod"
+        status:
+          type: string
+          enum: [active, inactive]
+    RiskCondition:
+      type: object
+      required: [fact, operator, value]
+      properties:
+        fact:
+          type: string
+          minLength: 1
+          maxLength: 255
+        operator:
+          type: string
+          enum: [equals, notEquals, in, notIn, greaterThan, greaterThanOrEqual, lessThan, lessThanOrEqual, exists]
+        value: {}
+      unevaluatedProperties: false
+    RiskRule:
+      allOf:
+        - $ref: "#/components/schemas/RiskRuleInput"
+        - type: object
+          required: [riskRuleId, version, status, createdAt, updatedAt]
+          properties:
+            riskRuleId:
+              type: string
+            version:
+              type: integer
+              minimum: 1
+            status:
+              type: string
+              enum: [active, inactive]
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+      unevaluatedProperties: false
+    RiskRulePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskRule"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    GovernedOperationInput:
+      type: object
+      required: [operationType, scope, requiredCapability, active]
+      properties:
+        operationType:
+          type: string
+          minLength: 1
+          maxLength: 255
+        scope:
+          $ref: "#/components/schemas/Scope"
+        requiredCapability:
+          type: string
+          const: raci-authorization
+        active:
+          type: boolean
+        policySelectors:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        description:
+          type: [string, "null"]
+          maxLength: 2000
+    GovernedOperation:
+      allOf:
+        - $ref: "#/components/schemas/GovernedOperationInput"
+        - type: object
+          required: [version, updatedAt]
+          properties:
+            version:
+              type: integer
+              minimum: 1
+            updatedAt:
+              type: string
+              format: date-time
+      unevaluatedProperties: false
+    GovernedOperationPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernedOperation"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    AuthorizationRequestInput:
+      type: object
+      required: [operationType, target, desiredState, executionPlan]
+      properties:
+        operationType:
+          type: string
+          minLength: 1
+          maxLength: 255
+        target:
+          $ref: "#/components/schemas/TargetReference"
+        desiredState:
+          description: Requested state or change in a channel-independent, non-secret representation.
+        executionPlan:
+          description: Declared steps/constraints or explicit inapplicability; not a provider model.
+        resourceVersion:
+          type: [string, "null"]
+          description: Version or validator of the current target state when applicable.
+        applicableInputs:
+          type: object
+          description: Declared facts required by the effective policy; secrets and credentials are prohibited.
+          additionalProperties: true
+        inapplicableInputs:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        requestedValidity:
+          type: [string, "null"]
+          format: date-time
+    TargetReference:
+      type: object
+      required: [resourceType, resourceId]
+      properties:
+        resourceType:
+          type: string
+          minLength: 1
+          maxLength: 255
+        resourceId:
+          type: string
+          minLength: 1
+          maxLength: 255
+        resourceVersion:
+          type: [string, "null"]
+        scope:
+          $ref: "#/components/schemas/Scope"
+      additionalProperties: false
+    AuthorizationRequest:
+      allOf:
+        - $ref: "#/components/schemas/AuthorizationRequestInput"
+        - type: object
+          required: [requestId, status, requesterId, tenantContext, createdAt, updatedAt]
+          properties:
+            requestId:
+              type: string
+            requesterId:
+              type: string
+              description: Server-resolved authenticated principal.
+            tenantContext:
+              type: [string, "null"]
+              description: Server-resolved tenant reference; omitted only for a separately authorized platform-wide operation.
+            status:
+              $ref: "#/components/schemas/RequestStatus"
+            planVersion:
+              type: [integer, "null"]
+              minimum: 1
+            decisionId:
+              type: [string, "null"]
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+            correlationId:
+              type: string
+      unevaluatedProperties: false
+    RequestStatus:
+      type: string
+      enum: [requested, policy_validated, raci_resolved, risk_classified, planned, pending, authorized, executing, verifying, completed, failed, rejected, expired, authorization_stale, cancelled]
+    AuthorizationEvaluation:
+      type: object
+      required: [request, plan, decision]
+      properties:
+        request:
+          $ref: "#/components/schemas/AuthorizationRequest"
+        plan:
+          $ref: "#/components/schemas/AuthorizationPlan"
+        decision:
+          $ref: "#/components/schemas/AuthorizationDecision"
+      additionalProperties: false
+    AuthorizationPlan:
+      type: object
+      required: [requestId, planId, version, status, evaluatedAt, risk, roles, policyVersions, bindingVersions, approvals, consultations, notifications, delegations, executionConstraints, inputSnapshot]
+      properties:
+        requestId:
+          type: string
+        planId:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [pending, authorized, rejected, expired, authorization_stale, blocked]
+        evaluatedAt:
+          type: string
+          format: date-time
+        risk:
+          $ref: "#/components/schemas/RiskResolution"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResolvedRole"
+        policyVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        bindingVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        approvals:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApprovalRequirementStatus"
+        consultations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ConsultationRequirementStatus"
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/NotificationRequirement"
+        delegations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DelegationReference"
+        executionConstraints:
+          type: array
+          items:
+            type: string
+        inputSnapshot:
+          type: object
+          required: [effectiveAt, resourceVersion, desiredStateReference, executionPlanReference]
+          properties:
+            effectiveAt:
+              type: string
+              format: date-time
+            resourceVersion:
+              type: [string, "null"]
+            desiredStateReference:
+              type: string
+              description: Reference or safe representation sufficient to identify the evaluated desired state.
+            executionPlanReference:
+              type: string
+            unavailableInputs:
+              type: array
+              items:
+                type: string
+            inapplicableInputs:
+              type: array
+              items:
+                type: string
+          additionalProperties: false
+        validUntil:
+          type: [string, "null"]
+          format: date-time
+      additionalProperties: false
+    RiskResolution:
+      type: object
+      required: [classification, ruleVersions, reasons]
+      properties:
+        classification:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        ruleVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        reasons:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    ResolvedRole:
+      type: object
+      required: [role, principals, bindingVersions]
+      properties:
+        role:
+          type: string
+          enum: [responsible, accountable, consulted, informed]
+        roleId:
+          type: string
+        principals:
+          type: array
+          items:
+            type: string
+        bindingVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        unresolvedReason:
+          type: [string, "null"]
+      additionalProperties: false
+    VersionReference:
+      type: object
+      required: [resourceType, resourceId, version]
+      properties:
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    ApprovalRequirementStatus:
+      type: object
+      required: [roleId, eligiblePrincipalIds, threshold, received, status]
+      properties:
+        roleId:
+          type: string
+        eligiblePrincipalIds:
+          type: array
+          items:
+            type: string
+        threshold:
+          type: integer
+          minimum: 1
+        received:
+          type: integer
+          minimum: 0
+        status:
+          type: string
+          enum: [pending, satisfied, rejected, notRequired]
+      additionalProperties: false
+    ConsultationRequirementStatus:
+      type: object
+      required: [consultationId, roleId, eligiblePrincipalIds, required, status]
+      properties:
+        consultationId:
+          type: string
+        roleId:
+          type: string
+        eligiblePrincipalIds:
+          type: array
+          items:
+            type: string
+        required:
+          type: boolean
+        status:
+          type: string
+          enum: [pending, responded, expired, notRequired]
+        deadline:
+          type: [string, "null"]
+          format: date-time
+          description: Absolute policy-derived deadline; required when status is pending or expired.
+        outcome:
+          type: [string, "null"]
+          enum: [support, concern, abstain, null]
+      additionalProperties: false
+    NotificationRequirement:
+      type: object
+      required: [roleId, event, recipientPrincipalIds]
+      properties:
+        roleId:
+          type: string
+        event:
+          type: string
+          enum: [decision, executionOutcome, breakGlass]
+        recipientPrincipalIds:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    AuthorizationDecision:
+      type: object
+      required: [decisionId, requestId, planId, outcome, reasons, decidedAt, actorId, executable]
+      properties:
+        decisionId:
+          type: string
+        requestId:
+          type: string
+        planId:
+          type: string
+        outcome:
+          type: string
+          enum: [pending, authorized, rejected, expired, authorization_stale, blocked]
+        reasons:
+          type: array
+          items:
+            type: string
+        actorId:
+          type: [string, "null"]
+          description: Server-resolved actor or null for a policy-driven evaluation.
+        decidedAt:
+          type: string
+          format: date-time
+        validUntil:
+          type: [string, "null"]
+          format: date-time
+        executable:
+          type: boolean
+          const: false
+          description: True eligibility is returned only by a successful ExecutionAuthorization claim.
+        evidenceReference:
+          type: string
+      additionalProperties: false
+    ApprovalInput:
+      type: object
+      required: [requirementId, outcome]
+      properties:
+        requirementId:
+          type: string
+          minLength: 1
+        outcome:
+          type: string
+          enum: [approve, reject]
+        reason:
+          type: [string, "null"]
+          maxLength: 4000
+      additionalProperties: false
+    Approval:
+      type: object
+      required: [approvalId, requestId, requirementId, principalId, outcome, recordedAt, planVersion]
+      properties:
+        approvalId:
+          type: string
+        requestId:
+          type: string
+        requirementId:
+          type: string
+        principalId:
+          type: string
+          description: Server-resolved authenticated principal.
+        outcome:
+          type: string
+          enum: [approve, reject]
+        reason:
+          type: [string, "null"]
+        recordedAt:
+          type: string
+          format: date-time
+        planVersion:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    ConsultationInput:
+      type: object
+      required: [consultationId, outcome]
+      properties:
+        consultationId:
+          type: string
+          minLength: 1
+        outcome:
+          type: string
+          enum: [support, concern, abstain]
+        comments:
+          type: [string, "null"]
+          maxLength: 4000
+      additionalProperties: false
+    Consultation:
+      type: object
+      required: [consultationId, requestId, principalId, outcome, recordedAt, planVersion]
+      properties:
+        consultationId:
+          type: string
+        requestId:
+          type: string
+        principalId:
+          type: string
+          description: Server-resolved authenticated principal.
+        outcome:
+          type: string
+          enum: [support, concern, abstain]
+        comments:
+          type: [string, "null"]
+        recordedAt:
+          type: string
+          format: date-time
+        planVersion:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    ConsultationSubmissionResult:
+      oneOf:
+        - $ref: "#/components/schemas/ConsultationAcceptedResult"
+        - $ref: "#/components/schemas/ConsultationLateEvidenceResult"
+      discriminator:
+        propertyName: result
+        mapping:
+          accepted: "#/components/schemas/ConsultationAcceptedResult"
+          late_evidence_only: "#/components/schemas/ConsultationLateEvidenceResult"
+    ConsultationAcceptedResult:
+      type: object
+      required: [result, consultation]
+      properties:
+        result:
+          type: string
+          const: accepted
+          description: The consultation response was recorded before expiration.
+        consultation:
+          $ref: "#/components/schemas/Consultation"
+      additionalProperties: false
+    ConsultationLateEvidenceResult:
+      type: object
+      required: [result, authorizationStatus, executable, evidence]
+      properties:
+        result:
+          type: string
+          const: late_evidence_only
+        authorizationStatus:
+          type: string
+          const: expired
+        executable:
+          type: boolean
+          const: false
+        evidence:
+          $ref: "#/components/schemas/ConsultationLateEvidence"
+      additionalProperties: false
+    ConsultationLateEvidence:
+      type: object
+      required: [evidenceId, requestId, consultationId, tenantId, consultedRoleId, resolvedConsultedPrincipalId, policyVersion, policyDefinedDeadline, authorizationExpiredAt, expirationEvidenceReference, responseSubmittedAt, response, actorPrincipalId, idempotencyKeyReference, correlationId, traceContext, evidenceAt, late]
+      properties:
+        evidenceId:
+          type: string
+          minLength: 1
+        requestId:
+          type: string
+          minLength: 1
+        consultationId:
+          type: string
+          minLength: 1
+        tenantId:
+          type: string
+          minLength: 1
+          description: Server-resolved tenant identity; caller input never establishes tenant authority.
+        consultedRoleId:
+          type: string
+          minLength: 1
+          description: Server-resolved role for the consultation requirement.
+        resolvedConsultedPrincipalId:
+          type: string
+          minLength: 1
+          description: Principal resolved as eligible for the consultation.
+        policyVersion:
+          $ref: "#/components/schemas/VersionReference"
+          description: Identity and version of the effective policy that defined the consultation deadline.
+        policyDefinedDeadline:
+          type: string
+          format: date-time
+        authorizationExpiredAt:
+          type: string
+          format: date-time
+        expirationEvidenceReference:
+          type: string
+          minLength: 1
+          description: Reference to the original immutable expiration evidence.
+        responseSubmittedAt:
+          type: string
+          format: date-time
+        response:
+          $ref: "#/components/schemas/ConsultationInput"
+        actorPrincipalId:
+          type: string
+          minLength: 1
+          description: Server-resolved authenticated principal that submitted the late response.
+        idempotencyKeyReference:
+          type: string
+          minLength: 1
+          description: Stable non-secret reference to the scoped Idempotency-Key identity.
+        correlationId:
+          type: string
+          minLength: 1
+        traceContext:
+          type: object
+          required: [traceparent, tracestate]
+          properties:
+            traceparent:
+              type: string
+              minLength: 1
+              description: Validated or platform-created W3C Trace Context parent.
+            tracestate:
+              type: [string, "null"]
+              maxLength: 512
+          additionalProperties: false
+        evidenceAt:
+          type: string
+          format: date-time
+        late:
+          type: boolean
+          const: true
+      additionalProperties: false
+    ReasonInput:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      additionalProperties: false
+    ExecutionScope:
+      oneOf:
+        - type: object
+          required: [kind, tenantId]
+          properties:
+            kind:
+              type: string
+              const: tenant
+            tenantId:
+              type: string
+              minLength: 1
+          additionalProperties: false
+        - type: object
+          required: [kind]
+          properties:
+            kind:
+              type: string
+              const: platform
+          additionalProperties: false
+    ExecutionClaim:
+      type: object
+      description: |
+        RACI-owned immutable, exact-operation execution authority. A current
+        claim is not perpetual permission; the Operation Owner must acquire
+        and consume it immediately before the first irreversible side effect.
+      required: [claimId, requestId, decisionId, decisionVersion, scope, operationId, operationContractVersion, operationOwnerId, target, targetVersion, executionPlanId, executionPlanVersion, policyVersions, bindingVersions, issuedAt, validUntil, consumptionStatus, consumedAt, executionId, correlationId, traceId, traceContext, evidenceReference]
+      properties:
+        claimId:
+          type: string
+        requestId:
+          type: string
+        decisionId:
+          type: string
+        decisionVersion:
+          type: integer
+          minimum: 1
+        scope:
+          $ref: "#/components/schemas/ExecutionScope"
+        operationId:
+          type: string
+        operationContractVersion:
+          type: string
+          minLength: 1
+        operationOwnerId:
+          type: string
+        target:
+          $ref: "#/components/schemas/TargetReference"
+        targetVersion:
+          type: [string, "null"]
+        executionPlanId:
+          type: string
+        executionPlanVersion:
+          type: integer
+          minimum: 1
+        policyVersions:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        bindingVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        issuedAt:
+          type: string
+          format: date-time
+        validUntil:
+          type: string
+          format: date-time
+        consumptionStatus:
+          type: string
+          enum: [current, consumed, expired, stale, cancelled]
+          description: Stale includes invalidated; consumed, expired, stale, and cancelled are terminal and cannot become current again.
+        consumedAt:
+          type: [string, "null"]
+          format: date-time
+        executionId:
+          type: string
+        correlationId:
+          type: string
+        traceId:
+          type: [string, "null"]
+        traceContext:
+          type: object
+          required: [traceparent, tracestate]
+          properties:
+            traceparent:
+              type: string
+              minLength: 1
+              description: Validated or platform-created W3C Trace Context parent.
+            tracestate:
+              type: [string, "null"]
+              maxLength: 512
+          additionalProperties: false
+        evidenceReference:
+          type: string
+      additionalProperties: false
+    ExecutionAuthorizationInput:
+      type: object
+      required: [operationId, operationContractVersion, operationOwnerId, executionId, resourceVersion, desiredStateDigest, executionPlanDigest]
+      properties:
+        operationId:
+          type: string
+          minLength: 1
+          description: Must match the governed operation in the request and its active registration.
+        operationContractVersion:
+          type: string
+          minLength: 1
+          description: Must match the registered operation contract version; caller assertion alone is not authority.
+        operationOwnerId:
+          type: string
+          minLength: 1
+          description: Must match the server-registered Operation Owner and authenticated caller context.
+        executionId:
+          type: string
+          minLength: 1
+          description: Stable identity for this single logical execution and equivalent acquisition retries.
+        resourceVersion:
+          type: [string, "null"]
+        desiredStateDigest:
+          type: string
+          minLength: 1
+          description: Stable reference/fingerprint supplied by the operation owner; not a vendor-specific artifact digest.
+        executionPlanDigest:
+          type: string
+          minLength: 1
+        executorPrincipalId:
+          type: [string, "null"]
+          description: When provided, must match a principal authorized by current Foundation IAM/RBAC and policy; it does not establish identity.
+      additionalProperties: false
+    ExecutionAuthorization:
+      type: object
+      required: [requestId, outcome, executable, evaluatedAt, reasons, claimCount, acquisitionResult, replayed]
+      properties:
+        requestId:
+          type: string
+        outcome:
+          type: string
+          enum: [authorized, rejected, expired, authorization_stale, cancelled, already_claimed, blocked]
+        executable:
+          type: boolean
+          description: True only for the original successful acquisition; false for every replay and every non-acquired result.
+        evaluatedAt:
+          type: string
+          format: date-time
+        validUntil:
+          type: [string, "null"]
+          format: date-time
+        reasons:
+          type: array
+          items:
+            type: string
+        claimId:
+          type: [string, "null"]
+          description: Identity of the issued/consumed claim when one exists.
+        claim:
+          oneOf:
+            - $ref: "#/components/schemas/ExecutionClaim"
+            - type: "null"
+        claimCount:
+          type: integer
+          enum: [0, 1]
+        acquisitionResult:
+          type: string
+          enum: [acquired, already_consumed, expired, stale, cancelled, authorization_revoked, blocked]
+          description: Deterministic claim-acquisition result; non-acquired results are non-executable.
+        replayed:
+          type: boolean
+          description: True when returning a prior keyed result; a replay does not grant fresh execution authority.
+        requestVersion:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    DelegationInput:
+      type: object
+      required: [recipientPrincipalId, resourceScopes, operationTypes, effectivePeriod, reason]
+      properties:
+        recipientPrincipalId:
+          type: string
+          minLength: 1
+        resourceScopes:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/Scope"
+        operationTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        environmentIds:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+        effectivePeriod:
+          type: object
+          required: [startsAt, endsAt]
+          properties:
+            startsAt:
+              type: string
+              format: date-time
+            endsAt:
+              type: string
+              format: date-time
+          additionalProperties: false
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        evidenceReference:
+          type: [string, "null"]
+    Delegation:
+      allOf:
+        - $ref: "#/components/schemas/DelegationInput"
+        - type: object
+          required: [delegationId, grantorPrincipalId, status, version, createdAt]
+          properties:
+            delegationId:
+              type: string
+            grantorPrincipalId:
+              type: string
+              description: Server-resolved authenticated grantor.
+            status:
+              type: string
+              enum: [active, expired, revoked]
+            version:
+              type: integer
+              minimum: 1
+            createdAt:
+              type: string
+              format: date-time
+            revokedAt:
+              type: [string, "null"]
+              format: date-time
+      unevaluatedProperties: false
+    DelegationReference:
+      type: object
+      required: [delegationId, version, status]
+      properties:
+        delegationId:
+          type: string
+        version:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [active, expired, revoked, inapplicable]
+      additionalProperties: false
+    DelegationPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Delegation"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    BreakGlassInput:
+      type: object
+      required: [operationType, target, desiredState, executionPlan, justification, requestedValiditySeconds]
+      properties:
+        operationType:
+          type: string
+          minLength: 1
+        target:
+          $ref: "#/components/schemas/TargetReference"
+        desiredState:
+          description: Requested state/change; credentials and secret values are prohibited.
+        executionPlan:
+          description: Declared execution plan or explicit inapplicability.
+        justification:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        requestedValiditySeconds:
+          type: integer
+          minimum: 1
+          description: Must not exceed the maximum duration in applicable emergency policy.
+        applicableInputs:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+    BreakGlassAuthorization:
+      type: object
+      required: [authorizationId, requestId, operatorPrincipalId, policyVersion, status, justification, authorizedAt, expiresAt, review]
+      properties:
+        authorizationId:
+          type: string
+        requestId:
+          type: string
+        operatorPrincipalId:
+          type: string
+          description: Server-resolved authenticated operator.
+        policyVersion:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [authorized, expired, revoked, rejected]
+        justification:
+          type: string
+        authorizedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        notifiedRecipientIds:
+          type: array
+          items:
+            type: string
+        review:
+          $ref: "#/components/schemas/ReviewObligation"
+      additionalProperties: false
+    ReviewObligation:
+      type: object
+      required: [required, status]
+      properties:
+        required:
+          type: boolean
+        status:
+          type: string
+          enum: [notRequired, pending, completed, overdue]
+        dueAt:
+          type: [string, "null"]
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+        reviewerPrincipalId:
+          type: [string, "null"]
+      additionalProperties: false
+    ReviewInput:
+      type: object
+      required: [outcome, reason]
+      properties:
+        outcome:
+          type: string
+          enum: [confirmed, exceptionFound]
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        evidenceReference:
+          type: [string, "null"]
+      additionalProperties: false
+    NotificationStatus:
+      type: string
+      enum: [pending, delivered, failed, retrying]
+    Notification:
+      type: object
+      required: [notificationId, requestId, event, recipientPrincipalId, status, attempts, createdAt, updatedAt]
+      properties:
+        notificationId:
+          type: string
+        requestId:
+          type: string
+        event:
+          type: string
+          enum: [decision, executionOutcome, breakGlass]
+        recipientPrincipalId:
+          type: string
+        status:
+          $ref: "#/components/schemas/NotificationStatus"
+        attempts:
+          type: integer
+          minimum: 0
+        lastAttemptAt:
+          type: [string, "null"]
+          format: date-time
+        deliveredAt:
+          type: [string, "null"]
+          format: date-time
+        failureCode:
+          type: [string, "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    NotificationPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        nextPageToken:
+          type: [string, "null"]
+      additionalProperties: false
+    AuthorizationEvidence:
+      type: object
+      required: [requestId, tenantContext, events, unavailableInputs, inapplicableInputs]
+      properties:
+        requestId:
+          type: string
+        tenantContext:
+          type: string
+        operationType:
+          type: string
+        requesterPrincipalId:
+          type: string
+        target:
+          $ref: "#/components/schemas/TargetReference"
+        desiredStateReference:
+          type: [string, "null"]
+        executionPlanReference:
+          type: [string, "null"]
+        resourceVersion:
+          type: [string, "null"]
+        policyVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        bindingVersions:
+          type: array
+          items:
+            $ref: "#/components/schemas/VersionReference"
+        risk:
+          oneOf:
+            - $ref: "#/components/schemas/RiskResolution"
+            - type: "null"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResolvedRole"
+        delegations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DelegationReference"
+        approvals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Approval"
+        consultations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Consultation"
+        decision:
+          oneOf:
+            - $ref: "#/components/schemas/AuthorizationDecision"
+            - type: "null"
+        executionAuthorization:
+          oneOf:
+            - $ref: "#/components/schemas/ExecutionAuthorization"
+            - type: "null"
+        notifications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Notification"
+        executionOutcome:
+          oneOf:
+            - $ref: "#/components/schemas/ExecutionOutcome"
+            - type: "null"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceEvent"
+        unavailableInputs:
+          type: array
+          items:
+            type: string
+        inapplicableInputs:
+          type: array
+          items:
+            type: string
+        correlationId:
+          type: string
+        traceId:
+          type: [string, "null"]
+      additionalProperties: false
+    ExecutionOutcome:
+      type: object
+      required: [executionId, claimId, requestId, decisionId, decisionVersion, scope, operationId, operationContractVersion, operationOwnerId, target, targetVersion, executionPlanId, executionPlanVersion, status, result, recordedAt, completedAt, errorClassification, correlationId, traceId, traceContext, evidenceReference]
+      properties:
+        executionId:
+          type: string
+        claimId:
+          type: string
+        requestId:
+          type: string
+        decisionId:
+          type: string
+        decisionVersion:
+          type: integer
+          minimum: 1
+        scope:
+          $ref: "#/components/schemas/ExecutionScope"
+        operationId:
+          type: string
+        operationContractVersion:
+          type: string
+        operationOwnerId:
+          type: string
+        target:
+          $ref: "#/components/schemas/TargetReference"
+        targetVersion:
+          type: [string, "null"]
+        executionPlanId:
+          type: string
+        executionPlanVersion:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [executing, verifying, completed, failed, unknown]
+          description: Progress or terminal operation-owner outcome.
+        result:
+          type: [string, "null"]
+          enum: [success, failure, unknown, null]
+          description: Terminal result; null for executing/verifying. Terminal status and result must agree.
+        recordedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+        errorClassification:
+          type: [string, "null"]
+        resultReference:
+          type: [string, "null"]
+          description: Authorized reference to operation-owner outcome; no provider model.
+        verificationStatus:
+          type: [string, "null"]
+          enum: [passed, failed, pending, null]
+        correlationId:
+          type: string
+        traceId:
+          type: [string, "null"]
+        traceContext:
+          type: object
+          required: [traceparent, tracestate]
+          properties:
+            traceparent:
+              type: string
+              minLength: 1
+              description: Validated or platform-created W3C Trace Context parent.
+            tracestate:
+              type: [string, "null"]
+              maxLength: 512
+          additionalProperties: false
+        evidenceReference:
+          type: string
+      additionalProperties: false
+    ExecutionOutcomeInput:
+      type: object
+      required: [claimId, executionId, status, result, completedAt, errorClassification]
+      properties:
+        claimId:
+          type: string
+          minLength: 1
+        executionId:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum: [executing, verifying, completed, failed, unknown]
+        result:
+          type: [string, "null"]
+          enum: [success, failure, unknown, null]
+          description: Terminal result; null for executing/verifying. Terminal status and result must agree.
+        completedAt:
+          type: [string, "null"]
+          format: date-time
+        errorClassification:
+          type: [string, "null"]
+        resultReference:
+          type: [string, "null"]
+          description: Authorized reference to operation-owner outcome; no provider model or secret.
+        verificationStatus:
+          type: [string, "null"]
+          enum: [passed, failed, pending, null]
+        reason:
+          type: [string, "null"]
+          maxLength: 4000
+      additionalProperties: false
+    EvidenceEvent:
+      type: object
+      required: [eventId, kind, occurredAt, actorReference, outcome]
+      properties:
+        eventId:
+          type: string
+        kind:
+          type: string
+          enum: [request, policyEvaluation, roleResolution, riskResolution, approval, rejection, consultation, delegationGrant, delegationUse, delegationRevocation, expiry, staleness, breakGlass, executionAuthorization, executionClaimAcquisition, executionClaimInvalidation, executionClaimCancellation, executionOutcome, notification, review]
+        occurredAt:
+          type: string
+          format: date-time
+        actorReference:
+          type: [string, "null"]
+        outcome:
+          type: string
+        reason:
+          type: [string, "null"]
+        resourceVersion:
+          type: [string, "null"]
+        policyVersion:
+          type: [integer, "null"]
+        bindingVersion:
+          type: [integer, "null"]
+        correlationId:
+          type: string
+        traceId:
+          type: [string, "null"]
+        evidenceReference:
+          type: [string, "null"]
+      additionalProperties: false
+    Problem:
+      type: object
+      description: RFC 9457 problem details with stable RACI error code and correlation context.
+      required: [type, title, status, code, correlationId]
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          type: string
+          description: Safe diagnostic; never disclose secrets or cross-tenant resource existence.
+        instance:
+          type: string
+          format: uri-reference
+        code:
+          type: string
+          enum: [authentication_required, authorization_denied, tenant_context_required, tenant_context_mismatch, resource_not_found, validation_failed, idempotency_key_reused, precondition_required, precondition_failed, lifecycle_conflict, policy_unavailable, policy_unresolved, authorization_stale, authorization_expired, consultation_expired, delegation_invalid, break_glass_denied, notification_not_retryable, conflict, dependency_unavailable, rate_limited]
+        correlationId:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
+      additionalProperties: true
+    FieldError:
+      type: object
+      required: [pointer, code, message]
+      properties:
+        pointer:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+      additionalProperties: false

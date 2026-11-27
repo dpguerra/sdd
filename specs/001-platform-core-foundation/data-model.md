@@ -8,9 +8,12 @@
 This is a conceptual model for v1, not a physical schema or API contract. It
 defines consistency, logical ownership, and security boundaries. Physical
 persistence topology remains deferred; tenant context enforcement follows the
-existing decisions in [research.md](./research.md). This model does not select
-a Gateway product, session, normalization, encryption, concurrency, or
-idempotency mechanism, capacity target, or recovery objective.
+existing decisions in [research.md](./research.md). PostgreSQL, Prisma, and
+Redis are existing Constitution/specification stack constraints, not new
+selections made by this model; they do not determine physical persistence
+topology or authorize cross-context access. This model does not select a
+Gateway product, physical topology, session, normalization, encryption,
+concurrency, or idempotency mechanism, capacity target, or recovery objective.
 
 ## Conventions and classifications
 
@@ -62,16 +65,80 @@ controls. No hard-delete behavior is specified.
 In v1, the platform-global Platform Operator creates root and child tenants,
 suspends/reactivates tenants, and bootstraps the initial Tenant Admin when none
 exists. Existing non-admin users do not by themselves prevent bootstrap. A Tenant
-Admin cannot create a root tenant and may request child provisioning only through
-a future explicitly governed capability; the request neither creates nor authorizes
-the child. An explicit delegated-authority policy after v1 may grant scoped child
-creation.
+Admin cannot create a root tenant. `ChildProvisioningRequest` is a current, internal
+Foundation Application capability for recording business intent; it neither creates
+nor authorizes a child and is not externally exposed. An explicit delegated-authority
+policy after v1 may separately grant scoped child creation.
 
 `parent_tenant_id` may be null and does not grant authority. When present, it
 identifies one direct parent for organizational purposes. Hierarchy depth and
 transitive parent relationships are not assigned platform-wide limits or
 inferred authorization rules; neither the relationship nor an existing child-admin
 grant authorizes provisioning.
+
+### ChildProvisioningRequest — tenant-admin request, not tenant creation
+
+This is the canonical record for a current, internal Foundation Application
+capability, not a tenant-creation permission or external endpoint. Submission
+requires an authenticated principal, valid session, authoritative tenant context,
+Foundation IAM/RBAC, and applicable Tenant Admin authority. Requester and parent
+tenant derive from authenticated authority, not caller input. Caller-controlled
+fields are business intent only: the current contract accepts a proposed child name,
+proposed slug, optional rationale, and stable idempotency identity. A proposed slug
+does not reserve a slug or namespace. A parent relationship or grant to administer
+an existing child does not expand authority. Submission never invokes `createTenant`;
+no request creates, authorizes, reserves, or allocates a tenant or infrastructure.
+
+| Field | Meaning |
+|---|---|
+| `request_id` | Stable request identity |
+| `parent_tenant_id`, `requester_user_id` | Authoritative tenant scope and attributable Tenant Admin requester, derived from authenticated context rather than caller input |
+| `proposed_name`, `proposed_slug` | Proposed values only; not a Tenant record, reservation, or accepted unique slug |
+| `request_reason` | Optional requester-supplied rationale, subject to audit/data minimization rules |
+| `idempotency_identity` | Reference to the canonical IdempotencyRecord scoped to requester, tenant, and request operation |
+| `status`, `creation_authorized` | `received` (`RECEIVED`) while open, then `closed` (`CLOSED`); `creation_authorized` permanently remains `false` |
+| `closure_outcome` | Exactly one outcome on closure: `not_approved`, `fulfilled`, or `withdrawn`; `fulfilled` records only successful completion of the independent Platform Operator `createTenant` operation |
+| `submitted_at`, `closed_at`, `closed_by` | Request creation time and attributable terminal time/actor or service |
+| `created_tenant_id`, `creation_operation`, `creation_authority`, `creation_evidence_reference` | Present only for `fulfilled`, identifying the separately created Tenant, canonical `createTenant` operation, Platform Operator authority, and independent authoritative evidence |
+| `governing_authority_reference` | Applicable policy or authority evidence for acceptance or terminal action; a reference is not itself authority |
+| `correlation_id`, `trace_id`, `audit_reference` | Correlation/trace and reference to attributable immutable evidence in the existing audit capability |
+| `version` | Logical concurrency token for revalidating state transitions; no physical concurrency mechanism is selected |
+| `classification` | Policy-derived classification for the request and its evidence, not caller-controlled input |
+
+The lifecycle is exactly `RECEIVED` → `CLOSED`; `CLOSED` is terminal and has
+exactly one terminal outcome. An open request has no outcome. Withdrawal requires
+an explicit request, current requester authority, applicable policy permission,
+attributable actor, and evidence, and has zero tenant-creation or reservation effect.
+`NOT_APPROVED` means only that the applicable governed process determined the request
+will not lead to child provisioning; it is not a RACI `AuthorizationDecision` or a
+shared rejection primitive. A terminal request cannot be withdrawn or reopened.
+Submission and closure are recorded through the existing immutable, secret-free
+AuditRecord capability with actor/service, tenant, request, time, authority,
+correlation, trace, classification, and applicable reason/result attribution.
+
+At most one terminal outcome may become authoritative. Each terminal action
+revalidates current request state, actor/service authority, authoritative
+tenant/platform context, and applicable policy; a losing concurrent action creates
+zero conflicting governed effects. Exact idempotency compares stable identity,
+authenticated requester, authoritative parent tenant, and every accepted
+business-intent attribute using effective omitted/defaulted values and only explicit
+attribute-specific normalization. Correlation, trace, and transport metadata are
+excluded. Exact replay returns the same effective request without a duplicate
+obligation or provisioning effect; conflicting reuse fails deterministically and
+creates no additional request or provisioning effect.
+
+A `FULFILLED` result is recorded only after a separately authorized Platform
+Operator completes canonical `createTenant`, the resulting Tenant is identified,
+and authoritative correlated creation evidence exists. Fulfillment is an observed
+outcome; the request neither invokes nor retrospectively authorizes tenant creation.
+This model defines no external route, exposure channel, RACI workflow, or required
+Notification dependency.
+
+The existing audit/evidence capability also retains attributable evidence for
+cross-tenant denials, conflicting idempotency reuse, and terminal actions that lose
+a concurrency race. A denial before acceptance creates no accepted request effect;
+conflict or losing-action evidence does not create another request or conflicting
+governed effect.
 
 ### TenantDelegatedAdministrationGrant — child-owned, tenant-scoped
 
@@ -127,6 +194,7 @@ it does not read or mutate the owner's private persistence.
 | `email` | Login/contact email |
 | `password_hash` | bcrypt or equivalent one-way password hash; never plaintext |
 | `display_name` | User-facing name |
+| `status`, `deactivated_at` | Active/deactivated account state and applicable deactivation time |
 | `created_at`, `updated_at`, `last_login_at` | Lifecycle/authentication timestamps |
 
 A user belongs to exactly one tenant. Tenant identity in a token or request must
@@ -135,7 +203,12 @@ provided by a client. Email uniqueness is tenant-qualified and case-insensitive:
 the same address may identify one account in different tenants, but not duplicate
 accounts in one tenant. The comparison/normalization and persistence mechanism
 are not selected here. Sign-in resolves an explicit valid tenant before account
-selection and is denied without one.
+selection and is denied without one. A Tenant Admin may deactivate a user in
+that Tenant Admin's tenant. Deactivation is soft: the user account and audit
+history are retained under applicable retention governance. Deactivation
+revokes all of the user's active `AuthenticationSession` records, immediately
+invalidating their access and refresh tokens and denying subsequent requests
+and refreshes; the propagation and enforcement mechanism is not prescribed.
 
 ### Role and UserRole — tenant assignment, with explicitly marked global roles
 
@@ -175,7 +248,9 @@ already-issued access token for that session invalid immediately for subsequent
 requests; other sessions remain usable. Each applicable authorization check
 must establish sufficiently current session status and deny access if that
 status cannot be checked. The persistence, propagation, and recovery mechanism
-for session status is deferred.
+for session status is deferred. User deactivation immediately invalidates that
+user's access and refresh tokens across all of the user's sessions; subsequent
+requests and refreshes are denied.
 
 ### Audit records — tenant-scoped or explicit platform scope
 
@@ -193,8 +268,9 @@ for seven years. Secret values are never included in details.
 ### ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency
 
 **ModuleSubmission** is tenant-scoped: `id`, `tenant_id`, `submitted_by`,
-`submitted_at`, versioned manifest, immutable artifact reference and digest, and
-`status`, whose complete enum is `pending_review`, `approved`, `rejected`,
+`submitted_at`, versioned manifest, immutable artifact reference, `artifact_digest`
+of the submitted artifact for integrity and evidence, and `status`, whose complete
+enum is `pending_review`, `approved`, `rejected`,
 `published`, or `revoked`. An authorized partner creates a new submission in
 `pending_review` without core-repository access; submission does not execute code.
 Only a Platform Operator, authorized through the applicable governed capability,
@@ -443,10 +519,15 @@ external technology boundary does not require an artificial port.
 
 **DomainEvent** is immutable and tenant-scoped: `event_id` (UUID),
 `aggregate_id`, `tenant_id`, `timestamp`, `event_type`, `data`, `metadata`,
-`schema_version`, `source_module_id`, and `correlation_id`. Data is minimal and
-uses references rather than full entities where possible. Tenant-scoped
-publishing requires a valid current tenant; global/platform events, if any, are
-explicitly classified and separately authorized.
+`schema_version`, `source_module_id`, and `correlation_id`. An event or
+asynchronous message contains only fields required by at least one documented
+authorized consumer, required canonical envelope metadata, and fields permitted by
+applicable classification, privacy, and tenant policy. Every non-envelope field
+must have a documented consumer or governance requirement; exclude fields without
+one. Use references instead of full entities when they meet the documented need.
+Tenant-scoped publishing requires a valid current tenant; global/platform events,
+if any, are explicitly classified and separately authorized. This rule does not
+require an event for Child Provisioning without a current authorized consumer need.
 
 **EventContract** is a global versioned registry record: `event_type`,
 `schema_version`, `source_module_id`, schema/documentation reference, and
@@ -480,10 +561,16 @@ an outstanding obligation, not successful processing.
 
 Event lifecycle: accepted event is persisted with its operation and outbox
 entry; delivery is assigned, attempted/retried, then processed or dead-lettered.
-Archive is allowed after the configured retention period (30 days by default,
-configurable per tenant), but must preserve pending, in-flight, retrying, and
-dead-lettered obligations and the data needed for authorized replay. Archival
-does not silently discard or mark an unprocessed event successful.
+Event archival and retention duration or lifecycle are governed by the applicable
+event-delivery policy decision under T051 and remain configurable per tenant under
+that policy. A retention/lifecycle rule must be selected through that existing
+decision before policy-dependent T053 archival behavior proceeds; no value is
+selected here. The policy must account for
+applicable replay requirements, recovery windows, classification, privacy,
+audit/evidence, disposition, and operational recovery requirements. Archival must
+preserve pending, in-flight, retrying, and dead-lettered obligations and the data
+needed for authorized replay; it does not silently discard or mark an unprocessed
+event successful.
 
 ### Outbox, inbox/idempotency, and request idempotency
 
@@ -507,12 +594,16 @@ infrastructure does not transfer ownership or prescribe a physical topology.
 **IdempotencyRecord** supports canonical API commands across channels:
 `tenant_id` (or explicit platform scope), `principal_id`, `operation`, `idempotency_key`,
 `request_fingerprint`, `status`, stored outcome/reference, and timestamps.
-Uniqueness is scoped to the authorized principal, tenant or platform scope, and operation. Concurrent
-reuses with a different request fingerprint must not be interpreted as the
-same command. A deployment-defined retention policy covers the supported retry and
-asynchronous completion windows, including applicable retries after completion;
-in-progress asynchronous protection cannot expire before completion. No universal
-duration is specified. The exact conflict response remains a contract decision.
+Uniqueness is scoped to the authorized principal, tenant or platform scope, and
+operation. Concurrent reuses with a different request fingerprint must not be
+interpreted as the same command. G-PERSIST-004 requires an accountable owner to
+select a duration or lifecycle rule at least as long as the maximum legitimate
+retry window and maximum reconciliation/recovery window, preserve in-progress
+protection through completion, and satisfy audit, classification, privacy, and
+disposition requirements. The owner records policy input, selected rule, evidence
+methodology, and stopping condition before stateful idempotency implementation.
+No universal duration is specified. The exact conflict response remains a contract
+decision.
 
 Module drain/uninstall remains pending until every event already assigned to
 that module's subscriptions has been successfully processed. Subscription closure and assignment are coordinated so an event
@@ -579,12 +670,13 @@ tenant context.
 
 **ComplianceReport** fields: `id`, `module_installation_id`,
 `standards_version`, `assessed_at`, `violations` (including remediation
-guidance), and compliance status. **ComplianceTransition** history records
-module, standards version, prior/new status, and timestamp. Standards releases,
-reports, and history are global governance records; access to them is still
-authorized.
+guidance), and `status`, the report's assessed compliance status. This status is
+not an authorization or RACI decision, module or certification approval, or
+deployment permission. **ComplianceTransition** history records module, standards
+version, prior/new status, and timestamp. Standards releases, reports, and history
+are global governance records; access to them is still authorized.
 
-### API credential — tenant-scoped developer credential
+### ApiCredential — tenant-scoped developer API credential
 
 Fields: `id`, `tenant_id`, `owner_user_id`, `label`, `status` (`active`, `revoked`, or
 `expired`), `created_at`, `expires_at`, `last_used_at`, `revoked_at`, and either a
@@ -593,11 +685,119 @@ generated secret is shown only at issuance; it is never recoverable from the
 platform database and never appears in audit details or logs. Credential
 creation, use-sensitive changes, and revocation are audited.
 
-Credential operations use canonical authorized application capabilities. A
-credential acts only within its owner's permitted tenant scope; it cannot
-select another tenant or grant itself roles/permissions. Authentication and
-authorization are revalidated on every request. Credential format, optional
+Credential operations use canonical authorized application capabilities.
+Developer API credentials are limited to developer/extension tooling and cannot
+invoke tenant business capabilities. Such capabilities require a separately
+authorized tenant identity with applicable IAM/RBAC authority. A credential
+cannot select another tenant or grant itself roles/permissions. Authentication
+and authorization are revalidated on every request. Credential format, optional
 expiry, and rotation policy are not specified.
+
+### NotificationIntent — consumer-owned business obligation and provider-neutral request
+
+The consuming bounded context owns the authoritative business reason,
+notification obligation, workflow state, recipient rules, and interpretation
+of any delivery consequence. Its **NotificationIntent** expresses a request to
+the Platform Notification capability; it is not itself a delivery record or
+business-state transition. The intent's canonical facts are:
+
+| Fact | Meaning |
+|---|---|
+| `intent_id`, `idempotency_identity` | Stable identity of the requested notification and exact-retry key |
+| `source_context`, `source_module`, `source_capability` | Authoritative requesting bounded context and capability |
+| `requesting_principal_ref` | Authenticated principal or service identity attributable to the request |
+| `scope_type`, `tenant_id` | Explicit tenant scope, or separately authorized platform scope; tenant scope requires `tenant_id` |
+| `logical_recipient_ref` | Governed principal or group reference, distinct from any resolved physical destination |
+| `purpose`, `notification_type` | Consumer-defined reason and semantic category |
+| `requested_channel` or `channel_preference` | Provider-neutral channel request; channel is distinct from provider |
+| `template_id`, `template_version` | Governed template identity and version |
+| `locale`, `validated_parameters` | Applicable locale and parameters validated against the governed template |
+| `classification` | Authoritative information/data classification, constrained by applicable source, consumer, template, scope, channel, and security policy; caller input cannot lower it |
+| `action_context` | Optional governed navigation/correlation context, never authorization |
+| `correlation_id`, `trace_context`, `created_at` | Attribution, observability, and creation time |
+| `importance`, `semantic_category` | Delivery importance and notification semantics without transferring business authority |
+
+The consumer retains its authoritative obligation and workflow state in its own
+private persistence. Platform Notification may retain the accepted,
+provider-neutral request facts and idempotency outcome needed to process,
+attribute, and replay an exact request; this does not make Notification the
+owner of the consumer's obligation. Intent facts exclude provider credentials,
+provider-specific models, arbitrary physical-address authority, and business
+workflow state. Resolve conflicting classification constraints to the most
+restrictive applicable result; fail closed when no deterministic safe result
+exists, and retain evidence of denied downgrade attempts.
+
+### NotificationChannel — provider-independent delivery channel
+
+**NotificationChannel** is a provider-independent channel identity, separate
+from transport providers, endpoints, credentials, or routing. `EMAIL` is the
+only channel initially required; the model permits future channel identities
+without requiring their implementation or changing consuming business
+semantics.
+
+### NotificationDelivery — Platform Notification-owned delivery record
+
+Platform Notification owns each **NotificationDelivery** and its authoritative
+delivery lifecycle, outcome, retry state, persistence boundary, and evidence
+references. A delivery is created from an accepted intent and remains within
+that intent's authoritative tenant or explicitly authorized platform scope.
+Applicable facts include:
+
+| Fact | Meaning |
+|---|---|
+| `delivery_id`, `intent_id` | Stable delivery identity and accepted-intent reference |
+| `scope_type`, `tenant_id` | Explicit delivery scope; tenant-scoped deliveries require the authoritative `tenant_id` |
+| `logical_recipient_ref` | Governed recipient reference; not a physical address or proof of identity |
+| `resolved_channel`, `destination_ref` | Channel and provider-neutral reference to the resolved physical destination; it is not the logical recipient, and secrets or unnecessary address data are excluded |
+| `template_id`, `template_version`, `classification` | Governed content version and applicable classification |
+| `status`, `latest_outcome`, `attempt_count` | Current normalized delivery fact and attempt summary |
+| `created_at`, `accepted_at`, `queued_at`, `submitted_at`, `provider_accepted_at`, `delivered_at`, `latest_outcome_at` | Applicable lifecycle timestamps; absent when the corresponding fact is not established |
+| `correlation_id`, `trace_context`, `evidence_ref` | Attribution and governed evidence references |
+
+The provider-neutral status distinguishes `accepted_by_platform_notification`,
+`queued`, `submitted_to_provider`, `accepted_by_provider`, `delivered`,
+`retryable_failure`, `terminal_failure`, and `unknown`/indeterminate as
+applicable. These are distinct facts, not interchangeable synonyms; a provider
+need not expose every state. The record reports only the strongest fact
+supported by authoritative evidence. `human_received` is not a canonical
+delivery status. Optional open-tracking telemetry, if retained, is separate
+non-authoritative telemetry and cannot establish identity or business action.
+Logical recipient identity remains authoritative and distinct from the resolved
+physical destination. Resolve destinations through governed identity/recipient
+capabilities; consuming modules do not supply arbitrary addresses or establish
+an independent directory. Retain or propagate only destination data necessary
+for delivery, under the same applicable classification, access, tenant,
+retention, and sensitive-copy controls as other Notification state. Provider
+credentials remain outside canonical records and are available only to
+authorized Infrastructure adapters through existing secret governance.
+
+### NotificationDeliveryAttempt — Platform Notification-owned attempt and outcome
+
+Each **NotificationDeliveryAttempt** is owned by Platform Notification and
+belongs to exactly one delivery. It records the attempt identity and retry
+number, applicable channel, normalized attempt status/outcome and error
+classification, retry eligibility/decision, attempt and completion timestamps,
+correlation and trace context, and audit/evidence reference. It contains no
+provider credentials or provider-specific raw diagnostics in the canonical
+record; separately authorized operational diagnostics remain behind
+Infrastructure/operations boundaries. The attempt records delivery facts, not
+the consumer's business obligation or the business consequence of an outcome.
+
+### NotificationTemplate — governed, versioned content definition
+
+A **NotificationTemplate** identifies a governed content definition and
+immutable version: `template_id`, `version`, `scope_type` and applicable
+`tenant_id`, supported channel, locale, expected parameter schema,
+classification constraints, lifecycle/status, and approved rendering/safety
+behavior. It is owned by the Platform Notification/template governance
+boundary; an explicitly tenant-scoped template remains tenant-owned in scope,
+and a platform-scoped template requires explicit platform authority. Access is
+authorized independently of caller-supplied scope. Versions that change
+content or behavior compatibility are distinct and immutable for intents and
+deliveries that reference them. Template rendering validates required and
+declared parameters, applies context-appropriate output safety, and enforces
+classification and approved action-destination rules. This model selects no
+template engine or rendering technology.
 
 ## Relationships and ownership summary
 
@@ -608,6 +808,12 @@ expiry, and rotation policy are not specified.
   it owns no implicit access. A child tenant owns zero or more
   `TenantDelegatedAdministrationGrant` records for explicit administration by
   its direct parent.
+- A `ChildProvisioningRequest` is scoped to the requesting Tenant Admin's own
+  tenant and a proposed direct child. Its `received`/`closed` lifecycle and
+  `not_approved`/`fulfilled`/`withdrawn` closure outcomes record request
+  handling only; it creates no `Tenant`, reserves no slug, and grants no
+  creation authority. `fulfilled` records a separately completed, authorized
+  Platform Operator `createTenant` operation.
 - One `User` belongs to exactly one `Tenant`; `UserRole` links that user only
   to roles valid in the same tenant.
 - `ModuleDefinition` has versioned manifests and approved code artifacts;
@@ -653,15 +859,34 @@ expiry, and rotation policy are not specified.
 - Configuration history references the same key and scope as the changed
   configuration, while audit records identify the actor and action without
   embedding secrets.
+- A consuming bounded context owns its `NotificationIntent` obligation and
+  workflow state; Platform Notification accepts provider-neutral intent facts
+  and owns the resulting `NotificationDelivery`, its
+  `NotificationDeliveryAttempt` records, normalized outcomes, retry state, and
+  delivery evidence. Notification does not mutate consumer-owned business state.
+- One accepted intent has one or more Platform Notification-owned delivery
+  records as applicable to its authorized channel resolution; each delivery
+  belongs to exactly one intent and has zero or more attributable attempts.
+  Delivery and attempt scope, tenant, logical recipient, template/version,
+  classification, correlation, and evidence references remain consistent with
+  the accepted intent and authoritative context.
+- `NotificationTemplate` versions are governed records in either explicit
+  platform scope or explicit tenant scope. An intent and its deliveries
+  reference an authorized immutable template version; template scope never
+  grants cross-tenant access or platform authority.
+- `NotificationIntent` requests a `NotificationChannel`; each resulting
+  `NotificationDelivery` records the resolved channel and provider-neutral
+  destination reference. A logical recipient is never replaced by, or inferred
+  from, a physical destination.
 
 ## Invariants, uniqueness, and referential integrity
 
 1. A tenant-scoped record always has a non-null `tenant_id`; references between
-   tenant-scoped records must have matching tenant IDs. Repositories apply
-   explicit tenant predicates and PostgreSQL row-level security is defense in
-   depth. Tenant database session context is established and cleared
-   transactionally for pooled connections; physical database/schema topology
-   is not selected here.
+   tenant-scoped records must have matching tenant IDs. Persistence access
+   enforces authenticated tenant context at the owning boundary and fails
+   closed when that context is missing or invalid. The enforcement mechanism,
+   session-context handling, and physical database/schema topology are not
+   selected here.
 2. Resolve and validate authenticated tenant context on every tenant operation.
    Missing, invalid, or mismatched context is denied. A suspended tenant cannot
    initiate business operations; explicitly authorized background processing
@@ -676,10 +901,13 @@ expiry, and rotation policy are not specified.
    scopes and non-delegable rules; they do not grant implicit or transitive access.
 3. Global/platform access is a separate, explicit authorization path. No
    nullable-tenant record creates implicit cross-tenant access. Root and child
-   provisioning, suspension/reactivation, and initial Tenant Admin bootstrap require
-   Platform Operator authority in v1; a tenant-scoped role,
-   child-provisioning request, hierarchy, or existing child-administration grant
-   does not confer that authority.
+   provisioning, suspension/reactivation, and initial Tenant Admin bootstrap
+   require Platform Operator authority in v1; a tenant-scoped role,
+   `ChildProvisioningRequest`, hierarchy, or existing child-administration
+   grant does not confer that authority. A request is limited to a proposed
+   direct child of the authenticated requesting tenant, is audited, and has no
+   tenant-creation effect. Actual child creation is separately authorized and
+   performed by a Platform Operator through canonical `createTenant`.
 4. `Tenant.slug` is unique deployment-wide ignoring case; user email is unique
    within a tenant ignoring case, while the same email may exist in separate
    tenants. Creation and modification enforce these uniqueness rules atomically,
@@ -712,8 +940,8 @@ expiry, and rotation policy are not specified.
     enforcement. New installations meet current enforced standards; security
     and strict current-tenant controls apply without grace.
 12. Audit records are append-only/immutable and retained seven years. Event
-    archive retention defaults to 30 days and is configurable per tenant,
-    subject to preserving all undelivered obligations.
+    archival and retention follow the applicable governed policy and preserve all
+    undelivered obligations; policy-dependent archival waits for that decision.
 13. Module review and approval are independent append-only decisions bound to
     the exact computed artifact digest and effective policy version. A
     deployment policy may require distinct identities; otherwise separate
@@ -760,12 +988,85 @@ expiry, and rotation policy are not specified.
     affected eligibility. Existing exposure is disabled, withdrawn, or
     reconciled under its governed lifecycle and is not reported available while
     mandatory evidence is invalid.
+21. Every notification intent, delivery, attempt, recipient resolution, template
+    access, status access, retry, and evidence reference preserves authoritative
+    scope. A tenant-scoped record requires its `tenant_id`; payload-supplied
+    tenant/scope cannot override authenticated or explicitly authorized context.
+    Platform-global operations require exact platform authority. Cross-tenant
+    access and unauthorized recipient, template, or destination selection fail
+    closed and remain auditable.
+22. The consuming bounded context is the sole authority for its notification
+    obligation, workflow state, and business consequence. Platform Notification
+    owns delivery records, attempts, provider-neutral outcomes, persistence,
+    retry state, and delivery evidence only; it cannot mutate consumer business
+    state. Acceptance, queueing, submission, provider acceptance, delivery,
+    opening telemetry, failure, retry, and unknown outcomes do not mean human
+    receipt or reading, approval, authorization, acknowledgment, rejection,
+    consent, or workflow transition. `human_received` is not a canonical state.
+23. Delivery facts remain distinct: `submitted_to_provider` does not establish
+    `accepted_by_provider`; provider acceptance does not establish delivery;
+    delivery does not establish human receipt. A delivered status requires
+    authoritative channel/provider delivery evidence. Ambiguous, timeout, or
+    unknown outcomes remain unknown/indeterminate unless stronger evidence
+    establishes a fact; neither those outcomes nor terminal failure are success.
+    Positive evidence supports only the reported fact, and negative evidence
+    rejects each prohibited conflation.
+24. A stable intent/idempotency identity is scoped to its authorized source,
+    capability, tenant/platform scope, logical recipient, purpose/type, channel
+    request, template/version, locale, validated parameters, classification,
+    action context, importance/semantic category, and correlation ID. An exact
+    retry replays the accepted result without creating a duplicate notification
+    obligation; mismatch in any delivery-defining fact or correlation fails
+    deterministically. Per-attempt timestamps and trace context may differ but
+    remain attributable. At-least-once processing may create multiple attempts;
+    generic end-to-end exactly-once delivery is not promised.
+25. Each attempt belongs to one delivery and is attributable through its stable
+    identity, retry number, normalized outcome/error classification, applicable
+    timestamps, retry decision, correlation/trace, and evidence reference.
+    Provider-specific diagnostics remain outside canonical business records
+    and behind authorized Infrastructure/operations boundaries.
+26. A template reference resolves to an authorized, immutable template version
+    in the same applicable tenant or explicitly authorized platform scope.
+    Required/undeclared or invalid parameters, unsafe output or action
+    destinations, unauthorized sensitive data, and classification violations
+    are rejected under applicable policy. Template identity, destination
+    addresses, and open-tracking telemetry are not identity or authorization.
+27. Open tracking is optional telemetry only, never a canonical delivery state,
+    authenticated identity, tenant proof, or business action. It cannot mutate
+    consumer-owned state or establish reading, approval, acknowledgment,
+    consent, or authorization. Persisted telemetry remains subject to applicable
+    classification, privacy, tenant-isolation, access, and retention controls.
+28. Notification persistence and copies, including attempts, retry/dead-letter
+    data and evidence references, preserve applicable classification, tenant
+    isolation, access, retention, and sensitive-data at-rest controls. No
+    universal retention duration, retry count, backoff, timeout, provider,
+    broker, persistence topology, or template technology is established here.
+29. Tenant Admin user deactivation is tenant-scoped and soft: it retains the
+    user account and audit history, revokes all of that user's active
+    `AuthenticationSession` records, and immediately invalidates access and
+    refresh tokens across all sessions. Developer API credentials authorize
+    developer/extension tooling only, not tenant business capabilities; those
+    require a separately authorized tenant identity and IAM/RBAC checks.
+30. The current internal `ChildProvisioningRequest` capability is invoked only
+    by an authorized Tenant Admin for a proposed direct child of that actor's
+    tenant. Its `received`/`closed` lifecycle and
+    `not_approved`/`fulfilled`/`withdrawn` closure outcomes record request
+    handling only. It does not create or reserve a tenant or grant authority;
+    `fulfilled` records successful completion of the separate Platform Operator
+    `createTenant` capability. No endpoint or RACI workflow is implied.
+31. Transient state has an identifiable authoritative owner, tenant or explicit
+    platform scope, permitted data/classification, authoritative or derived
+    status, semantic lifetime source, invalidation/recovery behavior, and
+    applicable consistency/observability expectations. Missing or invalid
+    mandatory context fails closed. These are conceptual requirements only;
+    no storage, cache, key format, TTL, or invalidation technology is selected.
 
 ## Lifecycle transition summary
 
 | Record | Allowed lifecycle |
 |---|---|
 | Tenant | `active ↔ suspended`; suspension preserves retained data |
+| User | `active → deactivated` by an authorized Tenant Admin in the same tenant; account and audit history are retained and all sessions' access/refresh tokens are immediately invalidated |
 | Authentication session | `active → revoked` or `active → expired`; revocation immediately invalidates that session's access and refresh credentials |
 | Module submission | Created in `pending_review`; Platform Operator transitions: `pending_review → approved/rejected/revoked`, `approved → published/revoked`, `published → revoked`; `rejected` and `revoked` are terminal, as detailed above |
 | Module installation | `registered → validating → validated → starting → running → stopping → stopped → unregistering → unregistered`; validation/startup may fail, and dependency failure keeps transitive dependents unavailable |
@@ -778,7 +1079,12 @@ expiry, and rotation policy are not specified.
 | Canonical API declaration | `declared → validating → validated`; validation failure is retained as a rejected declaration |
 | Publishable operation | `declared → validating → publishable` or `rejected`; withdrawal removes publishability |
 | Channel exposure eligibility | `pending → eligible` only with applicable passing evidence; material changes or failed, missing, expired, or stale evidence invalidate eligibility pending revalidation |
-| Gateway route publication | `draft → validating → activating → active`; `validating/activating` may fail to `rejected` or remain `incomplete`; active publications may transition through updating, disabling, suspending, or withdrawing to `disabled`, `suspended`, or `withdrawn` |
+| Gateway route publication | `draft → validating → activating → active` or `draft → validating → rejected`; activation, update, or withdrawal may remain `incomplete`; active publications may update to `active`, disable to `disabled`, suspend to `suspended`, or withdraw to `withdrawn` |
+| Notification intent | Consumer-owned obligation/request is created and submitted; an exact idempotent retry replays its accepted result, while conflicting identity reuse is rejected; no Notification outcome changes the consumer's business lifecycle |
+| Child provisioning request | `RECEIVED` (`received`) → `CLOSED` (`closed`), terminal; exactly one of `NOT_APPROVED` (`not_approved`), `WITHDRAWN` (`withdrawn`), or `FULFILLED` (`fulfilled`). Fulfillment requires separate Platform Operator `createTenant` success and authoritative evidence; no request state grants creation authority |
+| Notification delivery | `accepted_by_platform_notification → queued → submitted_to_provider → accepted_by_provider → delivered` only as each fact is independently established; applicable failures transition to `retryable_failure` or `terminal_failure`; ambiguous/timeout outcomes remain `unknown`/indeterminate until evidence supports a stronger fact; retries create attributable attempts, not duplicate business obligations |
+| Notification delivery attempt | An attempt is recorded with its normalized stage/outcome and timestamps; retryable failure may be followed by another attempt under governed policy; terminal failure closes delivery processing unless an authorized governed replay applies; attempt outcomes remain distinct from consumer workflow state |
+| Notification template | Governed versions move through applicable draft/approval/active/withdrawn lifecycle; referenced versions remain immutable and available under applicable retention and authorization rules; exact lifecycle labels are governance decisions |
 
 ## Assumptions and unresolved physical decisions
 
@@ -798,10 +1104,13 @@ expiry, and rotation policy are not specified.
 - Existing installations are identified at the start of the applicable
   standards grace period. Grace duration and credential expiry policy require
   operational configuration; session-status persistence/validation and API
-  idempotency mechanisms remain implementation decisions. A deployment-defined
-  policy retains API idempotency records for the supported retry and asynchronous
-  completion windows, including applicable retries after completion, without a
-  fixed platform-wide duration.
+  idempotency mechanisms remain implementation decisions. Under G-PERSIST-004,
+  an accountable deployment/policy owner selects a duration or lifecycle rule
+  that is at least the maximum legitimate retry and reconciliation/recovery
+  windows, preserves in-progress protection through completion, and is compatible
+  with audit, classification, privacy, and disposition requirements. The owner
+  documents policy input, selected rule, evidence methodology, and stopping
+  condition; no fixed platform-wide duration is set.
 - Secret references are opaque identifiers only. Secret-manager product,
   credential format, and rotation workflow remain infrastructure decisions.
 - Tenant slug and email comparisons are case-insensitive, but normalization,
@@ -809,6 +1118,140 @@ expiry, and rotation policy are not specified.
 - Sensitive persisted data protection follows the AES-256 outcome and applicable
   classification requirements above; encryption/key-management mechanisms,
   concurrency controls, and idempotency mechanisms remain deferred.
+- Notification contracts and records are provider-neutral. The consuming
+  bounded context owns notification obligations and business consequences;
+  Platform Notification owns delivery records, attempts, normalized outcomes,
+  retry state, and delivery persistence only. Recipient resolution and template
+  use follow existing identity, tenant, classification, access, and evidence
+  governance. Provider, broker, persistence topology, template engine, tracking
+  technology, token/signing mechanism, retry/backoff/timeout values, and
+  retention duration remain deferred; no external API or new RACI workflow is
+  defined by this conceptual model.
 - No Gateway product or deployment capacity target is selected in this model.
 - Platform/operator identities are represented as audit actor references;
   their identity-provider schema is outside this feature's stated v1 scope.
+
+## Canonical Model Registry
+
+MCF/MCT IDs are stable model-audit identifiers and MUST NOT be renumbered solely
+because document ordering or line positions change.
+
+RCF/RCT IDs are stable candidate-audit identifiers and MUST NOT be renumbered
+solely because line positions change.
+
+SU IDs are stable source-audit identifiers and MUST NOT be renumbered solely
+because line positions change.
+
+### Registry Source Classification Rules
+
+- **FIELD**: An exact machine-stable identifier declared locally under a
+  canonical entity. A material constraint may be stated locally or elsewhere
+  in this model.
+- **INVARIANT**: A material canonical constraint with no honest machine-stable
+  field identifier.
+- **TRANSITION**: An explicitly defined lifecycle, state, or outcome transition
+  or transition invariant.
+- **DESCRIPTIVE**: Explanatory text that does not independently define a
+  constrained field, invariant, or transition.
+- **COMPOSITE_RULE**: One existing rule that constrains multiple canonical
+  fields, invariants, or transitions and must be represented once, not
+  duplicated per token.
+
+Tasks and contracts cannot create model semantics. A field token appearing
+outside its canonical entity does not make it a canonical field. A status
+field or a timestamp does not imply a lifecycle transition; ordinary verbs do
+not imply source or destination states. A field-less invariant must not be
+converted into a field merely for traceability. Ambiguous source text must be
+explicitly classified before it may enter MCF/MCT. Registry creation may not
+infer missing semantics.
+
+### Canonical Entity Index
+
+| Entity | Canonical source |
+|---|---|
+| DeploymentCapacityProfile | Entities: DeploymentCapacityProfile section |
+| Tenant | Entities: Tenant section |
+| ChildProvisioningRequest | Entities: ChildProvisioningRequest section |
+| TenantDelegatedAdministrationGrant | Entities: TenantDelegatedAdministrationGrant section |
+| ModulePersistenceBoundary | Entities: ModulePersistenceBoundary and DataOwnershipDeclaration section |
+| DataOwnershipDeclaration | Entities: ModulePersistenceBoundary and DataOwnershipDeclaration section |
+| User | Entities: User section |
+| Role | Entities: Role and UserRole section, Role declaration |
+| UserRole | Entities: Role and UserRole section, UserRole declaration |
+| AuthenticationSession | Entities: AuthenticationSession and authentication tokens section |
+| AuditRecord | Entities: Audit records section, AuditRecord declaration |
+| ModuleSubmission | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, ModuleSubmission declaration |
+| ModuleDefinition | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, ModuleDefinition declaration |
+| ApprovedCode | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, ApprovedCode declaration |
+| ModuleReviewDecision | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, decision-record declaration |
+| ModuleApprovalDecision | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, decision-record declaration |
+| ModuleInstallation | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, ModuleInstallation declaration |
+| TenantModuleEnablement | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency section, TenantModuleEnablement declaration |
+| CanonicalApiDeclaration | Entities: CanonicalApiDeclaration and PublishableOperation section, CanonicalApiDeclaration declaration |
+| PublishableOperation | Entities: CanonicalApiDeclaration and PublishableOperation section, PublishableOperation declaration |
+| OperationalEndpointDeclaration | Entities: CanonicalApiDeclaration and PublishableOperation section, OperationalEndpointDeclaration declaration |
+| RoutePublicationMetadata | Entities: RoutePublicationMetadata and GatewayRoutePublication section, RoutePublicationMetadata declaration |
+| GatewayRoutePublication | Entities: RoutePublicationMetadata and GatewayRoutePublication section, GatewayRoutePublication declaration |
+| ChannelExposureGateEvidence | Entities: RoutePublicationMetadata and GatewayRoutePublication section, ChannelExposureGateEvidence declaration |
+| OutboundCapabilityRequirement | Entities: OutboundCapabilityRequirement and CapabilityPort section, OutboundCapabilityRequirement declaration |
+| CapabilityPort | Entities: OutboundCapabilityRequirement and CapabilityPort section, CapabilityPort declaration |
+| DomainEvent | Entities: DomainEvent, EventContract, Subscription, and EventDelivery section, DomainEvent declaration |
+| EventContract | Entities: DomainEvent, EventContract, Subscription, and EventDelivery section, EventContract declaration |
+| EventSubscription | Entities: DomainEvent, EventContract, Subscription, and EventDelivery section, EventSubscription declaration |
+| DerivedProjection | Entities: DomainEvent, EventContract, Subscription, and EventDelivery section, DerivedProjection declaration |
+| EventDelivery | Entities: DomainEvent, EventContract, Subscription, and EventDelivery section, EventDelivery declaration |
+| OutboxEntry | Entities: Outbox, inbox/idempotency, and request idempotency section, OutboxEntry declaration |
+| EventInbox/ProcessedEvent | Entities: Outbox, inbox/idempotency, and request idempotency section, EventInbox/ProcessedEvent declaration |
+| IdempotencyRecord | Entities: Outbox, inbox/idempotency, and request idempotency section, IdempotencyRecord declaration |
+| ConfigurationValue | Entities: ConfigurationValue and ConfigurationChange section, ConfigurationValue declaration |
+| ConfigurationChange | Entities: ConfigurationValue and ConfigurationChange section, ConfigurationChange declaration |
+| StandardsVersion | Entities: StandardsVersion, StandardsGrace, and ComplianceReport section, StandardsVersion declaration |
+| StandardsGrace | Entities: StandardsVersion, StandardsGrace, and ComplianceReport section, StandardsGrace declaration |
+| ComplianceReport | Entities: StandardsVersion, StandardsGrace, and ComplianceReport section, ComplianceReport declaration |
+| ComplianceTransition | Entities: StandardsVersion, StandardsGrace, and ComplianceReport section, ComplianceTransition declaration |
+| ApiCredential | Entities: ApiCredential section |
+| NotificationIntent | Entities: NotificationIntent section |
+| NotificationChannel | Entities: NotificationChannel section |
+| NotificationDelivery | Entities: NotificationDelivery section |
+| NotificationDeliveryAttempt | Entities: NotificationDeliveryAttempt section |
+| NotificationTemplate | Entities: NotificationTemplate section |
+
+### Resolved Registry Source Ambiguities
+
+This register is partial: the candidate denominator and source-ambiguity
+closure are not yet established. MCF/MCT generation remains blocked until
+source ambiguity is closed.
+
+| Ambiguity ID | Candidate | Source classification | Canonical resolution | Source |
+|---|---|---|---|---|
+| RSA-001 | Tenant-scoped `tenant_id` where no entity-local field is named | COMPOSITE_RULE | Preserve the tenant-scope requirement once; do not infer an entity-local field. | Conventions and classifications, tenant-scoped records |
+| RSA-002 | AuthenticationSession principal identity, scope, status, and lifecycle timestamps | INVARIANT | Preserve the described session facts and scope without inventing field identifiers for the prose labels. | Entities: AuthenticationSession and authentication tokens, session definition |
+| RSA-003 | AuditRecord.details | INVARIANT | Preserve redacted structured details and secret suppression as a field-less AuditRecord constraint; no `details` field is declared. | Entities: Audit records, AuditRecord fields and secret exclusion |
+| RSA-004 | ModuleSubmission.version | INVARIANT | Preserve submission-version concurrency and advancement without declaring a `version` field. | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, submission concurrency paragraph |
+| RSA-005 | ModuleSubmission manifest and artifact reference | INVARIANT | Preserve the versioned manifest and immutable artifact reference without inventing field names. | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, ModuleSubmission declaration |
+| RSA-006 | ModuleDefinition.name and ModuleDefinition.version from manifest contents | INVARIANT | Preserve manifest name/version and their existing constraints without treating manifest tokens as ModuleDefinition fields. | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, versioned manifest paragraph |
+| RSA-007 | ModuleReviewDecision.artifact_digest and ModuleApprovalDecision.artifact_digest | FIELD | Both decision records explicitly bind to the declared exact artifact digest. | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, decision-record declaration |
+| RSA-008 | OutboundCapabilityRequirement.provider-neutral contract | INVARIANT | Preserve the provider-neutral contract constraint without converting the prose phrase into a machine field. | Entities: OutboundCapabilityRequirement and CapabilityPort, OutboundCapabilityRequirement declaration |
+| RSA-009 | EventInbox/ProcessedEvent effect/result reference | INVARIANT | Preserve the recorded effect/result reference without assigning it a field name. | Entities: Outbox, inbox/idempotency, and request idempotency, EventInbox/ProcessedEvent declaration |
+| RSA-010 | IdempotencyRecord stored outcome/reference and timestamps | INVARIANT | Preserve the recorded outcome/reference and timestamp facts without inventing field identifiers. | Entities: Outbox, inbox/idempotency, and request idempotency, IdempotencyRecord declaration |
+| RSA-011 | ConfigurationChange prose-only key, scope, actor, reason, timestamp, validation result, and version | INVARIANT | Preserve the history facts and secret/non-secret treatment without inventing field names for prose labels. | Entities: ConfigurationValue and ConfigurationChange, ConfigurationChange declaration |
+| RSA-012 | ComplianceTransition module, standards version, prior/new status, and timestamp | INVARIANT | Preserve the history facts without inventing transition-record field names or status values. | Entities: StandardsVersion, StandardsGrace, and ComplianceReport, ComplianceTransition declaration |
+| RSA-013 | NotificationIntent purpose, notification_type, locale, importance, and semantic_category | FIELD | These entity-local identifiers participate in the existing composite idempotency identity. | Entities: NotificationIntent, canonical facts; Invariants, uniqueness, and referential integrity, item 24 |
+| RSA-014 | NotificationDeliveryAttempt prose-only attempt facts | INVARIANT | Preserve attempt attribution, outcome, retry, and evidence constraints without assigning field identifiers. | Entities: NotificationDeliveryAttempt, attempt definition |
+| RSA-015 | NotificationTemplate prose-only supported channel, locale, parameter schema, classification, lifecycle, and rendering facts | INVARIANT | Preserve the template constraints without assigning field names to prose labels. | Entities: NotificationTemplate, template definition |
+| RSA-016 | ID convention applied to multiple entities | COMPOSITE_RULE | Preserve opaque stable IDs without inventing identifier scope. | Conventions and classifications, ID convention |
+| RSA-017 | Timestamp convention applied to multiple entities | COMPOSITE_RULE | Preserve UTC instants without inventing timestamp representation. | Conventions and classifications, timestamp convention |
+| RSA-018 | PublishableOperation: publishable → withdrawn | DESCRIPTIVE | Exclude the proposed named edge; the existing text says withdrawal removes publishability, not that it enters a `withdrawn` state. | Lifecycle transition summary, Publishable operation |
+| RSA-019 | TenantDelegatedAdministrationGrant: create in active or active → revoked | COMPOSITE_RULE | Preserve child-owned creation/revocation and the stated statuses without inferring an initial state or source-to-destination edge. | Entities: TenantDelegatedAdministrationGrant, grant fields and authorization paragraphs |
+| RSA-020 | TenantModuleEnablement: unspecified state → unregistered | COMPOSITE_RULE | Preserve the drain condition and shared-deployment restriction without inventing the enablement source state. | Entities: Outbox, inbox/idempotency, and request idempotency, module drain/uninstall paragraph |
+| RSA-021 | ChannelExposureGateEvidence: eligible → pending | COMPOSITE_RULE | Preserve eligibility invalidation and revalidation without inventing a destination state. | Lifecycle transition summary, Channel exposure eligibility |
+| RSA-022 | NotificationTemplate: draft → approval → active → withdrawn | DESCRIPTIVE | Exclude the proposed edges; the lifecycle labels are governance decisions and no ordered edges are specified. | Lifecycle transition summary, Notification template |
+| RSA-023 | NotificationDeliveryAttempt retryable failure and terminal replay | TRANSITION | Preserve the explicitly governed retry/replay behavior as a transition invariant, not an invented status edge. | Lifecycle transition summary, Notification delivery attempt |
+| RSA-024 | NotificationDelivery unknown → named stronger status | TRANSITION | Preserve evidence-dependent resolution as a transition invariant without inventing a specific destination. | Lifecycle transition summary, Notification delivery |
+| RSA-025 | NotificationIntent exact-retry identity | COMPOSITE_RULE | Preserve the existing identity and its inclusion of correlation once. | Invariants, uniqueness, and referential integrity, item 24 |
+| RSA-026 | ChildProvisioningRequest exact-retry identity | COMPOSITE_RULE | Preserve the existing identity and its exclusion of correlation, trace, and transport metadata once. | Entities: ChildProvisioningRequest, exact idempotency paragraph |
+| RSA-027 | Gateway validation rejection and incomplete operations | COMPOSITE_RULE | The detailed route lifecycle defines validation rejection as a STATE and permits activation, update, or withdrawal to remain incomplete as an OUTCOME; the summary follows that wording without adding edges. | Entities: RoutePublicationMetadata and GatewayRoutePublication, allowed lifecycle; Lifecycle transition summary, Gateway route publication |
+| RSA-028 | Gateway published or unpublished status | DESCRIPTIVE | Publication is an ACTION; a published declaration is descriptive, not a Gateway route STATE. `published` is a ModuleSubmission STATE; no `unpublished` Gateway state is defined. | Entities: RoutePublicationMetadata and GatewayRoutePublication, publication metadata and allowed lifecycle; Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, submission lifecycle |
+| RSA-029 | Publishable operation and exposure eligibility | COMPOSITE_RULE | `publishable` is a PublishableOperation STATE; `pending` and `eligible` describe ELIGIBILITY. Invalid eligibility is a condition, not an `ineligible` Gateway route state. | Lifecycle transition summary, Publishable operation and Channel exposure eligibility; Entities: ChannelExposureGateEvidence declaration |
+| RSA-030 | Gateway active, withdrawn, and withdrawal | COMPOSITE_RULE | `active` and `withdrawn` are GatewayRoutePublication STATEs; withdrawal is an ACTION governed by the explicit route lifecycle. | Entities: RoutePublicationMetadata and GatewayRoutePublication, allowed lifecycle |
+| RSA-031 | Gateway registered and unregistered | DESCRIPTIVE | `registered` and `unregistered` are ModuleInstallation STATEs, not declared GatewayRoutePublication states; route registration wording does not create those states. | Entities: ModuleSubmission, ModuleDefinition, ApprovedCode, ModuleInstallation, and dependency, installation lifecycle; Entities: RoutePublicationMetadata and GatewayRoutePublication, allowed lifecycle |

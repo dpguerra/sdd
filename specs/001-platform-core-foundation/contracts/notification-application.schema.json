@@ -1,0 +1,653 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:platform-core:notification-application:v1",
+  "title": "Platform Notification Internal Application Contracts",
+  "description": "Provider-neutral internal synchronous contracts. These schemas define no external route, provider integration, or caller-operated delivery retry.",
+  "x-application-operations": {
+    "submitNotificationIntent": {
+      "applicationPath": "Application.PlatformNotification.submitNotificationIntent",
+      "request": "#/$defs/notificationIntent",
+      "response": "#/$defs/submissionResult",
+      "semantics": "Synchronous immediate acceptance or rejection only; acceptance does not wait for or imply delivery.",
+      "identitySemantics": "The first accepted request receives a stable platform intentId. Exact replay of the same scoped idempotency identity and canonical request returns the same intentId and result without another obligation; changed request reuse returns idempotency_key_reused."
+    },
+    "getNotificationDeliveryState": {
+      "applicationPath": "Application.PlatformNotification.getNotificationDeliveryState",
+      "request": "#/$defs/deliveryStateQuery",
+      "response": {
+        "oneOf": [
+          "#/$defs/notificationDeliveryState",
+          "#/$defs/normalizedError"
+        ]
+      },
+      "authorization": "Resolve caller, tenant/platform scope, recipient access, and delivery ownership from trusted Application context before returning state.",
+      "semantics": "Provider-neutral authorized state query; no provider API call is required of consumers."
+    }
+  },
+  "x-error-code-semantics": {
+    "notification_intent_invalid": "The intent is structurally or semantically invalid.",
+    "notification_caller_unauthorized": "The authenticated caller lacks authority to submit or inspect the requested Notification resource.",
+    "notification_scope_mismatch": "The asserted tenant or platform scope does not match trusted authenticated context.",
+    "notification_recipient_unauthorized": "The logical recipient is outside the caller's authorized recipient scope.",
+    "notification_recipient_disabled": "The logical recipient is deactivated or otherwise ineligible for delivery.",
+    "notification_template_unauthorized": "The caller cannot use the requested governed template.",
+    "notification_parameters_invalid": "Parameters do not satisfy the selected template's governed schema.",
+    "notification_classification_conflict": "The requested or derived classification conflicts with authoritative policy.",
+    "notification_channel_prohibited": "The requested channel is not allowed by current policy.",
+    "notification_action_context_unsafe": "Navigation context fails approved destination, tenant, redirect, credential, or data-safety checks.",
+    "notification_capability_unavailable": "The Platform Notification capability is unavailable.",
+    "notification_channel_unavailable": "The requested channel is unavailable.",
+    "notification_status_unavailable": "Authorized delivery state cannot currently be returned.",
+    "notification_status_indeterminate": "The query completed but authoritative evidence cannot establish a more specific delivery fact."
+  },
+  "x-action-context-policy": {
+    "callerSuppliedUrl": false,
+    "destination": "resolve only an approved host and route from governed navigation policy",
+    "openRedirects": false,
+    "credentials": "no authentication, authorization, session, tenant, or business credentials",
+    "pathAndQuery": "minimize sensitive data; do not accept caller-controlled path or query values",
+    "authority": "navigation and correlation only; downstream login and normal authentication, tenant, IAM/RBAC, business authorization, policy, and stale-state checks remain required"
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["tenant", "platform"]
+        },
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tenant"
+              }
+            }
+          },
+          "then": {
+            "required": ["tenantId"]
+          },
+          "else": {
+            "not": {
+              "required": ["tenantId"]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false,
+      "description": "An assertion only: the Application resolves authoritative scope from the authenticated caller and rejects mismatches. Platform scope requires explicit platform authority."
+    },
+    "recipient": {
+      "type": "object",
+      "required": ["kind", "logicalId"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["principal", "group"]
+        },
+        "logicalId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Governed logical recipient reference; never a physical delivery address."
+    },
+    "actionContext": {
+      "type": "object",
+      "required": ["target"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Approved route identifier resolved to an allowlisted host and route by governed policy; never an arbitrary URL or caller-controlled path/query."
+        },
+        "contextReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional opaque, authorized navigation/correlation reference only; not an authentication, authorization, session, tenant, or business credential."
+        }
+      },
+      "additionalProperties": false,
+      "description": "No URL, host, arbitrary route, free-form path/query, or credential field is accepted. The top-level correlationId supplies correlation context only."
+    },
+    "notificationIntent": {
+      "title": "NotificationIntent",
+      "type": "object",
+      "required": [
+        "source",
+        "scope",
+        "recipient",
+        "purpose",
+        "notificationType",
+        "channel",
+        "template",
+        "locale",
+        "parameters",
+        "classification",
+        "semanticCategory",
+        "correlationId",
+        "idempotencyKey"
+      ],
+      "properties": {
+        "source": {
+          "type": "object",
+          "required": ["boundedContext", "capability"],
+          "properties": {
+            "boundedContext": {
+              "type": "string",
+              "minLength": 1
+            },
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capability": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "recipient": {
+          "$ref": "#/$defs/recipient"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notificationType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Consumer-defined notification type; it does not transfer business authority."
+        },
+        "channel": {
+          "type": "string",
+          "const": "EMAIL",
+          "description": "EMAIL is the only initially required channel. Channel is not a provider."
+        },
+        "template": {
+          "type": "object",
+          "required": ["templateId", "version"],
+          "properties": {
+            "templateId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "locale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "object",
+          "description": "Values are validated against the approved template version; undeclared or invalid parameters are rejected and values are minimized/redacted under classification policy. Template parameters cannot configure provider, transport, destination, credentials, headers, or routing.",
+          "additionalProperties": {
+            "type": ["string", "number", "integer", "boolean", "null"]
+          }
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A classification assertion checked against authoritative source data, consuming-context policy, template, tenant/platform policy, destination/channel constraints, and security/privacy policy; callers cannot lower or override effective classification."
+        },
+        "semanticCategory": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Governed semantic category describing notification meaning without transferring business authority."
+        },
+        "actionContext": {
+          "$ref": "#/$defs/actionContext"
+        },
+        "importance": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional governed delivery-importance value when applicable."
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "traceparent": {
+          "type": "string",
+          "minLength": 1,
+          "description": "W3C Trace Context value when available."
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable identity for exact intent replay, scoped to authenticated principal, tenant/platform context, and operation. Reuse with changed business/delivery fields or correlation is rejected."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The caller identity and effective scope come from authenticated Application context, not this payload. No physical recipient, provider, endpoint, credential, route, header, or provider-specific field is accepted."
+    },
+    "normalizedError": {
+      "title": "Problem",
+      "type": "object",
+      "required": ["type", "title", "status", "code", "correlationId"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 599
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "authentication_required",
+            "authorization_denied",
+            "tenant_context_required",
+            "tenant_context_mismatch",
+            "resource_not_found",
+            "validation_failed",
+            "idempotency_key_reused",
+            "conflict",
+            "rate_limited",
+            "dependency_unavailable",
+            "notification_intent_invalid",
+            "notification_caller_unauthorized",
+            "notification_scope_mismatch",
+            "notification_recipient_unauthorized",
+            "notification_recipient_disabled",
+            "notification_template_unauthorized",
+            "notification_parameters_invalid",
+            "notification_classification_conflict",
+            "notification_channel_prohibited",
+            "notification_action_context_unsafe",
+            "notification_capability_unavailable",
+            "notification_channel_unavailable",
+            "notification_status_unavailable",
+            "notification_status_indeterminate"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "description": "Safe diagnostic; must not disclose secrets, provider diagnostics, or cross-tenant resource existence."
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pointer", "code", "message"],
+            "properties": {
+              "pointer": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "submissionResult": {
+      "title": "NotificationIntentSubmissionResult",
+      "type": "object",
+      "required": ["decision", "correlationId"],
+      "properties": {
+        "decision": {
+          "type": "string",
+          "enum": ["accepted", "rejected"]
+        },
+        "intentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deliveryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptedStatus": {
+          "type": "string",
+          "const": "accepted_by_platform_notification",
+          "description": "Acceptance is not queueing, submission, delivery, receipt, or reading."
+        },
+        "error": {
+          "$ref": "#/$defs/normalizedError"
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "accepted"
+              }
+            },
+            "required": ["decision"]
+          },
+          "then": {
+            "required": ["intentId", "deliveryId", "acceptedStatus"],
+            "not": {
+              "required": ["error"]
+            }
+          },
+          "else": {
+            "required": ["error"],
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["intentId"]
+                },
+                {
+                  "required": ["deliveryId"]
+                },
+                {
+                  "required": ["acceptedStatus"]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "deliveryStatus": {
+      "type": "string",
+      "enum": [
+        "accepted_by_platform_notification",
+        "queued",
+        "submitted_to_provider",
+        "accepted_by_provider",
+        "delivered",
+        "retryable_failure",
+        "terminal_failure",
+        "unknown"
+      ],
+      "description": "Normalized evidence-backed delivery fact; none of these states means human receipt, reading, or business action."
+    },
+    "notificationDelivery": {
+      "title": "NotificationDelivery",
+      "type": "object",
+      "required": [
+        "deliveryId",
+        "intentId",
+        "scope",
+        "recipient",
+        "channel",
+        "template",
+        "classification",
+        "status",
+        "createdAt",
+        "correlationId"
+      ],
+      "properties": {
+        "deliveryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "recipient": {
+          "$ref": "#/$defs/recipient"
+        },
+        "destinationReference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional opaque reference to a governed resolved destination; never a physical address or provider-specific identifier."
+        },
+        "channel": {
+          "type": "string",
+          "const": "EMAIL"
+        },
+        "template": {
+          "type": "object",
+          "required": ["templateId", "version"],
+          "properties": {
+            "templateId": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "$ref": "#/$defs/deliveryStatus"
+        },
+        "attemptCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "acceptedAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When acceptance by Platform Notification is evidenced."
+        },
+        "queuedAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When queueing is evidenced."
+        },
+        "submittedAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When submission to a provider is evidenced."
+        },
+        "providerAcceptedAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When provider acceptance is evidenced."
+        },
+        "deliveredAt": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "When delivery is evidenced."
+        },
+        "latestOutcomeAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "normalizedOutcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "errorCode": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provider-neutral normalized error classification only."
+        },
+        "evidenceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceparent": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Provider-neutral authoritative delivery representation. Physical destinations and provider diagnostics are excluded."
+    },
+    "notificationDeliveryAttempt": {
+      "title": "NotificationDeliveryAttempt",
+      "type": "object",
+      "required": [
+        "attemptId",
+        "deliveryId",
+        "channel",
+        "status",
+        "startedAt",
+        "retryNumber",
+        "retryEligible",
+        "correlationId"
+      ],
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deliveryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel": {
+          "type": "string",
+          "const": "EMAIL"
+        },
+        "status": {
+          "$ref": "#/$defs/deliveryStatus"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "retryNumber": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "normalizedOutcome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "errorCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retryEligible": {
+          "type": "boolean"
+        },
+        "evidenceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceparent": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Attributable provider-neutral delivery attempt. Provider-specific diagnostics remain behind authorized Infrastructure/operations boundaries."
+    },
+    "deliveryStateQuery": {
+      "title": "NotificationDeliveryStateQuery",
+      "type": "object",
+      "required": ["deliveryId"],
+      "properties": {
+        "deliveryId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correlationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "traceparent": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "description": "Caller identity and scope are resolved from authenticated Application context; authorization and tenant ownership are checked before returning state."
+    },
+    "notificationDeliveryState": {
+      "title": "NotificationDeliveryState",
+      "description": "Provider-neutral authorized delivery-state result.",
+      "type": "object",
+      "required": ["delivery"],
+      "properties": {
+        "delivery": {
+          "$ref": "#/$defs/notificationDelivery"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/notificationIntent"
+    },
+    {
+      "$ref": "#/$defs/submissionResult"
+    },
+    {
+      "$ref": "#/$defs/notificationDelivery"
+    },
+    {
+      "$ref": "#/$defs/notificationDeliveryAttempt"
+    },
+    {
+      "$ref": "#/$defs/deliveryStateQuery"
+    },
+    {
+      "$ref": "#/$defs/notificationDeliveryState"
+    },
+    {
+      "$ref": "#/$defs/normalizedError"
+    }
+  ]
+}

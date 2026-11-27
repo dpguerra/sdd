@@ -1,13 +1,14 @@
 <!--
 Sync Impact Report
-Version: 2.2.0 -> 2.3.0
-Modified: Core Principles; Domain Driven Design repository ownership clarification;
-Governance version history. Existing principle titles are unchanged.
-Added: Module Autonomy & Data Sovereignty, including ownership, isolation, projections,
-lifecycle, certification, architecture testing, contract testing, and AI agent gates.
+Version: 2.4.1 (ratification clarification)
+Modified: Platform Notification and Human Delivery Governance; Notification certification,
+architecture, and contract gates; AI-agent refusal criteria.
+Added: Explicit recipient, provider, and classification authority; distinct provider
+submission/acceptance and indeterminate-outcome rules; certification evidence rejecting
+provider acceptance as human receipt and delivery/open telemetry as business action.
 Removed: none.
-Deferred: TODO(RATIFICATION_DATE) - original adoption date remains unknown. Synchronize
-dependent feature specifications and other affected artifacts separately after this amendment.
+Deferred: Original adoption date remains unknown; ratification covers the current content.
+Downstream impact remains as recorded in Governance; no downstream artifact is changed here.
 -->
 # Enterprise SaaS Platform — Constitution
 
@@ -34,6 +35,9 @@ An enterprise-grade, multi-tenant SaaS platform optimized for autonomous AI impl
   synchronous APIs without taking ownership of module business capabilities
 - **Module Autonomy & Data Sovereignty** — Each bounded context owns its private state;
   modules integrate through governed contracts, not each other's persistence
+- **Platform Notification and Human Delivery Governance** — Human-notification delivery is
+  provider-neutral platform capability; consuming bounded contexts retain their business
+  obligations and authority
 - **Cloud Native** — Containerized, orchestration-ready, horizontally scalable
 
 ### 2. Technology Stack
@@ -65,6 +69,251 @@ An enterprise-grade, multi-tenant SaaS platform optimized for autonomous AI impl
 - Docker (containerization)
 - Kubernetes Ready
 - Environment-based configuration
+
+### 3. Platform Notification and Human Delivery Governance
+
+Platform Core MUST provide a first-class, provider-neutral Platform Notification capability
+for governed human-notification delivery. This principle applies to Platform Core and all
+existing, future, operator-developed, and partner-developed modules; modules running in the
+modular monolith and bounded contexts extracted as services; and every exposed channel.
+Notification extends, and MUST NOT weaken or replace, API-First, Event-Driven Architecture,
+the Platform Event Bus, Clean Architecture, Dependency Inversion, Module Autonomy & Data
+Sovereignty, tenant isolation, IAM/RBAC, security, audit/evidence, or lifecycle governance.
+
+The governed interaction is: consuming bounded context → its notification
+intention/obligation → canonical Platform Notification capability → inward-owned delivery
+port → Infrastructure channel/provider adapter → external provider. The consuming bounded
+context owns why and when notification is required, logical recipients under its rules,
+the effect of delivery outcomes on its workflow, and its authoritative business state.
+Platform Notification owns provider-neutral delivery processing, delivery state and
+attempts, normalized outcomes, retry state within its responsibility, delivery evidence,
+and private persistence. A provider owns neither business workflow nor platform authority.
+
+Notification is not business authority. A notification requested is not a completed
+business action; acceptance is not delivery; provider acceptance is not human receipt;
+sent, delivered, or opened email is not approval; opening an action link is neither
+approval nor acknowledgment; delivery failure is not business rejection; and delivery
+retry is not business-workflow retry. A delivery outcome MUST NOT authenticate a
+principal, authorize an operation, approve or reject a request, acknowledge a business
+action, provide consent, transition another bounded context's state, or bypass IAM/RBAC,
+tenant isolation, RACI, or another business policy. The consuming context alone interprets
+the business consequence of delivery facts.
+
+Canonical Notification contracts and Application semantics MUST be provider-neutral.
+Domain and authoritative Application logic MUST NOT depend directly on SMTP, Microsoft
+Graph, Exchange provider APIs, Amazon SES, SendGrid, another provider API, provider SDKs,
+provider-specific message models, or provider credentials. Provider-specific integration
+MUST remain in Infrastructure adapters implementing inward-owned capability ports.
+Notification channel and channel provider are distinct; EMAIL MAY be the initial channel
+defined by Feature 001 but is not the only permitted future channel, and a possible future
+channel does not make its implementation mandatory. Module dependencies MUST name the
+canonical Platform Notification capability or applicable channel semantics, never a
+provider product.
+
+The canonical Notification invocation MUST NOT expose provider selection as
+caller-controlled business input. Callers MAY request only a channel permitted by the
+canonical contract; they MUST NOT select, override, or address a provider. Provider
+selection, routing, failover, credentials, account/tenant, endpoint, provider-specific
+options, headers, and message models belong to governed Infrastructure/deployment
+configuration. Approved deployment policy MAY vary provider configuration by deployment,
+explicitly governed tenant configuration, channel, region, or availability, but that
+choice MUST NOT become part of the consuming context's authoritative business request.
+
+Notification MUST report only delivery facts supported by the selected channel/provider.
+When separately observable, canonical delivery state MUST distinguish each of:
+
+- **Accepted by Platform Notification** — the canonical intent was accepted for governed
+  processing; this does not mean it was submitted to a provider.
+- **Queued** — governed or durable processing is pending; this does not mean provider
+  submission or acceptance.
+- **Submitted to provider** — the adapter attempted or completed the provider request
+  according to the provider interface; this does not mean the provider accepted it.
+- **Accepted by provider** — authoritative provider evidence confirms acceptance for
+  provider-side processing; this does not mean recipient delivery or human receipt.
+- **Delivered** — the channel/provider supplied authoritative evidence satisfying the
+  platform's delivery definition; this does not mean a human read, understood, approved,
+  or acknowledged the content.
+- **Retryable failure** and **terminal failure** — normalized outcomes reported according
+  to applicable governed policy.
+
+An email-open tracking signal MUST NOT establish authoritative human receipt or become
+approval, acknowledgment, or consent.
+
+Every provider need not expose every state. If states cannot be distinguished, the
+platform MUST report only the strongest fact supported by evidence. Provider acceptance
+MUST NOT be mislabeled as confirmed human receipt, and terminal failure MUST NOT be
+reported as successful delivery. Provider-specific states or codes MAY be retained for
+authorized operational diagnosis, but canonical delivery state MUST remain provider-neutral
+and MUST NOT overstate the supporting evidence.
+
+If a provider request times out or returns an ambiguous/unknown result after submission,
+the platform MUST NOT report provider acceptance or delivery. It MUST report an unknown,
+indeterminate, or other normalized outcome supported by the canonical contract. Any retry
+MUST follow applicable idempotency and provider-capability rules and avoid blind duplicate
+delivery where acceptance may already have occurred. The platform MUST NOT claim generic
+end-to-end exactly-once delivery or prescribe a provider idempotency mechanism here.
+
+Logical recipient identity MUST remain distinct from physical delivery address. An email
+address is not authoritative proof of principal identity, tenant membership, role,
+IAM/RBAC or RACI eligibility, or business authority. Destinations MUST be resolved through
+governed identity or recipient-resolution capabilities where applicable. A consuming
+module MUST NOT create an independent identity/email directory to bypass Platform Core
+identity governance.
+
+A caller MUST request only logical recipients authorized by the consuming bounded
+context's governed business rules, the current authenticated principal/service authority,
+authoritative tenant context, IAM/RBAC, applicable platform policy, and governed
+identity/group/recipient-resolution capabilities. A caller MUST NOT impersonate or select
+an arbitrary principal, source principal, service, or bounded context; submit another
+tenant's recipient; supply an arbitrary physical address to bypass recipient resolution;
+use Notification as an unrestricted mail relay; expand a group or role beyond its
+authoritative resolution boundary; or override a logical recipient with a physical
+address. Unauthorized recipient or scope selection MUST fail closed and remain auditable.
+Payload-provided tenant, recipient, or scope values MUST NOT override authoritative
+request, session, or service context.
+
+A tenant-scoped caller MUST NOT select recipients in another tenant, send a
+platform-global notification, use a platform-owned template or recipient group, or access
+another tenant's delivery state unless explicit platform authority permits that exact
+operation. Such authority MUST NOT be inferred from caller-supplied scope or recipient
+values.
+
+A governed action link is navigation and correlation context only: possession of the link
+is not identity or authorization, and clicking it is not a business action. Link
+navigation MUST NOT bypass the destination's normal authentication, session, tenant,
+IAM/RBAC, business-authorization, policy, stale-state, or audit/evidence controls. Links
+MUST avoid permanent authorization credentials and unnecessary sensitive information.
+This principle selects no token format, signing algorithm, URL-signing product, or token
+persistence mechanism.
+
+Notification callers MUST NOT select an unauthorized template, supply arbitrary
+executable or provider-specific content, override template classification restrictions,
+create unrestricted action URLs, bypass approved destination policy, embed permanent
+authorization credentials, or inject arbitrary headers, HTML, scripts, or provider
+metadata. These limits supplement, and do not replace, the existing template and action-link
+safeguards.
+
+Notification MUST preserve existing security and privacy governance, including TLS 1.2+,
+certificate validation, secret management and credential rotation, least privilege,
+tenant isolation, classification, data minimization, redaction, output encoding,
+injection protection, audit/evidence, correlation, trace, observability, and
+retention/disposition. Secrets MUST NOT be placed in notification content. Provider
+credentials MUST remain outside Domain and authoritative Application logic.
+
+Callers MUST NOT lower, remove, forge, or override authoritative information
+classification. Effective classification MUST derive from and be constrained by
+applicable source-data, consuming-context, template, tenant/platform, destination/channel,
+and security/privacy policies. Caller-provided classification context MAY be accepted only
+where the canonical contract permits it and MUST NOT reduce the authoritative result.
+Conflicting classifications MUST resolve to the most restrictive applicable classification
+or fail closed when no deterministic resolution exists. Notification MUST NOT be used to
+downgrade confidential content, suppress mandatory redaction, bypass data minimization,
+disable encryption, bypass retention/disposition, or place classified content in a
+prohibited channel or template. Classification decisions and denied override attempts
+MUST be auditable.
+
+Platform Notification owns its private delivery state, including applicable records,
+attempts, retry state, provider-neutral outcomes, Notification-owned Outbox/Inbox state,
+projections, and dead-letter state. Consuming contexts MUST NOT query or mutate its
+private persistence, import its repositories/ORM models, execute its migrations, or use
+that persistence as an integration API. Platform Notification MUST NOT mutate a
+consuming context's private business state. Cross-context interaction uses governed
+contracts or Integration Events according to established synchronous/asynchronous
+semantics. Sensitive persisted Notification data and copies MUST preserve existing
+AES-256-at-rest requirements where applicable, classification, tenant isolation, access,
+retention, disposition, backup, restore, export, archive, projection, Outbox/Inbox, and
+dead-letter controls.
+
+Applicable submission and delivery operations MUST define idempotency and retry
+semantics. An exact retry MUST NOT create duplicate business notification obligations;
+conflicting reuse of an idempotency identity MUST fail deterministically. Durable
+asynchronous delivery MAY use approved Platform Event Bus/Outbox infrastructure and MUST
+preserve at-least-once and idempotent-processing semantics; generic end-to-end exactly-once
+delivery MUST NOT be claimed. Notification MUST NOT introduce a competing messaging,
+retry, or dead-letter subsystem. Retry MUST be bounded, observable, attributable, and
+safe against duplicate business effects under deployment/channel policy. Dead-letter
+handling MUST reuse governed platform infrastructure where applicable and preserve
+classification, tenant, access, retention, and secret-suppression controls. This
+Constitution sets no universal numeric retry count, backoff, timeout, or retention period.
+
+A NotificationIntent is not automatically an Integration Event. An inherent immediate
+acceptance result uses a canonical synchronous Platform Notification contract. A
+versioned delivery-outcome Integration Event MAY be published through the Platform Event
+Bus only when a real independent consumer need exists. Notification MUST NOT redefine
+the Platform Event Bus. Platform Notification contributes bounded readiness/health to
+Platform Core lifecycle governance; provider/channel unavailability is observable, but
+one unavailable EMAIL provider MUST NOT make all Platform Core unavailable. Consuming
+contexts own business consequences; Platform Core owns aggregate lifecycle/readiness.
+Degraded delivery MUST NOT bypass authentication, authorization, tenant isolation,
+required human action, RACI, policy, or audit.
+
+If Notification is exposed externally, it remains subject to Platform API Gateway and
+canonical API governance. MCP, CLI, GUI, SDK, automation, and other channels MUST invoke
+the authoritative Application capability and preserve the same authorization, tenancy,
+classification, template, audit, idempotency, and observability rules; MCP MUST NOT send
+directly through a provider. Absent channels need not be implemented.
+
+Certification and architecture gates MUST reject prohibited provider dependencies,
+provider models or credentials in canonical/business contracts, unauthorized
+cross-tenant recipient resolution or delivery access, unauthorized template use,
+unsafe/unrestricted action links, delivery treated as business authority, direct
+consuming-module access to Notification persistence, channel bypass of the canonical
+Application capability, unclassified sensitive delivery persistence, arbitrary
+logical-recipient impersonation, caller-supplied cross-tenant recipients, physical-address
+substitution, caller-selected provider or provider-specific invocation fields, caller
+classification downgrade, and unsafe action-context overrides. Gates MUST reject
+`submitted_to_provider` reported as `accepted_by_provider`, `accepted_by_provider`
+reported as `delivered`, and unknown provider outcomes reported as success. Applicable
+architecture, contract, integration, and security gates MUST include positive and negative
+evidence for these boundaries. Gates MUST permit provider-neutral intents, governed
+recipient resolution and approved templates, Infrastructure adapters implementing
+inward-owned ports, canonical status access, and justified outcome Integration Events.
+
+Certification and tests MUST reject `accepted_by_provider` reported or interpreted as
+human receipt, including as evidence that a recipient viewed, read, understood, or acted
+on a notification, or as proof of approval, acknowledgment, consent, or another business
+action. No canonical status may overstate provider acceptance as recipient receipt.
+Human receipt is not a canonical Notification state, and no provider is required to report
+it. Negative evidence MUST prove `accepted_by_provider` does not produce `human_received`
+or any of those meanings. Positive evidence MUST prove provider acceptance is reported
+only as the strongest fact supported by authoritative provider evidence.
+
+Certification and tests MUST reject delivery receipts or open-tracking telemetry
+interpreted as approval, acknowledgment, consent, RACI or other business authorization;
+any consuming context's authoritative business-state transition solely because a message
+was delivered or opened; and delivery/open tracking used instead of an explicit,
+authenticated user action. Negative evidence MUST prove `delivered` does not mean
+`approved`, `acknowledged`, `consented`, or `authorized`, and `opened` or `open_tracking`
+does not mean any of those outcomes. Positive evidence MUST prove delivery is reported
+only when supported by authoritative channel/provider evidence and explicit business
+actions remain owned and validated by the consuming context through its canonical,
+authenticated Application capability. These gates are independently blocking and MUST
+NOT be satisfied by percentage coverage. Open-tracking telemetry MAY be retained only
+where supported by the provider/channel and MUST remain subject to tenant isolation,
+classification, privacy, minimization, retention/disposition, correlation, trace, and
+authorized-access controls. Open tracking is not a required platform feature and MUST NOT
+become identity or tenant proof or evidence that a specific authenticated principal acted.
+
+SDKs, scaffolding, manifests, and architecture templates MUST support provider-neutral
+Notification capability boundaries. AI agents MUST refuse direct provider use in
+prohibited layers; arbitrary recipient impersonation; caller-controlled provider selection;
+classification downgrade; physical email addresses treated as recipient authority;
+provider submission conflated with provider acceptance or delivery; unknown/timeout
+outcomes converted to success; provider authority over business workflow; links that
+authorize by being opened; delivery failures interpreted automatically as business
+rejection; direct access to Notification private state; unsafe/unclassified content;
+tenant/IAM/RBAC/policy bypasses; and parallel messaging/retry/dead-letter systems that
+bypass platform governance. Agents MUST also refuse implementations equating provider
+acceptance with human receipt; equating delivery receipts or open tracking with approval,
+acknowledgment, consent, or authorization; transitioning consumer business state from
+delivery/open telemetry; or using such telemetry instead of an explicit authenticated
+business action. Agents SHOULD direct consumers to the canonical Platform Notification
+capability when it exists.
+
+This amendment selects no email provider, notification SaaS, template engine, broker,
+database topology, token/signing mechanism, retry product, or archive/backup product.
+Those choices remain planning, ADR, and deployment decisions. RACI is only an example of
+a consuming bounded context; its workflow semantics remain in its own specification.
 
 ## API-First → MCP-Second → CLI/GUI
 
@@ -100,6 +349,8 @@ An enterprise-grade, multi-tenant SaaS platform optimized for autonomous AI impl
   authoritative decisions.
 - MCP MUST NOT call a provider or vendor API directly when an equivalent governed platform
   capability exists.
+- Notification exposure through MCP or another channel MUST use the canonical Platform
+  Notification Application capability; no channel may send directly through a provider.
 
 ### CLI/GUI and Other Channels
 
@@ -366,9 +617,11 @@ Platform Core.
 - **Providers and external systems:** Provider-dependent capabilities (including DNS,
   Compute, Network, Storage, Load Balancing, Backup, Security, and IPAM) MUST depend on
   capability/provider ports implemented by infrastructure adapters, not vendor SDKs/APIs.
-  The same rule applies where appropriate to secrets, telemetry backends, external identity,
-  cloud providers, virtualization, network controllers, ITSM, CMDB/inventory, and other
-  external vendor APIs.
+  Notification delivery MUST follow the Platform Notification principle: Application
+  semantics use inward-owned, provider-neutral ports and provider-specific integrations
+  remain in Infrastructure adapters. The same rule applies where appropriate to secrets,
+  telemetry backends, external identity, cloud providers, virtualization, network
+  controllers, ITSM, CMDB/inventory, and other external vendor APIs.
 - **API Gateway:** Platform/Application capabilities use a Platform-owned API
   publication/Gateway-management port implemented by a Gateway infrastructure adapter.
   Domain/Application MUST NOT consume Gateway-specific product APIs directly.
@@ -393,8 +646,10 @@ Before a new module becomes available, certification MUST verify DIP and reject 
 framework, ORM, broker, Gateway, provider, or vendor infrastructure dependencies in
 Domain; concrete Prisma repositories, broker/Gateway/provider adapters, or vendor APIs in
 Application business logic where an inward-owned port is required; vendor-shaped ports
-owned by Infrastructure; and infrastructure-specific models leaking into Domain or
-canonical Application contracts.
+owned by Infrastructure; provider-shaped Notification ports owned by Infrastructure;
+provider SDKs in Domain or authoritative Application logic where a Notification port is
+required; and infrastructure/provider-specific models leaking into Domain or canonical
+Application contracts.
 
 Automated architecture tests MUST detect dependency-direction violations for Platform Core
 and all modules, not rely only on code review. Where tooling permits, they MUST verify that
@@ -448,6 +703,11 @@ cursors, idempotency records, Inbox and Outbox state, and local projections. The
 are illustrative, not an exhaustive universal data model; authoritative ownership by
 bounded context governs.
 
+Platform Notification owns its private authoritative delivery state, including applicable
+delivery records and attempts, normalized outcomes, retry state, evidence references, and
+its own persistence boundary. A consuming context owns its separate business notification
+obligation and MUST NOT access or mutate Notification private persistence directly.
+
 ### Access, Communication, and Persistence Inversion
 
 A non-owning module MUST NOT insert, update, or delete another module's private records;
@@ -468,6 +728,11 @@ another module's repository or private database views, shared persistence librar
 business tables, another module's database connection, and another module's migration
 package MUST NOT be used for cross-module business integration. A performance optimization
 MUST NOT silently become an undeclared inter-module contract.
+
+Platform Notification is a governed capability, not a persistence integration API.
+Consuming modules MUST use its canonical contract and MUST NOT query its tables, import
+its private repositories or ORM models, or execute its migrations. Notification MUST NOT
+write directly to a consumer's private business state.
 
 Domain and Application depend on module-owned repository or persistence ports; module
 Infrastructure adapters implement those ports and access the module-owned persistence
@@ -546,6 +811,15 @@ consumer identity, processing state and outcome, replay information, and retenti
 semantics to support safe deduplication and recovery. No particular Inbox implementation
 is mandated.
 
+Notification submission and delivery MUST preserve applicable exact-retry idempotency and
+at-least-once semantics: exact retries MUST NOT create duplicate business notification
+obligations, processing MUST be idempotent where required, and generic end-to-end
+exactly-once delivery MUST NOT be claimed. Notification retry and dead-letter handling
+MUST reuse governed platform infrastructure where applicable, remain bounded and
+observable, and preserve delivery ownership, tenant context, classification, access,
+retention, and secret-suppression controls. Notification MUST NOT create a competing
+messaging, retry, or dead-letter subsystem.
+
 Where applicable, private-state access MUST carry authoritative tenant context, persistence
 adapters MUST enforce tenant boundaries, local projections MUST preserve source tenant
 context, and migrations, backups, restores, exports, and analytical copies MUST preserve
@@ -605,6 +879,12 @@ payloads, and restore artifacts MUST preserve applicable data and privacy classi
 tenant isolation, retention, and access controls. Projection copying MUST NOT remove the
 source data's security or privacy classification.
 
+Notification content MUST be limited to data necessary for its purpose; secrets MUST NOT
+be included. Notification templates and rendered content MUST validate parameters, apply
+context-appropriate output encoding, and prevent header, HTML/script, and unsafe-URL
+injection. Provider diagnostics MUST remain within authorized Infrastructure/operations
+boundaries and MUST suppress secrets and unauthorized tenant data.
+
 ### Manifests, SDKs, and Scaffolding
 
 Module manifests MUST support applicable data-ownership metadata without exposing secrets.
@@ -624,7 +904,10 @@ Outbox and Inbox/idempotency integration, applicable local projections and recon
 data lifecycle declarations, architecture tests, and data-ownership validation. Exact
 directory names are NOT mandated. SDK abstractions MUST NOT expose another module's
 repository, ORM entities, database connection, cross-module SQL helpers, or shared
-authoritative business tables as inter-module conveniences.
+authoritative business tables as inter-module conveniences. Where Notification is used,
+manifests, SDKs, scaffolding, and architecture templates MUST declare/support the canonical
+provider-neutral capability and channel semantics, never a provider product or provider
+SDK as the business dependency.
 
 ### Certification, Architecture, and Contract Gates
 
@@ -659,6 +942,14 @@ use governed contracts and mutations use governed Application capabilities; loca
 projections consume governed contracts and events with tenant-aware, idempotent ingestion;
 extracted modules preserve supported contracts; and supported module behavior does not
 depend on direct cross-module database access.
+
+Notification certification and architecture/contract tests MUST additionally reject
+prohibited provider dependencies or models, provider credentials in manifests/business
+contracts, cross-tenant recipient resolution, unauthorized templates, unsafe action URLs,
+delivery outcomes treated as business authority, direct access to Notification persistence,
+and notification paths that bypass the authoritative Application capability. They MUST
+verify exact-retry behavior, provider-acceptance versus evidenced-delivery truthfulness,
+secret suppression, and that delivery outcomes cannot mutate a consumer's business state.
 
 ### AI Agent Governance for Data Sovereignty
 
@@ -831,6 +1122,9 @@ Application/
 - Every business operation executes within a tenant context
 - Tenant data leakage is strictly forbidden
 - Tenant isolation is enforced at every layer
+- Tenant-scoped notification intent, recipient resolution, delivery, status, retry, and
+  evidence MUST preserve authoritative tenant context; payload data cannot override it.
+  Platform-global notification operations require explicit platform-level authority.
 
 ### Tenant Isolation Mechanisms
 
@@ -939,6 +1233,10 @@ class InvoiceController {
   control-plane services or ports, not controllers or channel adapters.
 - Every inbound channel MUST invoke the same authoritative authorization capability.
 - Authorization MUST deny by default. Decorators MAY declare channel requirements.
+- A notification email address MUST NOT establish principal identity, tenant membership,
+  role assignment, or authorization. Action-link possession/clicks MUST NOT authenticate,
+  authorize, approve, acknowledge, or bypass the destination's normal session, tenant,
+  IAM/RBAC, policy, stale-state, and audit/evidence controls.
 
 ```typescript
 @UseGuards(AuthGuard, BillingGuard)
@@ -1077,6 +1375,11 @@ when the intent is notification of a completed occurrence or independent propaga
 of a state change. The platform SHOULD favor asynchronous integration when no immediate
 result is inherently required.
 
+Notification acceptance is an immediate result only when the caller inherently needs it;
+acceptance MUST NOT imply delivery or human receipt. A NotificationIntent is not
+automatically an Integration Event. A delivery-outcome Integration Event MAY be published
+only for a real independent consumer need, through the existing Platform Event Bus.
+
 The initial broker is RabbitMQ behind outbound infrastructure adapters. Kafka MAY be
 considered later; broker-specific code MUST remain within those adapters. Do not claim
 transparent broker interchangeability where semantics materially differ.
@@ -1177,6 +1480,13 @@ Trace: api-request-12345
 - Churn rate
 - Invoice generation rate
 
+Notification telemetry MUST make applicable intent, delivery, attempt, source context,
+channel, tenant, normalized outcome, retry, terminal failure, latency, correlation, and
+trace attributable. Logs and metrics MUST NOT expose provider credentials, secrets,
+unnecessary notification content, or unauthorized cross-tenant information. Monitoring
+remains authoritative for alert state; notification delivery MUST NOT resolve or mutate
+an alert.
+
 ## Security
 
 ### OWASP ASVS Alignment
@@ -1207,6 +1517,19 @@ Trace: api-request-12345
 - TLS 1.2+ for all transport
 - AES-256 for sensitive data at rest
 - PII encryption (SSN, credit cards)
+
+**Notification Delivery:**
+- Provider credentials are available only to governed Infrastructure adapters through
+  secret-management controls; they MUST NOT enter Domain, authoritative Application,
+  manifests, or canonical contracts.
+- Email transport preserves TLS 1.2+, certificate validation, and applicable credential
+  rotation. Invalid, expired, or untrusted certificates fail under existing security
+  rules.
+- Governed templates validate parameters, apply context-appropriate output encoding, and
+  prevent header, HTML/script, and unsafe-URL injection. Content is minimized and secrets
+  are suppressed.
+- Action links are navigation context only, use approved destinations, and contain no
+  permanent authorization credentials or unnecessary sensitive information.
 
 **Example:**
 ```typescript
@@ -1343,6 +1666,13 @@ class SubscriptionService {
   preserves platform governance and cannot bypass its controls.
 - Automated dependency tests MUST prevent channel or provider adapters from leaking into the
   domain or application and MUST prevent adapters from owning authoritative business rules.
+- Notification gates MUST verify provider-neutral contracts and inward-owned ports, provider
+  isolation, logical-recipient versus delivery-address separation, tenant/IAM/RBAC enforcement,
+  exact-retry idempotency, truthful provider-acceptance/delivery outcomes, safe template and
+  action-link behavior, secret suppression, and Notification private-state ownership.
+- Tests MUST verify that notification delivery facts cannot mutate a consumer's business
+  state, provider/channel outages cannot bypass business policy or required human action,
+  and every exposed channel invokes the authoritative Application capability.
 
 **E2E Tests:**
 - Complete user workflows
@@ -1539,6 +1869,22 @@ The codebase SHALL NOT contain:
     event for notification of a completed business occurrence or independent state propagation
 24. **Exactly-Once Consumer Assumption** — An event consumer relies on exactly-once delivery or
     allows duplicates to repeat business effects
+25. **Provider-Coupled Notification Logic** — Domain or authoritative Application code depends
+    on a notification provider SDK, API, credential, or provider-specific message model
+26. **Provider-Shaped Notification Port** — Infrastructure owns a vendor-shaped port consumed
+    as a business abstraction instead of implementing an inward-owned capability port
+27. **Notification as Business Authority** — Delivery acceptance, provider acceptance, delivery,
+    opening, failure, or retry is treated as business authorization or workflow state
+28. **Action-Link Authority** — Link possession or a click authenticates, authorizes, approves,
+    acknowledges, or bypasses destination controls
+29. **Address-as-Identity** — An email address is treated as authoritative principal, tenant,
+    role, or policy evidence, or a consuming module creates a bypass identity directory
+30. **Notification Persistence Coupling** — A consuming module accesses or mutates Notification
+    private persistence or Notification mutates consumer-private business state
+31. **Untruthful Delivery Status** — Provider acceptance or an unconfirmed outcome is reported
+    as confirmed human receipt, or terminal failure is reported as success
+32. **Ungoverned Notification Operations** — Notification creates a parallel messaging, retry,
+    dead-letter, audit, or identity mechanism that bypasses established platform governance
 
 ### Detection & Refusal
 
@@ -1587,6 +1933,14 @@ Before generating any code, **VALIDATE:**
       boundaries; adapters implement those ports, and vendor-specific models remain outside.
 - [ ] Scaffolding, certification, and automated architecture tests enforce DIP for Platform
       Core and every module, including in-process and standalone modules.
+- [ ] Notification uses the canonical provider-neutral capability and inward-owned port;
+      no provider SDK/model/credential leaks into prohibited layers or module dependencies.
+- [ ] Notification business obligation remains with the consuming context; delivery outcomes
+      cannot authorize or transition its business state, and action links grant no authority.
+- [ ] Logical recipients, tenant scope, templates, content classification, safe links, exact
+      retries, delivery truthfulness, and private-state ownership satisfy this Constitution.
+- [ ] Notification provider/channel outages cannot bypass authentication, IAM/RBAC, tenant
+      isolation, policy, RACI, required human action, or audit/evidence.
 
 ### Code Generation Standards
 
@@ -1609,6 +1963,9 @@ Before generating any code, **VALIDATE:**
     violations, Gateway bypass, and broker/vendor SDK leakage
 11. Architecture documentation (component diagram, published module contracts, and
     inbound/outbound adapter boundaries)
+12. Where Notification is used, provider-neutral Notification contracts and inner-owned ports,
+    safe templates/action links, recipient and tenant governance, idempotency, delivery
+    truthfulness, secret suppression, and architecture/certification gates
 
 ### Refusal Criteria
 
@@ -1657,6 +2014,30 @@ Before generating any code, **VALIDATE:**
     weakening DIP because they run in-process
 36. Gateway publication without required contract, compatibility, security, tenant,
     observability, and governance checks, or continued exposure after governed withdrawal
+37. Direct provider use or provider-specific models/credentials in prohibited Notification
+    layers or canonical/module business contracts
+38. Treating an email address as authoritative identity or a link click as authentication,
+    authorization, approval, or acknowledgment
+39. Treating provider acceptance, email delivery/opening, or retry as business authority,
+    or treating a delivery failure automatically as business rejection
+40. Direct consuming-module access to Notification private persistence, or Notification
+    delivery mutating a consuming context's private business state
+41. Notification API, MCP, CLI, GUI, SDK, or automation paths bypassing the canonical
+    Application capability, IAM/RBAC, tenant, policy, audit, or safety controls
+42. Unclassified notification content, exposed secrets, unsafe action links, or terminal
+    delivery failure reported as success
+43. A competing notification provider, messaging, retry, dead-letter, or audit subsystem
+    that bypasses established Platform Core governance
+44. A Notification caller impersonating or selecting arbitrary logical recipients, or using
+    a physical address to bypass governed recipient resolution
+45. A consuming context controlling provider selection, routing, credentials, account,
+    endpoint, or provider-specific invocation fields
+46. Caller-controlled classification that lowers, removes, forges, or overrides the
+    authoritative classification or bypasses required data safeguards
+47. Provider submission represented as provider acceptance, provider acceptance represented
+    as delivery, or an unknown/timeout outcome represented as success
+48. Notification invocation bypassing governed recipient, template, action-context, or
+    classification resolution
 
 Agents SHOULD recommend asynchronous Integration Events for a completed business occurrence
 that other bounded contexts may handle independently. Agents SHOULD recommend canonical
@@ -1776,11 +2157,27 @@ This constitution mandates the following artifacts:
   DDD, bounded contexts, isolation, Clean Architecture, and DIP without replacing the v2
   architecture, requiring immediate independent service deployment, or requiring a
   physical database per module; a MINOR increment is appropriate.
+  Version 2.4.0 introduces provider-neutral Platform Notification and Human Delivery
+  Governance, separating business notification obligations from delivery state, enforcing
+  provider isolation and action-link non-authority, and extending certification, security,
+  and lifecycle gates without weakening existing principles; a MINOR increment is
+  appropriate.
 - Reviews MUST verify compliance and identify unresolved violations before implementation.
-- **Ratified:** TODO(RATIFICATION_DATE): Original adoption date is unknown.
+- **Ratified:** 2026-11-26, for the current Constitution content. The original adoption date is unknown.
 
-**Version:** 2.3.0
+### Downstream Impact
 
-**Last Updated:** 2026-11-23
+This constitutional amendment requires separate reconciliation of the following artifacts;
+none are modified in this operation:
+
+- Feature 001 Foundation: spec, plan, research, data model, contracts, quickstart, and tasks.
+- Feature 002 RACI: conceptual Notification dependency and downstream plan, model, contracts,
+  and tasks after Foundation contract approval.
+- Module templates/manifests, SDK/scaffolding, certification and architecture tests, and
+  security and operational-readiness artifacts.
+
+**Version:** 2.4.1
+
+**Last Updated:** 2026-11-26
 
 **Status:** Active

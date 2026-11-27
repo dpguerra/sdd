@@ -332,6 +332,15 @@
         "required": {
           "type": "boolean"
         },
+        "channels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Optional logical channel requirements for this capability, such as EMAIL. Channel names are not provider selections."
+        },
         "providerRequirements": {
           "type": "array",
           "items": {
