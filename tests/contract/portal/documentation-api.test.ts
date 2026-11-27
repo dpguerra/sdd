@@ -3,6 +3,7 @@ import {
   searchDocumentation,
   documentationCorpusRevision,
   renderGeneratedDocumentation,
+  getCodeGeneratedDocumentationSections,
 } from '../../../src/channels/portal/documentation-search.adapter';
 
 describe('documentation search and page contracts', () => {
@@ -64,6 +65,29 @@ describe('documentation search and page contracts', () => {
           sectionId: 'api-reference',
           markdown: 'PLAINTEXT-SECRET-7f3a',
           mode: 'append',
+        },
+      ]),
+    ).toThrow();
+  });
+
+  it('T121/T122 publishes and consults standards history through the portal', () => {
+    const sections = getCodeGeneratedDocumentationSections('2.0.0');
+    const history = sections.find((section) => section.id === 'standards-history');
+    expect(history?.title).toBe('Standards History (2.0.0)');
+    expect(history?.markdown).toContain('migration guidance');
+    const result = searchDocumentation('standards history migration');
+    expect(result.entries.map((entry) => entry.id)).toContain(
+      'module-governance/contracts-and-certification',
+    );
+  });
+
+  it('T121/T122 rejects standards history containing a secret marker', () => {
+    expect(() =>
+      renderGeneratedDocumentation('2.0.0', [
+        {
+          sectionId: 'standards-history',
+          markdown: 'PLAINTEXT-SECRET-7f3a',
+          mode: 'replace',
         },
       ]),
     ).toThrow();

@@ -6,6 +6,8 @@ export interface ExtensionCatalogEntry {
   readonly description: string;
   readonly requirements: readonly string[];
   readonly documentationReference: string;
+  readonly status?: 'published' | 'installed' | 'unavailable';
+  readonly downloadInstructions?: string;
 }
 
 export function extensionListCommand(
@@ -26,6 +28,12 @@ export function extensionInfoCommand(
 ): ExtensionCatalogEntry {
   if (entry === null) {
     throw new ValidationError('Extension was not found.');
+  }
+  if (
+    entry.downloadInstructions !== undefined &&
+    !entry.downloadInstructions.trim()
+  ) {
+    throw new ValidationError('CLI download instructions are incomplete.');
   }
   return Object.freeze({ ...entry });
 }

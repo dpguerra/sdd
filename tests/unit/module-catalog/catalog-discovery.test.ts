@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { filterModuleCatalog } from '../../../src/contexts/module-catalog/application/catalog-queries';
+import {
+  filterMarketplaceCatalog,
+  filterModuleCatalog,
+} from '../../../src/contexts/module-catalog/application/catalog-queries';
 import { ModuleDefinition } from '../../../src/contexts/module-catalog/domain/module-catalog-models';
 import {
   extensionInfoCommand,
@@ -49,5 +52,53 @@ describe('US5 catalog discovery', () => {
     expect(
       filterModuleCatalog([analytics], { currentVersion: '2.0.0' }),
     ).toEqual([]);
+  });
+
+  it('T099 computes marketplace filters and installed version/status without cross-module disclosure', () => {
+    const views = [
+      {
+        id: 'analytics',
+        description: 'Analytics extension',
+        currentVersion: '2.1.0',
+        category: 'analytics',
+        language: 'typescript',
+        compatibility: '1.x',
+        status: 'installed' as const,
+      },
+      {
+        id: 'orders',
+        description: 'Orders extension',
+        currentVersion: '1.0.0',
+        category: 'commerce',
+        language: 'typescript',
+        compatibility: '1.x',
+        status: 'published' as const,
+      },
+    ];
+    expect(
+      filterMarketplaceCatalog(views, {
+        category: 'analytics',
+        language: 'typescript',
+      }),
+    ).toEqual([views[0]]);
+  });
+
+  it('T099 rejects conflicting negative marketplace and CLI guidance inputs', () => {
+    expect(() =>
+      filterMarketplaceCatalog(
+        [
+          {
+            id: 'analytics',
+            description: 'Analytics',
+            currentVersion: '2.1.0',
+            category: 'analytics',
+            language: 'typescript',
+            compatibility: '1.x',
+            status: 'installed',
+          },
+        ],
+        { category: 'PLAINTEXT-SECRET-7f3a' },
+      ),
+    ).toThrow(/sensitive marker material|VALIDATION_FAILED/i);
   });
 });

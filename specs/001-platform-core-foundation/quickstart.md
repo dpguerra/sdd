@@ -543,6 +543,14 @@ through governed metadata, versioned contracts, and certification without edits 
 existing Core Domain or Application source. This does not exempt behavior-changing
 or incompatible changes from their normal implementation and release gates.
 
+Standards history portal consultation:
+
+- Publish and consult standards version history through the developer portal.
+- Verify that a changed standards version is shown with release date, breaking
+  changes and migration guidance.
+- Verify that the portal uses canonical standards history and exposes no tenant-
+  private or secret evidence.
+
 Scaffolding is future-only. `POST /v1/scaffolds/modules` with a supported
 `ScaffoldModuleRequest` may only generate templates; it must not register, approve,
 or install executable code.
@@ -762,6 +770,12 @@ authoritative application capabilities. Include persistence, Event Bus,
 Gateway-management, and provider ports where those boundaries apply. A pure
 domain collaborator without an external technology boundary must not require
 an artificial interface.
+
+SDK startup:
+
+- Start the platform with multiple standalone extension fixtures.
+- Verify every fixture loads successfully and communicates only through
+  platform contracts.
 
 For each applicable architecture boundary, run a negative fixture and verify
 that certification fails with the offending dependency and boundary identified:

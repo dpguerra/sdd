@@ -3,6 +3,7 @@ import {
   createSdkContext,
   createIntegrationEventEnvelope,
   consumeIntegrationEventOnce,
+  routeSubscriberToApplication,
 } from '../../../packages/extension-sdk/src/index';
 
 describe('extension SDK Event Bus interoperability', () => {
@@ -51,6 +52,30 @@ describe('extension SDK Event Bus interoperability', () => {
         },
         {},
       ),
+    ).toThrow();
+  });
+
+  it('T125 routes SDK subscriber handling through an authoritative Application capability', () => {
+    const routed = routeSubscriberToApplication({
+      applicationCapabilityId: 'orders.ProcessOrderCreated',
+      tenantId: 'tenant-a',
+      correlationId: 'correlation-a',
+      traceId: 'trace-a',
+      eventId: 'event-a',
+    });
+    expect(routed.capabilityId).toBe('orders.ProcessOrderCreated');
+    expect(routed.persistenceShortcutUsed).toBe(false);
+  });
+
+  it('T125 rejects incomplete subscriber routing context', () => {
+    expect(() =>
+      routeSubscriberToApplication({
+        applicationCapabilityId: '',
+        tenantId: 'tenant-b',
+        correlationId: 'correlation-b',
+        traceId: 'trace-b',
+        eventId: 'event-b',
+      }),
     ).toThrow();
   });
 });

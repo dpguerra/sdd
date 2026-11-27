@@ -45,6 +45,11 @@ export function getCodeGeneratedDocumentationSections(
       title: `Event Bus (${revision})`,
       markdown: '# Platform Event Bus\n\nPublish and consume versioned Integration Events.',
     }),
+    Object.freeze({
+      id: 'standards-history',
+      title: `Standards History (${revision})`,
+      markdown: '# Standards History\n\nConsult published standards versions and migration guidance.',
+    }),
   ]);
 }
 

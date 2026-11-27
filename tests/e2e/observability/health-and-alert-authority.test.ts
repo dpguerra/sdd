@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildAuthorizedHealthView } from '../../../src/contexts/governance/presentation/health-status';
+import {
+  buildAuthorizedHealthView,
+  buildPersistenceProjectionHealth,
+} from '../../../src/contexts/governance/presentation/health-status';
 import { createAlertNotificationIntent } from '../../../src/contexts/governance/application/notification-alert-bridge';
 import { RequestContext } from '../../../src/shared/application/security/request-context';
 
@@ -95,5 +98,52 @@ describe('health and alert authority', () => {
     const notificationOutcome = 'terminal_failure';
     expect(notificationOutcome).not.toBe(before.modules[0]?.status);
     expect(before.modules[0]?.status).toBe('degraded');
+  });
+
+  it('T134 attributes persistence/projection health to the owner module and tenant', () => {
+    const reports = buildPersistenceProjectionHealth(
+      tenantContext,
+      [
+        {
+          ownerModuleId: 'module-a',
+          tenantId: 'tenant-a',
+          projectionId: 'projection-a',
+          status: 'healthy',
+          secretMarker: 'PLAINTEXT-SECRET-7f3a',
+        },
+        {
+          ownerModuleId: 'module-b',
+          tenantId: 'tenant-b',
+          projectionId: 'projection-b',
+          status: 'stale',
+          secretMarker: 'tenant-b-marker',
+        },
+      ],
+    );
+    expect(reports).toHaveLength(1);
+    expect(reports[0]).toMatchObject({
+      ownerModuleId: 'module-a',
+      tenantId: 'tenant-a',
+      projectionId: 'projection-a',
+      status: 'healthy',
+    });
+    expect(JSON.stringify(reports)).not.toContain('tenant-b-marker');
+    expect(JSON.stringify(reports)).not.toContain('PLAINTEXT-SECRET-7f3a');
+  });
+
+  it('T134 rejects persistence/projection health cross-tenant override', () => {
+    expect(() =>
+      buildPersistenceProjectionHealth(
+        { ...tenantContext, scope: { kind: 'tenant', tenantId: 'tenant-b' } },
+        [
+          {
+            ownerModuleId: '',
+            tenantId: 'tenant-b',
+            projectionId: '',
+            status: 'unavailable',
+          },
+        ],
+      ),
+    ).toThrow(/VALIDATION_FAILED|identity is incomplete/i);
   });
 });

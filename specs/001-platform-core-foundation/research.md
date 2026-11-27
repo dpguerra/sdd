@@ -113,6 +113,11 @@ until then, the listed downstream technology-dependent work remains blocked.
   its isolation and lifecycle are demonstrated.
 - **Blocked work:** Cache/session/rate-limit key construction, invalidation, persistence
   and deployment settings, and associated isolation tests.
+ - **DEFERRED (valid only for T144):** Owner: Platform Runtime / state owner.
+   Evidence: reviewed transient-data inventory plus key/scope/lifecycle contract;
+   collision, cross-tenant, invalid-context, expiration, invalidation, recovery and
+   multi-instance tests. Stop when a deployment uses Redis or another transient store
+   for a governed data category. Blocked: any physical transient-state adapter.
 
 #### G-PERSIST-004 — Idempotency mechanism and retention
 
@@ -175,6 +180,12 @@ until then, the listed downstream technology-dependent work remains blocked.
   evidence.
 - **Blocked work:** Encryption/key integration, secret references, rotation runbooks,
   protected backup/export implementation, and security/recovery acceptance.
+ - **DEFERRED (valid only for T144):** Owner: Security / key-management authority.
+   Evidence: security-reviewed data/key-flow and threat model; protected
+   representations; authorized key use, rotation, revocation, recovery; audit;
+   inspection of primary and copied data. Stop when a deployment selects key custody
+   and an encryption mechanism. Blocked: T138 AES-256 evidence; T150 applicable
+   AES-256 evidence; US15-10 production evidence.
 
 #### G-PERSIST-006 — Backup, restore, and data recovery
 
@@ -195,6 +206,11 @@ until then, the listed downstream technology-dependent work remains blocked.
   deployment owner accepts the evidence.
 - **Blocked work:** Production backup/restore configuration, recovery procedures,
   restoration sign-off, and deployment-readiness claims.
+ - **DEFERRED (valid only for T144):** Owner: Deployment Operations with each data
+   owner. Evidence: named deployment, measurable objectives, procedure, test
+   type/date, measured outcome, accepted gaps. Stop when a deployment with documented
+   recovery objectives is approved. Blocked: T136; T150 backup/restore/export/archive
+   and recovery; US15-5.
 
 #### G-IDENTITY-001 — Session revocation and uniqueness implementation
 
@@ -247,6 +263,8 @@ until then, the listed downstream technology-dependent work remains blocked.
   may occur.
 - **Blocked work:** Provider-specific adapters/configuration, routing/failover behavior,
   and deployment operations. No provider is selected.
+ - **DECIDED (implementation authorized):** Use a single deployment-configured EMAIL
+   route. No blind failover is authorized. Uncertain post-submit outcomes remain unknown.
 
 #### G-NOTIF-002 — Template rendering mechanism
 
@@ -265,6 +283,8 @@ until then, the listed downstream technology-dependent work remains blocked.
   Stop when rendering semantics are approved independently of the engine.
 - **Blocked work:** Renderer/library selection and engine-specific implementation;
   canonical template semantics and safety tests are not blocked.
+ - **DECIDED (implementation authorized):** Defer renderer engine selection. Retain
+   the provider-neutral template contract and canonical validation semantics.
 
 #### G-NOTIF-003 — Optional delivery telemetry
 
@@ -284,6 +304,7 @@ until then, the listed downstream technology-dependent work remains blocked.
   inference. Stop by approving tightly scoped telemetry or omitting it.
 - **Blocked work:** Tracking technology, telemetry schema/retention, and any
   provider-specific collection. Core Notification delivery is not blocked.
+ - **DECIDED (implementation authorized):** No open-tracking or channel telemetry.
 
 #### G-NOTIF-004 — Retry, timeout, and retention policy
 
@@ -304,6 +325,10 @@ until then, the listed downstream technology-dependent work remains blocked.
   applicable parameters and operational evidence.
 - **Blocked work:** Numeric deployment settings, provider-specific timeout/retry
   configuration, and retention implementation. Normative state semantics are not blocked.
+ - **DECIDED (implementation authorized):** Use a deployment-configured retry,
+   timeout and retention policy with no production default. Preserve bounded
+   exponential backoff with a maximum, dead-letter handling and retention at least
+   as long as the reconciliation window, consistent with FR-014 invariants.
 
 #### G-NOTIF-005 — Delivery-outcome Integration Event
 
@@ -325,6 +350,8 @@ until then, the listed downstream technology-dependent work remains blocked.
   requires such an event, so no event is planned for this release.
 - **Blocked work:** Event contract/publication only if a future consumer need is
   approved; current Notification acceptance and status capabilities are not blocked.
+ - **DECIDED (implementation authorized):** No delivery-outcome Integration Event;
+   no independent consumer is identified.
 
 ### Platform and deployment gates
 
@@ -348,6 +375,12 @@ until then, the listed downstream technology-dependent work remains blocked.
   the ADR.
 - **Blocked work:** Product-specific adapter/configuration, route lifecycle code, and
   product-dependent deployment work.
+ - **DEFERRED (valid only for T144):** Owner: Platform Core Architecture. Evidence:
+   ADR comparing products against contract/OpenAPI, declarative configuration,
+   authentication and traffic controls, observability, availability, lifecycle
+   automation, upgrades, data/control planes; route lifecycle, outage and stale-route
+   denial tests pass. Stop when the ADR is accepted. Blocked: concrete Gateway adapter;
+   external route activation in T139 and T151. Kong is a stated preference, not a decision.
 
 #### G-EVENT-001 — Event Bus broker topology
 
@@ -394,6 +427,12 @@ until then, the listed downstream technology-dependent work remains blocked.
   policy and evidence are approved.
 - **Blocked work:** Backend/exporter-specific instrumentation, dashboards, alert rules,
   and deployment runbooks.
+ - **DEFERRED (valid only for T144):** Owner: Platform Core observability owner.
+   Evidence: end-to-end propagation and access-control tests across Gateway,
+   Application, Infrastructure and events; redaction and tenant controls reviewed;
+   deployment observability policy approved. Stop when a deployment selects
+   collectors, exporters, storage and alerting. Blocked: backend/exporter-specific
+   parts of T133–T136; T142 architecture documentation of the chosen backend.
 
 #### G-DEPLOY-001 — Deployment capacity and service profile
 
@@ -420,6 +459,11 @@ until then, the listed downstream technology-dependent work remains blocked.
 - **Blocked work:** Production sizing, scaling settings, implementation or release
   work dependent on capacity assumptions, capacity/performance claims, and
   deployment-specific acceptance thresholds remain blocked until profile approval.
+ - **DEFERRED (valid only for T144):** Owner: Deployment / platform operations owner.
+   Evidence: approved workload, concurrency, throughput, latency, availability,
+   saturation and recovery profile with methodology, environment and measured
+   results. Stop when a deployment profile is approved by its owner. Blocked: T136;
+   T140 capacity/performance acceptance, including US4-25 and US5-10.
 
 #### G-RESILIENCE-001 — Dependency failure and recovery
 
@@ -437,6 +481,10 @@ until then, the listed downstream technology-dependent work remains blocked.
   owners, and remediation. Stop when deployment owners accept test evidence.
 - **Blocked work:** Production failover/restore settings, recovery runbooks, and
   readiness sign-off.
+ - **DEFERRED (valid only for T144):** Owner: SRE / Operations. Evidence: failure
+   and dependency scenarios tested against the approved profile, with discrepancies,
+   owners and remediation. Stop when the approved profile from G-DEPLOY-001 exists.
+   Blocked: T136; T141 recovery scenarios; T150 recovery work.
 
 #### G-COMPLIANCE-001 — External framework applicability
 
@@ -454,6 +502,8 @@ until then, the listed downstream technology-dependent work remains blocked.
   ISO, SOC 2, PCI DSS, HIPAA, FedRAMP, or another obligation.
 - **Blocked work:** Framework-specific certification claims or controls only if a
   future authoritative scope requires them; current Foundation design is not blocked.
+ - **DECIDED (v1 exclusion retained):** No additional external framework is in scope.
+   G-COMPLIANCE-001 does not block a remaining task.
 
 ## Application and channel boundaries
 

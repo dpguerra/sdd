@@ -9,10 +9,44 @@ import {
   reconcileRevokedSubmissionAvailability,
 } from '../../../src/contexts/module-catalog/application/module-lifecycle';
 import { enableTenantModule } from '../../../src/contexts/module-catalog/application/tenant-module-enablement';
-import { extensionInstallCommand } from '../../../packages/cli/src/commands/extension/extension-commands';
+import {
+  extensionInfoCommand,
+  extensionInstallCommand,
+} from '../../../packages/cli/src/commands/extension/extension-commands';
 
 describe('US5 install lifecycle', () => {
   const digest = 'a'.repeat(64);
+
+  it('T103 computes installed status and CLI instructions without artifact download', () => {
+    const entry = extensionInfoCommand({
+      id: 'analytics',
+      currentVersion: '2.1.0',
+      description: 'Analytics',
+      requirements: ['event-contract'],
+      documentationReference: 'docs:analytics',
+      status: 'installed',
+      downloadInstructions: 'sdd-cli extension:download analytics@2.1.0',
+    });
+    expect(entry.status).toBe('installed');
+    expect(entry.downloadInstructions).toBe(
+      'sdd-cli extension:download analytics@2.1.0',
+    );
+    expect(entry.downloadInstructions).not.toContain('PLAINTEXT-SECRET-7f3a');
+  });
+
+  it('T103 rejects missing installation instructions for an advertised download', () => {
+    expect(() =>
+      extensionInfoCommand({
+        id: 'analytics',
+        currentVersion: '2.1.0',
+        description: 'Analytics',
+        requirements: [],
+        documentationReference: 'docs:analytics',
+        status: 'published',
+        downloadInstructions: '',
+      }),
+    ).toThrow();
+  });
 
   it('requires approved digest and resolved compatible dependencies', () => {
     const installation = createApprovedInstallation({

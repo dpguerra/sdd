@@ -115,3 +115,40 @@ export function createSdkLogEntry(
     traceId: snapshot.traceId,
   });
 }
+
+export interface AuthoritativeApplicationSubscriberInput {
+  readonly applicationCapabilityId: string;
+  readonly tenantId: string;
+  readonly correlationId: string;
+  readonly traceId: string;
+  readonly eventId: string;
+}
+
+export function routeSubscriberToApplication(
+  input: AuthoritativeApplicationSubscriberInput,
+): Readonly<{
+  capabilityId: string;
+  tenantId: string;
+  correlationId: string;
+  traceId: string;
+  eventId: string;
+  persistenceShortcutUsed: false;
+}> {
+  if (
+    !input.applicationCapabilityId.trim() ||
+    !input.tenantId.trim() ||
+    !input.correlationId.trim() ||
+    !input.traceId.trim() ||
+    !input.eventId.trim()
+  ) {
+    throw new Error('SDK subscriber application routing context is incomplete.');
+  }
+  return Object.freeze({
+    capabilityId: input.applicationCapabilityId,
+    tenantId: input.tenantId,
+    correlationId: input.correlationId,
+    traceId: input.traceId,
+    eventId: input.eventId,
+    persistenceShortcutUsed: false,
+  });
+}

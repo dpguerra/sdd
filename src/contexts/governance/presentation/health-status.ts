@@ -1,5 +1,6 @@
 import {
   AuthorizationError,
+  ValidationError,
 } from '../../../shared/application/errors/error-hierarchy';
 import {
   AuthorizationPort,
@@ -22,6 +23,52 @@ export interface HealthView {
   readonly modules: readonly ModuleHealth[];
   readonly eventDeliveries: readonly EventDelivery[];
   readonly correlationId: string;
+}
+
+export interface PersistenceProjectionHealth {
+  readonly ownerModuleId: string;
+  readonly tenantId: string;
+  readonly projectionId: string;
+  readonly status: 'healthy' | 'stale' | 'rebuilding' | 'unavailable';
+  readonly secretMarker?: string;
+}
+
+export function buildPersistenceProjectionHealth(
+  context: RequestContext,
+  reports: readonly PersistenceProjectionHealth[],
+): readonly PersistenceProjectionHealth[] {
+  const snapshot = snapshotRequestContext(context);
+  for (const report of reports) {
+    if (
+      !report.ownerModuleId.trim() ||
+      !report.tenantId.trim() ||
+      !report.projectionId.trim()
+    ) {
+      throw new ValidationError('Persistence/projection health identity is incomplete.');
+    }
+  }
+  const tenantId =
+    snapshot.scope.kind === 'tenant' ? snapshot.scope.tenantId : null;
+  if (tenantId === null) {
+    return Object.freeze(reports.map((report) => Object.freeze({
+      ownerModuleId: report.ownerModuleId,
+      tenantId: report.tenantId,
+      projectionId: report.projectionId,
+      status: report.status,
+    })));
+  }
+  return Object.freeze(
+    reports
+      .filter((report) => report.tenantId === tenantId)
+      .map((report) =>
+        Object.freeze({
+          ownerModuleId: report.ownerModuleId,
+          tenantId: report.tenantId,
+          projectionId: report.projectionId,
+          status: report.status,
+        }),
+      ),
+  );
 }
 
 export async function buildAuthorizedHealthView(
