@@ -1,0 +1,23 @@
+{
+  "generatedBy": "T143",
+  "gates": {
+    "G-PERSIST-001": "CLOSED",
+    "G-PERSIST-002": "CLOSED",
+    "G-PERSIST-003": "DEFERRED",
+    "G-PERSIST-004": "CLOSED",
+    "G-PERSIST-005": "DEFERRED",
+    "G-PERSIST-006": "DEFERRED",
+    "G-IDENTITY-001": "CLOSED",
+    "G-NOTIF-001": "DECIDED",
+    "G-NOTIF-002": "DECIDED",
+    "G-NOTIF-003": "DECIDED",
+    "G-NOTIF-004": "DECIDED",
+    "G-NOTIF-005": "DECIDED",
+    "G-GATEWAY-001": "DEFERRED",
+    "G-EVENT-001": "CLOSED",
+    "G-OBS-001": "DEFERRED",
+    "G-DEPLOY-001": "DEFERRED",
+    "G-RESILIENCE-001": "DEFERRED",
+    "G-COMPLIANCE-001": "DECIDED"
+  }
+}
