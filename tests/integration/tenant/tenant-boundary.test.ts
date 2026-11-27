@@ -7,10 +7,6 @@ import {
 } from '../../../src/contexts/tenant/application/request-child-provisioning';
 import { RequestContext } from '../../../src/shared/application/security/request-context';
 
-import '../../../tests/integration/tenant/phase3-postgres.test';
-import '../../../tests/e2e/tenant/tenant-provisioning.test';
-import '../../../tests/unit/contexts/tenant/delegated-administration.test';
-import '../../../tests/unit/contexts/audit/tenant-audit.test';
 
 function createStore(): ChildProvisioningStore {
   const records = new Map<string, ChildProvisioningRequestRecord>();
