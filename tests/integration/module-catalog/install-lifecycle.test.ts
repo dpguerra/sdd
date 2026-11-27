@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createApprovedInstallation,
+  detectDependencyCycle,
+  transitionModuleInstallation,
+  validateModuleRemoval,
+  validateEventUpgradeCompatibility,
+  evaluateOptionalModuleFailure,
+  reconcileRevokedSubmissionAvailability,
+} from '../../../src/contexts/module-catalog/application/module-lifecycle';
+import { enableTenantModule } from '../../../src/contexts/module-catalog/application/tenant-module-enablement';
+import { extensionInstallCommand } from '../../../packages/cli/src/commands/extension/extension-commands';
+
+describe('US5 install lifecycle', () => {
+  const digest = 'a'.repeat(64);
+
+  it('requires approved digest and resolved compatible dependencies', () => {
+    const installation = createApprovedInstallation({
+      id: 'installation-a',
+      moduleId: 'analytics',
+      approvedArtifactDigest: digest,
+      now: '2026-11-27T00:00:00Z',
+      dependencies: [],
+    });
+    expect(installation.status).toBe('pending');
+    expect(
+      extensionInstallCommand({
+        entry: {
+          id: 'analytics',
+          currentVersion: '2.1.0',
+          description: 'Analytics',
+          requirements: [],
+          documentationReference: 'docs:analytics',
+        },
+        approvedArtifactDigest: digest,
+        dependenciesResolved: true,
+      }).outcome,
+    ).toBe('installed');
+  });
+
+  it('rejects dependency cycles and digest mismatch', () => {
+    expect(
+      detectDependencyCycle('analytics', [
+        {
+          moduleId: 'analytics',
+          versionConstraint: '>=1',
+          approvedArtifactDigest: digest,
+        },
+      ]),
+    ).toBe(true);
+    const installation = createApprovedInstallation({
+      id: 'installation-a',
+      moduleId: 'analytics',
+      approvedArtifactDigest: digest,
+      now: '2026-11-27T00:00:00Z',
+      dependencies: [],
+    });
+    expect(() =>
+      transitionModuleInstallation(
+        installation,
+        'active',
+        '2026-11-27T00:01:00Z',
+        'b'.repeat(64),
+      ),
+    ).toThrow();
+  });
+
+  it('contains failed modules and preserves tenant enablement isolation', () => {
+    const installation = createApprovedInstallation({
+      id: 'installation-a',
+      moduleId: 'analytics',
+      approvedArtifactDigest: digest,
+      now: '2026-11-27T00:00:00Z',
+      dependencies: [],
+    });
+    expect(
+      transitionModuleInstallation(
+        installation,
+        'failed',
+        '2026-11-27T00:01:00Z',
+        digest,
+        'startup validation failed',
+      ).status,
+    ).toBe('failed');
+    expect(
+      enableTenantModule({
+        actorTenantId: 'tenant-a',
+        targetTenantId: 'tenant-a',
+        moduleInstallationId: 'installation-a',
+        now: '2026-11-27T00:02:00Z',
+      }).status,
+    ).toBe('active');
+    expect(() =>
+      enableTenantModule({
+        actorTenantId: 'tenant-a',
+        targetTenantId: 'tenant-b',
+        moduleInstallationId: 'installation-a',
+        now: '2026-11-27T00:02:00Z',
+      }),
+    ).toThrow();
+  });
+
+  it('keeps removal pending until assigned deliveries are resolved', () => {
+    expect(
+      validateModuleRemoval([
+        {
+          eventId: 'event-a',
+          subscriberModuleId: 'analytics',
+          status: 'pending',
+        },
+      ]),
+    ).toBe('pending');
+    expect(validateModuleRemoval([])).toBe('removable');
+  });
+
+  it('rejects incompatible upgrades before activation', () => {
+    expect(validateEventUpgradeCompatibility(['2.0.0'], ['1.0.0'], 1)).toBe(
+      false,
+    );
+    expect(
+      validateEventUpgradeCompatibility(['1.0.0', '2.0.0'], ['1.0.0'], 1),
+    ).toBe(true);
+  });
+
+  it('unavailability contains the failed optional module and dependents', () => {
+    expect(
+      evaluateOptionalModuleFailure('optional-a', [
+        'optional-a',
+        'dependent-b',
+      ]),
+    ).toEqual(['optional-a', 'dependent-b']);
+  });
+
+  it('revocation remains pending while governed deliveries require draining', () => {
+    expect(
+      reconcileRevokedSubmissionAvailability([
+        {
+          eventId: 'event-a',
+          subscriberModuleId: 'analytics',
+          status: 'pending',
+        },
+      ]),
+    ).toBe('pending-drain');
+    expect(reconcileRevokedSubmissionAvailability([])).toBe('withdrawn');
+  });
+});
