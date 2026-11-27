@@ -220,16 +220,16 @@ supported contracts survive extraction.
 
 ### Tests for User Story 14
 
-- [ ] T073 [P] [US14] Test rejection of cross-module SQL, views, repositories, writes, foreign migrations, and overprivileged identities in `tests/architecture/data-sovereignty/private-persistence.test.ts`
-- [ ] T074 [P] [US14] Test consumer-owned projections, duplicate delivery, replay/rebuild, tenant context, and owner-specific copy controls in `tests/integration/data-sovereignty/projections-and-copies.test.ts`
+- [x] T073 [P] [US14] Test rejection of cross-module SQL, views, repositories, writes, foreign migrations, and overprivileged identities in `tests/architecture/data-sovereignty/private-persistence.test.ts`
+- [x] T074 [P] [US14] Test consumer-owned projections, duplicate delivery, replay/rebuild, tenant context, and owner-specific copy controls in `tests/integration/data-sovereignty/projections-and-copies.test.ts`
 
 ### Implementation for User Story 14
 
-- [ ] T075 [US14] Define module-owned logical persistence boundaries, inward-owned persistence ports, and data-owner declarations without prescribing physical topology in `packages/extension-sdk/src/scaffold/templates/private-persistence.port.ts`
-- [ ] T076 [US14] Implement owner-only persistence and migration templates for standalone extensions; defer production adapter execution until G-PERSIST-001/002 are accepted in `packages/extension-sdk/src/scaffold/templates/private-persistence.adapter.ts`
-- [ ] T077 [US14] Implement a consumer-owned derived-projection template for governed Integration Events, preserving source and tenant attribution without reading source persistence, using `data-model.md` fields `EventInbox/ProcessedEvent.subscription_id`, `EventInbox/ProcessedEvent.tenant_id`, and `EventInbox/ProcessedEvent.event_id` in `packages/extension-sdk/src/scaffold/templates/derived-projection.ts`
-- [ ] T078 [US14] Generate distinct publisher-owned Outbox and consumer-owned Inbox persistence declarations using `data-model.md` fields `OutboxEntry.event_id`, `OutboxEntry.tenant_id`, `OutboxEntry.status`, `EventInbox/ProcessedEvent.subscription_id`, `EventInbox/ProcessedEvent.tenant_id`, and `EventInbox/ProcessedEvent.event_id` in `packages/extension-sdk/src/scaffold/templates/messaging-ownership.ts`
-- [ ] T079 [US14] Document owner-specific backup, restore, export, archive, deletion, upgrade, and extraction responsibilities, with production copy protection gated on G-PERSIST-005/006 in `docs/operations/module-data-sovereignty.md`
+- [x] T075 [US14] Define module-owned logical persistence boundaries, inward-owned persistence ports, and data-owner declarations without prescribing physical topology in `packages/extension-sdk/src/scaffold/templates/private-persistence.port.ts`
+- [x] T076 [US14] Implement owner-only persistence and migration templates for standalone extensions; defer production adapter execution until G-PERSIST-001/002 are accepted in `packages/extension-sdk/src/scaffold/templates/private-persistence.adapter.ts`
+- [x] T077 [US14] Implement a consumer-owned derived-projection template for governed Integration Events, preserving source and tenant attribution without reading source persistence, using `data-model.md` fields `EventInbox/ProcessedEvent.subscription_id`, `EventInbox/ProcessedEvent.tenant_id`, and `EventInbox/ProcessedEvent.event_id` in `packages/extension-sdk/src/scaffold/templates/derived-projection.ts`
+- [x] T078 [US14] Generate distinct publisher-owned Outbox and consumer-owned Inbox persistence declarations using `data-model.md` fields `OutboxEntry.event_id`, `OutboxEntry.tenant_id`, `OutboxEntry.status`, `EventInbox/ProcessedEvent.subscription_id`, `EventInbox/ProcessedEvent.tenant_id`, and `EventInbox/ProcessedEvent.event_id` in `packages/extension-sdk/src/scaffold/templates/messaging-ownership.ts`
+- [x] T079 [US14] Document owner-specific backup, restore, export, archive, deletion, upgrade, and extraction responsibilities, with production copy protection gated on G-PERSIST-005/006 in `docs/operations/module-data-sovereignty.md`
 
 ## Phase 11: User Story 15 - Platform Operator Certifies Module Data Boundaries (Priority: P1)
 
