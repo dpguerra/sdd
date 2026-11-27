@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["tenant", "identity", "audit", "configuration"]
+}
+
+model Tenant {
+  id                 String   @id
+  name               String
+  slug               String
+  slugComparisonKey  String   @unique
+  status             String
+  parentTenantId     String?
+  isolationRoot      String
+  createdAt          DateTime
+  updatedAt          DateTime
+  version            Int      @default(1)
+
+  @@schema("tenant")
+  @@map("tenants")
+  @@unique([id, slugComparisonKey])
+}
+
+model TenantDelegatedAdministrationGrant {
+  id                String   @id
+  childTenantId     String
+  parentTenantId    String
+  allowedOperations String[]
+  status            String
+  createdBy         String
+  createdAt         DateTime
+  revokedBy         String?
+  revokedAt         DateTime?
+  revocationReason  String?
+
+  @@schema("tenant")
+  @@map("delegated_administration_grants")
+}
+
+model ChildProvisioningRequest {
+  requestId                    String   @id
+  parentTenantId               String
+  requesterUserId              String
+  proposedName                 String
+  proposedSlug                 String
+  idempotencyKey               String
+  idempotencyFingerprint       String
+  status                       String
+  creationAuthorized           Boolean  @default(false)
+  closureOutcome               String?
+  submittedAt                  DateTime
+  closedAt                     DateTime?
+  closedBy                     String?
+  createdTenantId              String?
+  creationOperation            String?
+  creationAuthority            String?
+  creationEvidenceReference    String?
+  governingAuthorityReference  String?
+  correlationId                String
+  traceId                      String
+  version                      Int      @default(1)
+  classification               String
+  auditReference               String
+
+  @@schema("tenant")
+  @@map("child_provisioning_requests")
+  @@unique([requesterUserId, parentTenantId, idempotencyKey])
+}
+
+model User {
+  id            String   @id
+  tenantId      String
+  email         String
+  emailKey      String
+  passwordHash  String
+  displayName   String
+  status        String
+  createdAt     DateTime
+  updatedAt     DateTime
+  lastLoginAt   DateTime?
+  deactivatedAt DateTime?
+
+  @@schema("identity")
+  @@map("users")
+  @@unique([tenantId, emailKey])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  tenantId   String
+  assignedAt DateTime
+  assignedBy String
+
+  @@schema("identity")
+  @@map("user_roles")
+  @@id([userId, roleId, tenantId])
+}
+
+model SessionStatus {
+  sessionId  String  @id
+  principalId String
+  status     String
+
+  @@schema("identity")
+  @@map("session_status")
+}
+
+model AuditRecord {
+  id            String   @id
+  tenantId      String?
+  actorType     String
+  actorId       String
+  action        String
+  targetType    String
+  targetId      String
+  occurredAt    DateTime
+  reason        String?
+  correlationId String
+  effectiveTenantId String?
+  parentTenantId String?
+  parentActorId String?
+  delegationGrantId String?
+
+  @@schema("audit")
+  @@map("audit_records")
+}
+
+model ConfigurationValue {
+  id              String  @id
+  key             String
+  scopeType       String
+  tenantId        String?
+  moduleId        String?
+  source          String
+  value           Json?
+  secretReference String?
+  validFrom       DateTime
+  updatedAt       DateTime
+
+  @@schema("configuration")
+  @@map("configuration_values")
+  @@unique([key, scopeType, tenantId, moduleId, source])
+}

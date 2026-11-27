@@ -63,6 +63,11 @@ until then, the listed downstream technology-dependent work remains blocked.
 - **Blocked work:** Physical provisioning, persistence adapter layout, AuditRecord/
   evidence adapters and queries for Child Provisioning, migrations, runtime identities,
   production topology, and topology-dependent certification.
+ - **DECIDED (implementation authorized):** P1 — use one PostgreSQL schema per bounded
+   context in a shared cluster, with one database role per context. Each context owns
+   and runs its migrations. Cross-context SQL, foreign repositories and cross-schema
+   access remain forbidden. Gate closure still requires isolation, migration,
+   concurrency and failure evidence.
 
 #### G-PERSIST-002 — Migration lifecycle and ownership
 
@@ -82,6 +87,9 @@ until then, the listed downstream technology-dependent work remains blocked.
   accept the failure, compatibility, and rollback/recovery evidence.
 - **Blocked work:** Migration directory/layout, deployment ordering, upgrade/rollback
   implementation, and migration certification rules.
+ - **DECIDED (implementation authorized):** P1 — migrations are owned and run by each
+   bounded context. The tenant, identity and audit migrations remain separate and
+   reference no another context's tables or schemas.
 
 #### G-PERSIST-003 — Tenant-keyed transient state
 
@@ -139,6 +147,11 @@ until then, the listed downstream technology-dependent work remains blocked.
 - **Blocked work:** Stateful idempotency and replay implementation (including
   ChildProvisioningRequest), terminal-concurrency implementation, persistence adapters,
   Outbox/Inbox integration, and corresponding implementation/contract tests.
+ - **DECIDED (implementation authorized):** P3 — private relational idempotency records
+   participate in the same local transaction. Identity scope is principal plus
+   tenant/platform scope plus operation plus key plus request fingerprint. Retention is
+   the configurable maximum of the deployment's retry and reconciliation windows; no
+   production default is selected and in-progress records are never purged.
 
 #### G-PERSIST-005 — Sensitive-data encryption and key management
 
@@ -206,6 +219,12 @@ until then, the listed downstream technology-dependent work remains blocked.
   are documented and pass tests.
 - **Blocked work:** Session/revocation adapter, user-deactivation implementation,
   uniqueness enforcement, and associated integration/recovery tests.
+ - **DECIDED (implementation authorized):** P2 — slug comparison uses trim plus lowercase
+   and a PostgreSQL deployment-wide unique constraint, preserving display value. Email
+   comparison uses trim plus Unicode NFC plus lowercase and a unique constraint on
+   `(tenant_id, email_comparison_key)`, preserving display value. Session revocation
+   uses owner-controlled per-request status with fail-closed behavior; Redis caching is
+   deferred. Gate closure still requires real concurrency and failure tests.
 
 ### Notification gates
 

@@ -918,7 +918,7 @@
         "effectiveBaseIdx": 0
       }
     ],
-    "refreshedAt": "2026-11-24T23:53:50.916Z",
+    "refreshedAt": "2026-11-27T03:56:40.880Z",
     "inferredPipeline": {
       "shape": "augmented-canonical",
       "pipeline": [
@@ -937,7 +937,7 @@
     },
     "builtFrom": {
       "compositionFingerprint": "a9ece04c686b2151257a83e5f8d061afb057a897",
-      "catalogChangedAt": "2026-11-24T23:53:50.916Z"
+      "catalogChangedAt": "2026-11-27T03:56:40.880Z"
     }
   }
 }

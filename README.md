@@ -673,3 +673,14 @@ npm test
 de negócio. O CI executa as suítes obrigatórias separadamente e falha quando
 uma suíte não possui testes. Suítes e capacidades das fases posteriores ainda
 precisam ser implementadas antes de uma liberação.
+
+O modelo, o ciclo de vida de tenant e o bootstrap inicial usam portas
+independentes de tecnologia. O bootstrap exige implementações validadas de
+sessão, autorização, validação, hash e persistência atômica; os testes atuais
+usam substitutos em memória e não demonstram garantias de concorrência em
+produção. A persistência física, a unicidade e a idempotência permanecem
+sujeitas às decisões G-PERSIST-001, G-IDENTITY-001 e G-PERSIST-004. A
+administração delegada, a configuração e a solicitação de child tenant ainda não
+estão completas nem expostas como operações de negócio.
+O registro de evidência de auditoria também depende de um sanitizador de
+motivos, de persistência imutável e da integração com as operações correspondentes.
