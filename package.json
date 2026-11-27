@@ -1,0 +1,52 @@
+{
+  "name": "platform-core-foundation",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "@fastify/middie": "9.3.6"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "test": "npm run test:unit && npm run test:contract && npm run test:architecture && npm run test:integration && npm run test:e2e && npm run test:security && npm run test:authorization && npm run test:tenant-isolation && npm run test:recovery && npm run test:migration && npm run test:notification && npm run test:module-certification",
+    "test:unit": "vitest run tests/unit",
+    "test:contract": "vitest run tests/contract",
+    "test:architecture": "vitest run tests/architecture",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "vitest run tests/e2e",
+    "test:security": "vitest run tests/security",
+    "test:authorization": "vitest run tests/authorization",
+    "test:tenant-isolation": "vitest run tests/tenant-isolation",
+    "test:recovery": "vitest run tests/recovery",
+    "test:migration": "vitest run tests/migration",
+    "test:notification": "vitest run tests/notification",
+    "test:module-certification": "vitest run tests/module-certification"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-fastify": "^11.0.0",
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/core": "^2.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.0.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "8.48.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.0"
+  }
+}

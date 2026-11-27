@@ -655,3 +655,21 @@ Informações classificadas como confidenciais não devem ser enviadas para LLMs
 ### SADR-033 Validação de respostas
 
 Respostas produzidas por IA que acionem processos críticos devem passar por validações determinísticas antes da execução.
+
+## Platform Core Foundation
+
+Requer Node.js 22 ou superior. Para instalar e verificar a base:
+O override de `@fastify/middie` preserva a compatibilidade com Node.js 22.0.
+
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm run build
+npm test
+```
+
+`npm start` inicia o processo NestJS/Fastify; a base ainda não expõe capacidades
+de negócio. O CI executa as suítes obrigatórias separadamente e falha quando
+uma suíte não possui testes. Suítes e capacidades das fases posteriores ainda
+precisam ser implementadas antes de uma liberação.

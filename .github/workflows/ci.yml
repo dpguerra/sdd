@@ -1,0 +1,47 @@
+name: Platform Foundation CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  suites:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - unit
+          - contract
+          - architecture
+          - integration
+          - e2e
+          - security
+          - authorization
+          - tenant-isolation
+          - recovery
+          - migration
+          - notification
+          - module-certification
+    name: ${{ matrix.suite }} tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:${{ matrix.suite }}

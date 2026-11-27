@@ -24,9 +24,9 @@ tasks precede their implementation tasks.
 **Purpose**: Establish the Node.js/TypeScript workspace and repeatable local development
 and test commands without choosing a production persistence topology.
 
-- [ ] T001 Initialize the Node.js 22+ and TypeScript 5+ workspace with NestJS, the Fastify adapter, and workspace scripts in `package.json` (FR-049, FR-054, SC-012)
-- [ ] T002 Configure strict TypeScript options, including `strictNullChecks`, `noImplicitAny`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, and `useUnknownInCatchVariables`, in `tsconfig.json` (FR-049, FR-054, SC-012)
-- [ ] T003 [P] Configure formatting, linting, and unit/contract test commands in `eslint.config.js`, `.prettierrc.json`, and `package.json` (FR-121, SC-073)
+- [x] T001 Initialize the Node.js 22+ and TypeScript 5+ workspace with NestJS, the Fastify adapter, and workspace scripts in `package.json` (FR-049, FR-054, SC-012)
+- [x] T002 Configure strict TypeScript options, including `strictNullChecks`, `noImplicitAny`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, and `useUnknownInCatchVariables`, in `tsconfig.json` (FR-049, FR-054, SC-012)
+- [x] T003 [P] Configure formatting, linting, and unit/contract test commands in `eslint.config.js`, `.prettierrc.json`, and `package.json` (FR-121, SC-073)
 - [ ] T004 [P] Add a container build definition and secret-free environment example without embedding credentials or selecting database topology in `Dockerfile` and `.env.example` (SC-014)
 
 ## Phase 2: Foundational
@@ -35,16 +35,16 @@ and test commands without choosing a production persistence topology.
 
 **Checkpoint**: Complete this phase before beginning user-story implementation.
 
-- [ ] T005 Establish independently blocking unit, contract, architecture, integration, E2E, security, authorization, tenant-isolation, lifecycle/recovery, migration, Notification, and applicable module-certification suites; each suite reports its own outcome and coverage cannot compensate for any failed suite in `tests/support/test-environment.ts` and `.github/workflows/ci.yml` (FR-121, SC-073)
-- [ ] T006 Define typed Domain, Application, validation, authentication, authorization, integration, and infrastructure error contracts in `src/shared/application/errors/error-hierarchy.ts` (FR-061, SC-044)
-- [ ] T007 Implement the composition root and bounded-context registration without placing business rules in shared technical modules in `src/main.ts` and `src/shared/application/composition/register-contexts.ts` (FR-022, SC-021)
-- [ ] T008 Define shared input-validation, context-aware output-safety, and secret-redaction primitives for inbound adapters in `src/shared/application/validation/request-validation.ts` (FR-065, SC-044)
-- [ ] T009 Define authenticated principal, tenant context, explicit platform scope, and application authorization ports with fail-closed behavior in `src/shared/application/security/request-context.ts` (FR-005, FR-061, SC-007)
-- [ ] T010 Define inward-owned persistence, transaction, tenant-predicate, and row-level-security context ports without implementing physical adapters before G-PERSIST-001/002 acceptance in `src/shared/application/persistence/persistence-ports.ts` (FR-092, FR-098, SC-052)
-- [ ] T011 Define the immutable, secret-free audit/evidence Application capability and owner boundary in `src/contexts/audit/application/ports/audit-writer.ts` (FR-011, FR-033, SC-015)
-- [ ] T012 Implement structured logging, correlation IDs, and W3C trace propagation behind provider-neutral observability interfaces without selecting an exporter/backend in `src/shared/observability/telemetry.ts` (FR-062, SC-030)
-- [ ] T013 Define session-status and revocation ports with fail-closed authorization behavior; defer mechanism selection to G-IDENTITY-001 in `src/contexts/identity-access/application/ports/session-status.ts` (FR-009, SC-007)
-- [ ] T014 Add blocking architecture tests for inward dependency direction, tenant isolation, private persistence, and framework/provider boundaries in `tests/architecture/platform-boundaries.test.ts` (FR-022, SC-021)
+- [x] T005 Establish independently blocking unit, contract, architecture, integration, E2E, security, authorization, tenant-isolation, lifecycle/recovery, migration, Notification, and applicable module-certification suites; each suite reports its own outcome and coverage cannot compensate for any failed suite in `tests/support/test-environment.ts` and `.github/workflows/ci.yml` (FR-121, SC-073)
+- [x] T006 Define typed Domain, Application, validation, authentication, authorization, integration, and infrastructure error contracts in `src/shared/application/errors/error-hierarchy.ts` (FR-061, SC-044)
+- [x] T007 Implement the composition root and bounded-context registration without placing business rules in shared technical modules in `src/main.ts` and `src/shared/application/composition/register-contexts.ts` (FR-022, SC-021)
+- [x] T008 Define shared input-validation, context-aware output-safety, and secret-redaction primitives for inbound adapters in `src/shared/application/validation/request-validation.ts` (FR-065, SC-044)
+- [x] T009 Define authenticated principal, tenant context, explicit platform scope, and application authorization ports with fail-closed behavior in `src/shared/application/security/request-context.ts` (FR-005, FR-061, SC-007)
+- [x] T010 Define inward-owned persistence, transaction, tenant-predicate, and row-level-security context ports without implementing physical adapters before G-PERSIST-001/002 acceptance in `src/shared/application/persistence/persistence-ports.ts` (FR-092, FR-098, SC-052)
+- [x] T011 Define the immutable, secret-free audit/evidence Application capability and owner boundary in `src/contexts/audit/application/ports/audit-writer.ts` (FR-011, FR-033, SC-015)
+- [x] T012 Implement structured logging, correlation IDs, and W3C trace propagation behind provider-neutral observability interfaces without selecting an exporter/backend in `src/shared/observability/telemetry.ts` (FR-062, SC-030)
+- [x] T013 Define session-status and revocation ports with fail-closed authorization behavior; defer mechanism selection to G-IDENTITY-001 in `src/contexts/identity-access/application/ports/session-status.ts` (FR-009, SC-007)
+- [x] T014 Add blocking architecture tests for inward dependency direction, tenant isolation, private persistence, and framework/provider boundaries in `tests/architecture/platform-boundaries.test.ts` (FR-022, SC-021)
 
 ## Phase 3: User Story 1 - Platform Operator Provisions and Tenant Admin Manages Tenant (Priority: P1)
 
