@@ -242,15 +242,15 @@ and missing required persisted-copy protection evidence.
 
 ### Tests for User Story 15
 
-- [ ] T080 [P] [US15] Test positive and negative certification cases for ownership declarations, foreign access, migration authority, and tenant isolation in `tests/unit/governance/module-data-boundaries.test.ts`
-- [ ] T081 [P] [US15] Test certification contracts and secret-free evidence for primary state, projections, and persisted copies in `tests/contract/governance/module-data-boundary-certification.test.ts`
-- [ ] T082 [P] [US15] Test module runtime and migration identity boundaries on shared physical infrastructure without cross-owner access in `tests/integration/governance/module-data-boundary-isolation.test.ts`
+- [x] T080 [P] [US15] Test positive and negative certification cases for ownership declarations, foreign access, migration authority, and tenant isolation in `tests/unit/governance/module-data-boundaries.test.ts`
+- [x] T081 [P] [US15] Test certification contracts and secret-free evidence for primary state, projections, and persisted copies in `tests/contract/governance/module-data-boundary-certification.test.ts`
+- [x] T082 [P] [US15] Test module runtime and migration identity boundaries on shared physical infrastructure without cross-owner access in `tests/integration/governance/module-data-boundary-isolation.test.ts`
 
 ### Implementation for User Story 15
 
-- [ ] T083 [US15] Validate ownership declarations against the canonical module identity and manifest using `data-model.md` fields `ModuleDefinition.id` and `ModuleDefinition.manifest_reference` in `src/contexts/governance/application/module-data-declaration-validation.ts`
-- [ ] T084 [US15] Implement certification checks for owner-controlled migrations, least-privilege runtime identity, tenant isolation, access attribution, and AES-256 protection evidence across applicable persisted copies; do not select topology or key-management mechanisms in `src/contexts/governance/application/data-sovereignty-certification.ts`
-- [ ] T085 [US15] Expose attributable, secret-free certification findings and block affected availability when a mandatory boundary fails in `src/contexts/governance/presentation/data-sovereignty-certification.ts`
+- [x] T083 [US15] Validate ownership declarations against the canonical module identity and manifest using `data-model.md` fields `ModuleDefinition.id` and `ModuleDefinition.manifest_reference` in `src/contexts/governance/application/module-data-declaration-validation.ts`
+- [x] T084 [US15] Implement certification checks for owner-controlled migrations, least-privilege runtime identity, tenant isolation, access attribution, and AES-256 protection evidence across applicable persisted copies; do not select topology or key-management mechanisms in `src/contexts/governance/application/data-sovereignty-certification.ts`
+- [x] T085 [US15] Expose attributable, secret-free certification findings and block affected availability when a mandatory boundary fails in `src/contexts/governance/presentation/data-sovereignty-certification.ts`
 
 ## Phase 12: User Story 16 - Authorized Capabilities Deliver Governed Human Notifications (Priority: P1)
 

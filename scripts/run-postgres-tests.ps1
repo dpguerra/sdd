@@ -70,7 +70,9 @@ try {
     tests/integration/tenant/phase3-postgres.test.ts `
     tests/integration/identity-access/session-lifecycle.test.ts `
     tests/integration/event-bus/delivery.test.ts `
-    tests/integration/event-bus/rabbitmq.test.ts
+    tests/integration/governance/module-data-boundary-isolation.test.ts `
+    tests/integration/event-bus/rabbitmq.test.ts `
+    --maxWorkers=1
   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
 
   docker restart $rabbitName | Out-Null
