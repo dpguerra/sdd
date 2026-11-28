@@ -60,6 +60,7 @@ describe('US15 module data boundary certification contract', () => {
         runtimeRole: 'module-a',
         crossModuleDependencies: ['module-b.repository'],
         sharedAuthoritativeTables: ['customer_profile'],
+        publishedContracts: [],
       }).length,
     ).toBeGreaterThan(0);
   });

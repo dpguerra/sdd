@@ -565,7 +565,7 @@ COMPOSITE rows cite direct proving task IDs.
 | SC-059 | COMPOSITE | T061, T063, T075–079, T127–129 |
 | SC-060 | BUILDABLE | T074, T077, T080, T152 |
 | SC-061 | IMPLEMENTATION_GAP | T046, T050, T052–053, T078 |
-| SC-062 | IMPLEMENTATION_GAP | T076, T083–085 |
+| SC-062 | IMPLEMENTATION_GAP | T076, T083–085, `tests/unit/governance/module-data-boundaries.test.ts` — SC-062 rejects a changed published contract without a version change |
 | SC-063 | BUILDABLE | T073–085, T152 |
 | SC-064 | BUILDABLE | T056, T069–071, T139, T151–152 |
 | SC-065 | BUILDABLE | T073–085, T146, T152 |

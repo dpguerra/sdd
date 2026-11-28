@@ -11,6 +11,7 @@ import { PostgresOutboxAdapter, PostgresInboxAdapter } from '../../../src/contex
 import { PostgresChildProvisioningStore } from '../../../src/contexts/tenant/infrastructure/postgres-child-provisioning-store';
 import { createTenant } from '../../../src/contexts/tenant/domain/tenant';
 import { createTenantUser } from '../../../src/contexts/identity-access/domain/user-role';
+import { randomUUID } from 'node:crypto';
 
 const connectionString =
   process.env.PHASE3_DATABASE_URL ??
@@ -41,6 +42,48 @@ afterAll(async () => {
 });
 
 describe('production PostgreSQL adapter gate evidence', () => {
+  it('SC-015 rejects update and delete of an audit writer record', async () => {
+    const id = randomUUID();
+    const writer = new PostgresAuditWriter(prisma);
+    await writer.append({
+      eventId: id, occurredAt: new Date().toISOString(), actorType: 'user',
+      actorId: 'audit-actor', action: 'tenant.create', targetType: 'tenant',
+      targetId: 'tenant-marker-a', correlationId: 'audit-correlation',
+      traceId: 'audit-trace', scope: { kind: 'tenant', tenantId: 'tenant-marker-a' },
+      outcome: 'accepted', reason: null,
+    });
+    const stored = await pool.query(
+      'SELECT tenant_id, action, recorded_at FROM audit.audit_records WHERE id = $1',
+      [id],
+    );
+    expect(stored.rows).toEqual([expect.objectContaining({
+      tenant_id: 'tenant-marker-a', action: 'tenant.create', recorded_at: expect.any(Date),
+    })]);
+    for (const sql of [
+      'UPDATE audit.audit_records SET action = $1 WHERE id = $2',
+      'DELETE FROM audit.audit_records WHERE $1::text IS NOT NULL AND id = $2',
+    ]) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query('SET LOCAL ROLE audit_role');
+        await expect(client.query(sql, ['changed', id])).rejects.toMatchObject({ code: '42501' });
+      } finally {
+        await client.query('ROLLBACK');
+        client.release();
+      }
+    }
+    await expect(pool.query('UPDATE audit.audit_records SET action = $1 WHERE id = $2', ['changed', id]))
+      .rejects.toThrow(/Audit records are immutable/);
+    await expect(pool.query('DELETE FROM audit.audit_records WHERE id = $1', [id]))
+      .rejects.toThrow(/Audit retention period has not elapsed/);
+    await expect(pool.query('TRUNCATE audit.audit_records'))
+      .rejects.toThrow(/Audit records are immutable/);
+    await expect(pool.query('UPDATE audit.retention_policy SET retention_years = 6 WHERE id = true'))
+      .rejects.toMatchObject({ code: '23514' });
+    const policy = await pool.query('SELECT retention_years FROM audit.retention_policy WHERE id = true');
+    expect(policy.rows[0]?.retention_years).toBe(7);
+  });
   it('G-PERSIST-001/002 tenant, identity, audit and configuration adapters stay in their owner schemas', async () => {
     const tenantAdapter = new PostgresTenantRepository(prisma);
     const tenant = createTenant({

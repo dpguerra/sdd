@@ -1,4 +1,10 @@
 import { ValidationError } from '../../../shared/application/errors/error-hierarchy';
+import { createHash } from 'node:crypto';
+
+const lifecycleOperations = [
+  'backup', 'restore', 'retention', 'export', 'archive', 'deletion',
+  'upgrade', 'uninstall', 'disaster recovery',
+] as const;
 
 export interface ModuleDataDeclaration {
   readonly moduleId: string;
@@ -54,6 +60,27 @@ export function validateModuleDataDeclaration(
       'Module data declaration metadata lists are required.',
     );
   }
+  const declared = new Set<string>();
+  for (const entry of declaration.lifecycle) {
+    if (typeof entry !== 'string') {
+      throw new ValidationError('Invalid lifecycle responsibility.');
+    }
+    const [operation, status, ...reason] = entry.split(':');
+    if (
+      operation === undefined ||
+      !lifecycleOperations.some((name) => name === operation) ||
+      declared.has(operation) ||
+      (status !== undefined &&
+        (status !== 'not-applicable' || !reason.join(':').trim())) ||
+      (status === undefined && reason.length > 0)
+    ) {
+      throw new ValidationError('Invalid lifecycle responsibility or not-applicable reason.');
+    }
+    declared.add(operation);
+  }
+  if (lifecycleOperations.some((operation) => !declared.has(operation))) {
+    throw new ValidationError('Each lifecycle responsibility must be declared.');
+  }
   if (typeof declaration.tenantScoped !== 'boolean') {
     throw new ValidationError(
       'Module data declaration tenant scope is required.',
@@ -75,7 +102,9 @@ export function certifyModuleDataBoundary(
   return Object.freeze({
     certified: missing.length === 0,
     missing: Object.freeze(missing),
-    evidenceReferences: Object.freeze([...evidenceReferences]),
+    evidenceReferences: Object.freeze(evidenceReferences.map((reference) =>
+      `sha256:${createHash('sha256').update(reference).digest('hex')}`,
+    )),
     copyProtectionGate:
       declaration.backupRestore.length > 0 ? 'G-PERSIST-006' : null,
   });

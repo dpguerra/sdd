@@ -16,6 +16,7 @@ describe('US14 private persistence boundaries', () => {
         runtimeRole: 'module-a',
         crossModuleDependencies: [],
         sharedAuthoritativeTables: [],
+        publishedContracts: [],
       }),
     ).toEqual([]);
   });
@@ -29,6 +30,7 @@ describe('US14 private persistence boundaries', () => {
         runtimeRole: 'shared-role',
         crossModuleDependencies: ['module-b.repository', 'module-b.schema'],
         sharedAuthoritativeTables: ['shared_business_fact'],
+        publishedContracts: [],
       }).length,
     ).toBeGreaterThan(0);
     expect(() =>
@@ -69,6 +71,7 @@ describe('US14 private persistence boundaries', () => {
         runtimeRole: 'platform_superuser',
         crossModuleDependencies: [],
         sharedAuthoritativeTables: [],
+        publishedContracts: [],
       }).length,
     ).toBeGreaterThan(0);
   });

@@ -6,7 +6,7 @@ import { ValidationError } from '../../../shared/application/errors/error-hierar
 export interface ArchitectureFinding {
   readonly source: string;
   readonly line: number;
-  readonly boundary: 'domain' | 'application';
+  readonly boundary: 'domain' | 'application' | 'infrastructure';
   readonly prohibitedSpecifier: string;
   readonly remediation: string;
 }
@@ -42,7 +42,7 @@ export function certifySourceText(
   const contextIndex = parts.lastIndexOf('contexts');
   const context = contextIndex >= 0 ? parts[contextIndex + 1] : undefined;
   const layer = contextIndex >= 0 ? parts[contextIndex + 2] : undefined;
-  if (layer !== 'domain' && layer !== 'application') return [];
+  if (layer !== 'domain' && layer !== 'application' && layer !== 'infrastructure') return [];
 
   const source = ts.createSourceFile(
     absolute,
@@ -53,6 +53,7 @@ export function certifySourceText(
   const findings: ArchitectureFinding[] = [];
 
   function checkSpecifier(specifier: string, line: number): void {
+    if (layer === 'infrastructure') return;
     if (layer === 'domain' && forbiddenFrameworkSpecifier.test(specifier)) {
       findings.push({
         source: sourcePath,
@@ -142,6 +143,44 @@ export function certifySourceText(
       const line =
         source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
       checkSpecifier(node.moduleSpecifier.text, line);
+    }
+    if (
+      layer === 'infrastructure' &&
+      ts.isClassDeclaration(node) &&
+      node.name?.text.endsWith('Adapter')
+    ) {
+      const implemented = node.heritageClauses
+        ?.filter((clause) => clause.token === ts.SyntaxKind.ImplementsKeyword)
+        .flatMap((clause) => clause.types)
+        .map((type) => type.expression.getText(source)) ?? [];
+      const inwardPorts = source.statements.flatMap((statement) => {
+        if (
+          !ts.isImportDeclaration(statement) ||
+          !ts.isStringLiteral(statement.moduleSpecifier) ||
+          !statement.moduleSpecifier.text.startsWith('.')
+        ) return [];
+        const target = resolve(dirname(absolute), statement.moduleSpecifier.text)
+          .split(sep).join('/');
+        const targetParts = target.split('/');
+        const targetContextIndex = targetParts.lastIndexOf('contexts');
+        if (
+          targetContextIndex < 0 ||
+          targetParts[targetContextIndex + 1] !== context ||
+          !['application', 'domain'].includes(targetParts[targetContextIndex + 2] ?? '')
+        ) return [];
+        const bindings = statement.importClause?.namedBindings;
+        if (bindings === undefined || !ts.isNamedImports(bindings)) return [];
+        return bindings.elements.map((binding) => binding.name.text);
+      });
+      if (!implemented.some((name) => inwardPorts.includes(name))) {
+        findings.push({
+          source: sourcePath,
+          line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+          boundary: 'infrastructure',
+          prohibitedSpecifier: node.name.text,
+          remediation: 'Implement a port imported from the owning inner Application or Domain layer.',
+        });
+      }
     }
     ts.forEachChild(node, visit);
   }

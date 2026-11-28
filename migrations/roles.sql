@@ -26,7 +26,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identity TO identit
 REVOKE ALL ON SCHEMA tenant, audit, configuration FROM identity_role;
 
 GRANT USAGE ON SCHEMA audit TO audit_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA audit TO audit_role;
+REVOKE ALL ON ALL TABLES IN SCHEMA audit FROM audit_role;
+GRANT SELECT, INSERT ON audit.audit_records TO audit_role;
 REVOKE ALL ON SCHEMA tenant, identity, configuration FROM audit_role;
 
 GRANT USAGE ON SCHEMA configuration TO configuration_role;

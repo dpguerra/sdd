@@ -7,6 +7,12 @@ export interface PersistenceDeclaration {
   readonly runtimeRole: string;
   readonly crossModuleDependencies: readonly string[];
   readonly sharedAuthoritativeTables: readonly string[];
+  readonly publishedContracts: readonly {
+    readonly previousVersion: string;
+    readonly version: string;
+    readonly previousContent: string;
+    readonly content: string;
+  }[];
 }
 
 export interface PersistenceCertificationFinding {
@@ -80,6 +86,13 @@ export function certifyPersistenceEvidence(
         'Declare and enforce tenant scope for tenant-owned persistence and copies.',
     });
   }
+  if (evidence.persistedCopies.length === 0) {
+    findings.push({
+      boundary: 'private-persistence',
+      source: evidence.ownerModuleId,
+      remediation: 'Provide applicable persisted-copy protection evidence.',
+    });
+  }
   for (const copy of evidence.persistedCopies) {
     if (
       evidence.copyProtectionGate === 'G-PERSIST-005' &&
@@ -141,6 +154,28 @@ export function certifyPersistenceDeclaration(
       source: declaration.logicalBoundary,
       remediation:
         'Remove cross-module SQL, repositories, migration access and shared authoritative tables.',
+    });
+  }
+  if (!Array.isArray(declaration.publishedContracts)) {
+    findings.push({
+      boundary: 'private-persistence',
+      source: declaration.logicalBoundary,
+      remediation: 'Provide published contract change and version evidence.',
+    });
+  } else if (declaration.publishedContracts.some((contract) =>
+    typeof contract.previousVersion !== 'string' ||
+    typeof contract.version !== 'string' ||
+    typeof contract.previousContent !== 'string' ||
+    typeof contract.content !== 'string' ||
+    !contract.previousVersion.trim() ||
+    !contract.version.trim() ||
+    (contract.previousContent !== contract.content &&
+      contract.previousVersion === contract.version),
+  )) {
+    findings.push({
+      boundary: 'private-persistence',
+      source: declaration.logicalBoundary,
+      remediation: 'A changed published contract requires a version change.',
     });
   }
   return Object.freeze(findings);

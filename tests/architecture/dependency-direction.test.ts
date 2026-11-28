@@ -74,4 +74,22 @@ describe('US13 dependency inversion certification', () => {
       ),
     ).toBe(true);
   });
+
+  it('SC-048 rejects an infrastructure adapter without an inner-owned port', () => {
+    const compliant = certifySourceText(
+      'src/contexts/example/infrastructure/example-adapter.ts',
+      "import { ExamplePort } from '../application/ports/example'; export class ExampleAdapter implements ExamplePort { execute(): void {} }",
+    );
+    expect(compliant).toEqual([]);
+    const findings = certifySourceText(
+      'src/contexts/example/infrastructure/example-adapter.ts',
+      'export class ExampleAdapter { execute(): void {} }',
+    );
+    expect(findings.map((finding) => finding.remediation).join(' ')).toMatch(/port/i);
+    const vendor = certifySourceText(
+      'src/contexts/example/infrastructure/example-adapter.ts',
+      "import { VendorPort } from '@provider/sdk'; export class ExampleAdapter implements VendorPort {}",
+    );
+    expect(vendor.map((finding) => finding.remediation).join(' ')).toMatch(/port/i);
+  });
 });

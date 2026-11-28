@@ -394,15 +394,15 @@ for (let index = 1; index <= 160; index += 1) {
   });
 }
 const scImplementationGaps = new Map([
-  ['SC-015', { file: 'migrations/roles.sql', reason: 'Audit role can update and delete audit records; seven-year retention is not enforced.' }],
+  ['SC-015', { file: 'src/contexts/identity-access/application/commands/manage-tenant-users.ts', reason: 'Audit storage enforces immutability and minimum retention, but complete emission for tenant/user creation, module installation, standards changes, authentication and configuration is not proven or wired to the audit writer.' }],
   ['SC-023', { file: 'packages/extension-sdk/src/index.ts', reason: 'Duplicate-effect protection is process-local; persistent inbox recording is not atomic with the business effect.' }],
   ['SC-024', { file: 'src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts', reason: 'The originating operation does not durably record an event before completing.' }],
   ['SC-029', { file: 'src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts', reason: 'The business transaction does not commit a pending outbox entry with its state.' }],
-  ['SC-048', { file: 'src/contexts/governance/application/architecture-certification.ts', reason: 'Certification does not verify that adapters implement inner-owned ports or cover SDK and scaffold boundaries.' }],
+  ['SC-048', { file: 'src/contexts/governance/application/architecture-certification.ts', reason: 'Named infrastructure adapter classes are checked, but other adapter forms and SDK/scaffold boundaries are not comprehensively certified.' }],
   ['SC-061', { file: 'src/contexts/event-bus/application/ports/outbox.ts', reason: 'Outbox entries do not identify their publisher or coordinate with its business transaction.' }],
-  ['SC-062', { file: 'src/contexts/governance/application/data-sovereignty-certification.ts', reason: 'Private schema changes are not checked for unintended API or event contract changes.' }],
-  ['SC-066', { file: 'src/contexts/governance/application/module-data-declaration-validation.ts', reason: 'Lifecycle metadata is not validated for required responsibilities and evidence references are returned without secret filtering.' }],
-  ['SC-067', { file: 'src/contexts/governance/application/module-data-declaration-validation.ts', reason: 'Applicable lifecycle operations are not individually validated; production copy-protection evidence also remains gated.' }],
+  ['SC-062', { file: 'src/contexts/governance/application/data-sovereignty-certification.ts', reason: 'Declared owner and contract snapshots are checked, but migration certification does not discover affected published contracts or verify that the supplied snapshots are complete.' }],
+  ['SC-066', { file: 'src/contexts/governance/application/module-data-declaration-validation.ts', reason: 'Lifecycle declarations are checked and evidence references are redacted; complete discoverability across manifests, SDK, scaffolding and extraction responsibilities is not yet demonstrated.' }],
+  ['SC-067', { file: 'src/contexts/governance/application/data-sovereignty-certification.ts', reason: 'Lifecycle operations and absence of copy evidence are checked, but applicable copies lack complete retention and access-control evidence; production copy protection remains gated.' }],
 ]);
 
 const scRows = [];
@@ -425,7 +425,9 @@ for (let index = 1; index <= 89; index += 1) {
   const open = provingTasks.filter((taskId) => taskState(taskId) === 'open');
   let gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
   let waitingOn = open;
-  const provingTests = [...new Set(completed.flatMap(testFilesFromTask))];
+  const citedTests = [...(line ?? '').matchAll(/`([^`\n]*\.test\.ts)`/g)]
+    .map((match) => match[1]);
+  const provingTests = [...new Set([...completed.flatMap(testFilesFromTask), ...citedTests])];
 
   if (
     open.length > 0 &&
@@ -451,7 +453,11 @@ for (let index = 1; index <= 89; index += 1) {
   }
 
   const proofWeak = [];
-  if (['BUILDABLE', 'COMPOSITE'].includes(classification) && !provingTests.some(callsProductionModule)) {
+  const missingCitedTests = citedTests.filter((file) => !ts.sys.fileExists(join(root, file)));
+  if (['BUILDABLE', 'COMPOSITE'].includes(classification) && missingCitedTests.length > 0) {
+    classification = 'FR_PROOF_WEAK';
+    proofWeak.push(`Cited test files missing: ${missingCitedTests.join(', ')}`);
+  } else if (['BUILDABLE', 'COMPOSITE'].includes(classification) && !provingTests.some(callsProductionModule)) {
     classification = 'FR_PROOF_WEAK';
     proofWeak.push('No cited test directly calls an imported production module.');
   }

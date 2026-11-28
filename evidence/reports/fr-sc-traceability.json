@@ -7460,8 +7460,8 @@
       "id": "SC-015",
       "classification": "IMPLEMENTATION_GAP",
       "implementationGap": {
-        "file": "migrations/roles.sql",
-        "reason": "Audit role can update and delete audit records; seven-year retention is not enforced."
+        "file": "src/contexts/identity-access/application/commands/manage-tenant-users.ts",
+        "reason": "Audit storage enforces immutability and minimum retention, but complete emission for tenant/user creation, module installation, standards changes, authentication and configuration is not proven or wired to the audit writer."
       },
       "provingTasks": [
         "T024",
@@ -8444,7 +8444,7 @@
       "classification": "IMPLEMENTATION_GAP",
       "implementationGap": {
         "file": "src/contexts/governance/application/architecture-certification.ts",
-        "reason": "Certification does not verify that adapters implement inner-owned ports or cover SDK and scaffold boundaries."
+        "reason": "Named infrastructure adapter classes are checked, but other adapter forms and SDK/scaffold boundaries are not comprehensively certified."
       },
       "provingTasks": [
         "T039",
@@ -8911,7 +8911,7 @@
       "classification": "IMPLEMENTATION_GAP",
       "implementationGap": {
         "file": "src/contexts/governance/application/data-sovereignty-certification.ts",
-        "reason": "Private schema changes are not checked for unintended API or event contract changes."
+        "reason": "Declared owner and contract snapshots are checked, but migration certification does not discover affected published contracts or verify that the supplied snapshots are complete."
       },
       "provingTasks": [
         "T076",
@@ -8925,7 +8925,9 @@
         "T084",
         "T085"
       ],
-      "provingTests": [],
+      "provingTests": [
+        "tests/unit/governance/module-data-boundaries.test.ts"
+      ],
       "waitingOn": [],
       "gateIds": [],
       "blockingTasks": []
@@ -9062,7 +9064,7 @@
       "classification": "IMPLEMENTATION_GAP",
       "implementationGap": {
         "file": "src/contexts/governance/application/module-data-declaration-validation.ts",
-        "reason": "Lifecycle metadata is not validated for required responsibilities and evidence references are returned without secret filtering."
+        "reason": "Lifecycle declarations are checked and evidence references are redacted; complete discoverability across manifests, SDK, scaffolding and extraction responsibilities is not yet demonstrated."
       },
       "provingTasks": [
         "T039",
@@ -9109,8 +9111,8 @@
       "id": "SC-067",
       "classification": "IMPLEMENTATION_GAP",
       "implementationGap": {
-        "file": "src/contexts/governance/application/module-data-declaration-validation.ts",
-        "reason": "Applicable lifecycle operations are not individually validated; production copy-protection evidence also remains gated."
+        "file": "src/contexts/governance/application/data-sovereignty-certification.ts",
+        "reason": "Lifecycle operations and absence of copy evidence are checked, but applicable copies lack complete retention and access-control evidence; production copy protection remains gated."
       },
       "provingTasks": [
         "T079",
