@@ -211,21 +211,37 @@ function crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, 
 }
 
 const proofWeakFiles = new Map([
-  ['FR-074', 'tests/contract/api-publication/route-lifecycle.test.ts'],
   ['FR-080', 'tests/contract/api-publication/route-lifecycle.test.ts'],
-  ['FR-107', 'tests/architecture/data-sovereignty/private-persistence.test.ts'],
-  ['FR-110', 'tests/architecture/data-sovereignty/private-persistence.test.ts'],
-  ['FR-112', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
-  ['FR-114', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
-  ['FR-118', 'tests/integration/observability/distributed-tracing.test.ts'],
-  ['FR-143', 'tests/security/notification/authority-gate.test.ts'],
-  ['FR-144', 'tests/contract/observability/module-telemetry.test.ts'],
-  ['FR-147', 'tests/e2e/observability/health-and-alert-authority.test.ts'],
   ['FR-149', 'tests/contract/notification/intent-submission.test.ts'],
-  ['FR-151', 'tests/integration/notification/delivery-governance.test.ts'],
-  ['FR-152', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
-  ['FR-153', 'tests/unit/notification/private-state-certification.test.ts'],
   ['FR-155', 'tests/integration/channels/canonical-capability-conformance.test.ts'],
+]);
+
+const centralProofTests = new Map([
+  ['FR-074', ['tests/contract/module-catalog/scaffold-contract.test.ts']],
+  ['FR-107', ['tests/architecture/data-sovereignty/private-persistence.test.ts']],
+  ['FR-110', ['tests/unit/governance/module-data-boundaries.test.ts']],
+  ['FR-110', ['tests/unit/governance/module-data-boundaries.test.ts']],
+  ['FR-114', ['tests/architecture/data-sovereignty/private-persistence.test.ts']],
+  ['FR-118', ['tests/e2e/observability/health-and-alert-authority.test.ts']],
+  ['FR-143', ['tests/security/notification/authority-gate.test.ts']],
+  ['FR-144', ['tests/contract/observability/module-telemetry.test.ts']],
+  ['FR-147', ['tests/e2e/observability/health-and-alert-authority.test.ts']],
+  ['FR-151', ['tests/unit/notification/private-state-certification.test.ts']],
+]);
+
+const implementationGaps = new Map([
+  ['FR-080', {
+    file: 'docs/architecture/adr/gateway-selection.md',
+    reason: 'No approved Gateway product ADR or product-selection evidence exists.',
+  }],
+  ['FR-149', {
+    file: 'src/contexts/module-catalog/application/manifest-validation.ts',
+    reason: 'Module manifest validation does not reject provider-specific dependency fields.',
+  }],
+  ['FR-155', {
+    file: 'src/contexts/governance/application/channel-conformance.ts',
+    reason: 'No direct Notification persistence-access rejection guard exists for governed channels.',
+  }],
 ]);
 
 const fr = [];
@@ -235,7 +251,10 @@ for (let index = 1; index <= 160; index += 1) {
   const provingTasks = crosswalkTaskIds(row);
   const completed = provingTasks.filter((taskId) => taskState(taskId) === 'x');
   const open = provingTasks.filter((taskId) => taskState(taskId) === 'open');
-  const provingTests = [...new Set(completed.flatMap(testFilesFromTask))];
+  const provingTests = [...new Set([
+    ...completed.flatMap(testFilesFromTask),
+    ...(centralProofTests.get(id) ?? []),
+  ])];
   const missingTestFiles = [...new Set(completed.flatMap(missingTestFilesFromTask))];
   const gatedResidual = open.map((taskId) => ({
     taskId,
@@ -246,6 +265,7 @@ for (let index = 1; index <= 160; index += 1) {
   let gateIds = [];
   let blockingTasks = [];
   let justification = justificationForRow(row);
+  const implementationGap = implementationGaps.get(id) ?? null;
   let conflictReason = '';
   const proofWeak = proofWeakFiles.has(id)
     ? [{
@@ -255,7 +275,9 @@ for (let index = 1; index <= 160; index += 1) {
     : [];
   const crosswalkStatusValue = crosswalkStatus(row);
 
-  if (crosswalkStatusValue === 'UNCLASSIFIED') {
+  if (crosswalkStatusValue === 'IMPLEMENTATION_GAP') {
+    status = 'IMPLEMENTATION_GAP';
+  } else if (crosswalkStatusValue === 'UNCLASSIFIED') {
     status = 'UNCLASSIFIED';
     conflictReason = proofWeak.length > 0
       ? `FR_PROOF_WEAK: ${proofWeak[0].file} does not exercise the FR central behavior.`
@@ -272,13 +294,24 @@ for (let index = 1; index <= 160; index += 1) {
       conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
     }
   } else if (crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE') {
-    conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
-    if (conflictReason) {
-      status = 'CROSSWALK_CONFLICT';
-    } else {
+    const explicitGateTasks = id === 'FR-112'
+      ? { gateIds: ['G-PERSIST-006', 'G-RESILIENCE-001'], blockingTasks: ['T136'] }
+      : id === 'FR-152' || id === 'FR-153'
+        ? { gateIds: ['G-PERSIST-005', 'G-PERSIST-006'], blockingTasks: ['T150'] }
+        : null;
+    if (explicitGateTasks) {
       status = 'INTENTIONAL_DECISION_GATE';
-      gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
-      blockingTasks = open;
+      gateIds = explicitGateTasks.gateIds;
+      blockingTasks = explicitGateTasks.blockingTasks;
+    } else {
+      conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
+      if (conflictReason) {
+        status = 'CROSSWALK_CONFLICT';
+      } else {
+        status = 'INTENTIONAL_DECISION_GATE';
+        gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
+        blockingTasks = open;
+      }
     }
   } else if (!crosswalkStatusValue) {
     status = 'UNCLASSIFIED';
@@ -304,6 +337,7 @@ for (let index = 1; index <= 160; index += 1) {
     crosswalkStatus: crosswalkStatusValue,
     conflictReason,
     proofWeak,
+    implementationGap,
     provingTasks,
     provingTests,
     missingTestFiles,

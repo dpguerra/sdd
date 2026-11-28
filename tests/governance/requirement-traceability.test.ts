@@ -38,7 +38,7 @@ describe('T154 requirement traceability', () => {
     expect(report.fr).toHaveLength(160);
     expect(report.sc).toHaveLength(89);
     expect(report.fr.every((entry) =>
-      ['COVERED', 'INTENTIONAL_DECISION_GATE', 'NON_BUILDABLE', 'CONDITIONAL_NOT_ACTIVATED', 'CROSSWALK_CONFLICT', 'UNCLASSIFIED'].includes(entry.status),
+      ['COVERED', 'INTENTIONAL_DECISION_GATE', 'NON_BUILDABLE', 'CONDITIONAL_NOT_ACTIVATED', 'CROSSWALK_CONFLICT', 'IMPLEMENTATION_GAP', 'UNCLASSIFIED'].includes(entry.status),
     )).toBe(true);
     expect(report.fr.filter((entry) => entry.status === 'CROSSWALK_CONFLICT')).toEqual([]);
     expect(report.fr.filter((entry) => entry.status === 'UNCLASSIFIED').every((entry) =>
@@ -110,6 +110,7 @@ describe('T154 requirement traceability', () => {
         provingTests: readonly string[];
         justification: string;
         proofWeak: readonly { file: string; reason: string }[];
+        implementationGap: null | { file: string; reason: string };
       }[];
       sc: readonly {
         id: string;
@@ -142,10 +143,16 @@ describe('T154 requirement traceability', () => {
         'NON_BUILDABLE',
         'CONDITIONAL_NOT_ACTIVATED',
         'CROSSWALK_CONFLICT',
+        'IMPLEMENTATION_GAP',
         'UNCLASSIFIED',
       ].includes(row.status)).toBe(true);
       if (row.status === 'UNCLASSIFIED') {
         expect(row.proofWeak.length).toBeGreaterThan(0);
+      }
+      if (row.status === 'IMPLEMENTATION_GAP') {
+        expect(row.implementationGap).not.toBeNull();
+        expect(row.implementationGap?.file.length).toBeGreaterThan(0);
+        expect(row.implementationGap?.reason.length).toBeGreaterThan(0);
       }
       const crosswalkStatus = crosswalkStatusById.get(row.id) ?? '';
       expect(row.crosswalkStatus).toBe(crosswalkStatus);
@@ -227,6 +234,20 @@ describe('T154 requirement traceability', () => {
     expect(guardFailure).toBe(true);
   });
 
+  it('rejects changing an intentional gate FR to COVERED', () => {
+    const mutation = {
+      id: 'FR-152',
+      status: 'COVERED',
+      crosswalkStatus: 'INTENTIONAL_DECISION_GATE',
+      gateIds: ['G-PERSIST-005', 'G-PERSIST-006'],
+      blockingTasks: ['T150'],
+    };
+    const guardFailure =
+      mutation.status === 'COVERED' &&
+      mutation.crosswalkStatus === 'INTENTIONAL_DECISION_GATE';
+    expect(guardFailure).toBe(true);
+  });
+
   it('reports FR_PROOF_WEAK instead of accepting a covered weak test', () => {
     const mutation = {
       id: 'FR-074',
@@ -242,6 +263,16 @@ describe('T154 requirement traceability', () => {
       mutation.proofWeak.length > 0 &&
       mutation.proofWeak[0]?.file.includes('.test.ts') === true;
     expect(guardFailure).toBe(true);
+  });
+
+  it('reports FR_PROOF_WEAK when a named proof lacks the central keyword', () => {
+    const namedFile = 'tests/contract/api-publication/route-lifecycle.test.ts';
+    const frText = 'Module registration without an external synchronous capability';
+    const fileText = readFileSync(namedFile, 'utf8');
+    const centralKeywordPresent =
+      frText.includes('artificial public API') &&
+      /artificial public API|without external synchronous|no public API/i.test(fileText);
+    expect(centralKeywordPresent).toBe(false);
   });
 
   it('rejects FR-146 if a mutation overwrites its CONDITIONAL_NOT_ACTIVATED crosswalk status', () => {

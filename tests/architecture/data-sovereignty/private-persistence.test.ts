@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  certifyPersistenceEvidence,
   certifyPersistenceDeclaration,
   rejectForbiddenPersistenceReference,
 } from '../../../src/contexts/governance/application/data-sovereignty-certification';
@@ -70,5 +71,47 @@ describe('US14 private persistence boundaries', () => {
         sharedAuthoritativeTables: [],
       }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it('FR-107 rejects Gateway access to private module persistence', () => {
+    expect(() =>
+      rejectForbiddenPersistenceReference(
+        'api-gateway',
+        'module-b.private_schema',
+      ),
+    ).toThrow(/Cross-module persistence access rejected/);
+  });
+
+  it('FR-114 keeps analytics copies derived and rejects cross-module private reads', () => {
+    const derived = certifyPersistenceEvidence({
+      ownerModuleId: 'module-a',
+      migrationOwner: 'module-a',
+      runtimeRole: 'module-a',
+      migrationRole: 'module-a-migration',
+      tenantScoped: true,
+      crossModuleAccessAttempts: [],
+      persistedCopies: [{
+        kind: 'analytics',
+        tenantScoped: true,
+        classification: 'confidential',
+        aes256Protection: 'present',
+      }],
+      copyProtectionGate: 'closed',
+    });
+    expect(derived).toEqual([]);
+
+    const prohibited = certifyPersistenceEvidence({
+      ownerModuleId: 'module-a',
+      migrationOwner: 'module-a',
+      runtimeRole: 'module-a',
+      migrationRole: 'module-a-migration',
+      tenantScoped: true,
+      crossModuleAccessAttempts: ['tenant-b-marker:module-b.private_table'],
+      persistedCopies: [],
+      copyProtectionGate: 'closed',
+    });
+    expect(prohibited.map((finding) => finding.remediation).join(' ')).toContain(
+      'Reject',
+    );
   });
 });

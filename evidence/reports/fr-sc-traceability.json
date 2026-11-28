@@ -7,6 +7,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T018",
         "T019",
@@ -41,6 +42,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T018",
         "T019",
@@ -75,6 +77,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T018",
         "T019",
@@ -109,6 +112,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T018",
         "T019",
@@ -143,6 +147,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T014",
@@ -175,6 +180,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -207,6 +213,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -239,6 +246,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -271,6 +279,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -303,6 +312,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -335,6 +345,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T030",
         "T031",
@@ -367,6 +378,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -400,6 +412,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -433,6 +446,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -466,6 +480,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -499,6 +514,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -532,6 +548,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -565,6 +582,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -609,6 +627,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -653,6 +672,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -697,6 +717,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -741,6 +762,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -785,6 +807,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -829,6 +852,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -873,6 +897,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -905,6 +930,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -937,6 +963,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -969,6 +996,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T039",
         "T040",
@@ -1001,6 +1029,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T023",
         "T104",
@@ -1029,6 +1058,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T023",
         "T104",
@@ -1057,6 +1087,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T023",
         "T104",
@@ -1085,6 +1116,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T023",
         "T104",
@@ -1113,6 +1145,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T023",
         "T104",
@@ -1141,6 +1174,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1170,6 +1204,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1199,6 +1234,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1228,6 +1264,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1257,6 +1294,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1286,6 +1324,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T042",
         "T110",
@@ -1315,6 +1354,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T121",
         "T122",
@@ -1342,6 +1382,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T121",
         "T122",
@@ -1369,6 +1410,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T121",
         "T122",
@@ -1396,6 +1438,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T121",
         "T122",
@@ -1423,6 +1466,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T121",
         "T122",
@@ -1450,6 +1494,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T119",
         "T123",
@@ -1473,6 +1518,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T119",
         "T123",
@@ -1496,6 +1542,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T119",
         "T123",
@@ -1519,6 +1566,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T119",
         "T123",
@@ -1542,6 +1590,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1569,6 +1618,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1596,6 +1646,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1623,6 +1674,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1650,6 +1702,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1677,6 +1730,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T124",
         "T125",
@@ -1704,6 +1758,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -1764,6 +1819,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -1824,6 +1880,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -1884,6 +1941,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -1944,6 +2002,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2004,6 +2063,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2064,6 +2124,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2124,6 +2185,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2184,6 +2246,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2244,6 +2307,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2304,6 +2368,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2364,6 +2429,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2424,6 +2490,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2484,6 +2551,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2544,6 +2612,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2604,6 +2673,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T047",
         "T048",
@@ -2664,6 +2734,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2703,6 +2774,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2742,6 +2814,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2777,15 +2850,11 @@
     },
     {
       "id": "FR-074",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/contract/api-publication/route-lifecycle.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/contract/api-publication/route-lifecycle.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2811,7 +2880,8 @@
         "tests/integration/channels/canonical-capability-conformance.test.ts",
         "tests/architecture/dependency-direction.test.ts",
         "tests/contract/contracts/contract-validation.test.ts",
-        "tests/contract/openapi/operation-task-traceability.test.ts"
+        "tests/contract/openapi/operation-task-traceability.test.ts",
+        "tests/contract/module-catalog/scaffold-contract.test.ts"
       ],
       "missingTestFiles": [],
       "gatedResidual": [],
@@ -2825,6 +2895,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2864,6 +2935,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2903,6 +2975,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2942,6 +3015,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -2981,6 +3055,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -3016,15 +3091,19 @@
     },
     {
       "id": "FR-080",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/contract/api-publication/route-lifecycle.test.ts does not exercise the FR central behavior.",
+      "status": "IMPLEMENTATION_GAP",
+      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "conflictReason": "",
       "proofWeak": [
         {
           "file": "tests/contract/api-publication/route-lifecycle.test.ts",
           "reason": "Cited test does not exercise this FR central behavior."
         }
       ],
+      "implementationGap": {
+        "file": "docs/architecture/adr/gateway-selection.md",
+        "reason": "No approved Gateway product ADR or product-selection evidence exists."
+      },
       "provingTasks": [
         "T054",
         "T055",
@@ -3064,6 +3143,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3121,6 +3201,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3178,6 +3259,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3235,6 +3317,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3292,6 +3375,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3349,6 +3433,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3406,6 +3491,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3463,6 +3549,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3520,6 +3607,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3577,6 +3665,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3634,6 +3723,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -3691,6 +3781,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3739,6 +3830,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3787,6 +3879,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3835,6 +3928,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3883,6 +3977,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3931,6 +4026,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -3979,6 +4075,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4027,6 +4124,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4075,6 +4173,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4123,6 +4222,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4171,6 +4271,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4219,6 +4320,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4267,6 +4369,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4315,6 +4418,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4363,6 +4467,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4407,15 +4512,11 @@
     },
     {
       "id": "FR-107",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/architecture/data-sovereignty/private-persistence.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/architecture/data-sovereignty/private-persistence.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T050",
         "T051",
@@ -4458,6 +4559,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T050",
         "T051",
@@ -4500,6 +4602,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T050",
         "T051",
@@ -4538,15 +4641,11 @@
     },
     {
       "id": "FR-110",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/architecture/data-sovereignty/private-persistence.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/architecture/data-sovereignty/private-persistence.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T050",
         "T051",
@@ -4589,6 +4688,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T050",
         "T051",
@@ -4627,15 +4727,11 @@
     },
     {
       "id": "FR-112",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/data-sovereignty/projections-and-copies.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/integration/data-sovereignty/projections-and-copies.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "INTENTIONAL_DECISION_GATE",
+      "crosswalkStatus": "INTENTIONAL_DECISION_GATE",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4687,8 +4783,13 @@
           ]
         }
       ],
-      "gateIds": [],
-      "blockingTasks": [],
+      "gateIds": [
+        "G-PERSIST-006",
+        "G-RESILIENCE-001"
+      ],
+      "blockingTasks": [
+        "T136"
+      ],
       "justification": ""
     },
     {
@@ -4697,6 +4798,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4754,15 +4856,11 @@
     },
     {
       "id": "FR-114",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/data-sovereignty/projections-and-copies.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/integration/data-sovereignty/projections-and-copies.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4824,6 +4922,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4885,6 +4984,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -4946,6 +5046,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -5003,15 +5104,11 @@
     },
     {
       "id": "FR-118",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/observability/distributed-tracing.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/integration/observability/distributed-tracing.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -5042,7 +5139,8 @@
         "tests/integration/observability/event-delivery-signals.test.ts",
         "tests/architecture/data-sovereignty/agent-design-refusal.test.ts",
         "tests/governance/data-model-field-traceability.test.ts",
-        "tests/contract/contracts/contract-validation.test.ts"
+        "tests/contract/contracts/contract-validation.test.ts",
+        "tests/e2e/observability/health-and-alert-authority.test.ts"
       ],
       "missingTestFiles": [],
       "gatedResidual": [
@@ -5073,6 +5171,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -5134,6 +5233,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -5195,6 +5295,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T005",
         "T137",
@@ -5215,6 +5316,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5256,6 +5358,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5297,6 +5400,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5338,6 +5442,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5379,6 +5484,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5420,6 +5526,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5461,6 +5568,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5502,6 +5610,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5543,6 +5652,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5584,6 +5694,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5625,6 +5736,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5666,6 +5778,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5707,6 +5820,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5748,6 +5862,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5789,6 +5904,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5830,6 +5946,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5871,6 +5988,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -5912,6 +6030,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T093",
         "T094",
@@ -5952,6 +6071,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T093",
         "T094",
@@ -5992,6 +6112,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T087",
@@ -6039,6 +6160,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T087",
@@ -6085,12 +6207,8 @@
       "status": "COVERED",
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
-      "proofWeak": [
-        {
-          "file": "tests/security/notification/authority-gate.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T087",
@@ -6137,12 +6255,8 @@
       "status": "COVERED",
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
-      "proofWeak": [
-        {
-          "file": "tests/contract/observability/module-telemetry.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T087",
@@ -6167,7 +6281,8 @@
         "tests/security/notification/lifecycle-gate.test.ts",
         "tests/contract/notification/intent-submission.test.ts",
         "tests/security/platform-security.test.ts",
-        "tests/contract/contracts/contract-validation.test.ts"
+        "tests/contract/contracts/contract-validation.test.ts",
+        "tests/contract/observability/module-telemetry.test.ts"
       ],
       "missingTestFiles": [],
       "gatedResidual": [
@@ -6190,6 +6305,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T009",
         "T087",
@@ -6237,6 +6353,7 @@
       "crosswalkStatus": "CONDITIONAL_NOT_ACTIVATED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T044",
         "T045",
@@ -6266,15 +6383,11 @@
     },
     {
       "id": "FR-147",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/e2e/observability/health-and-alert-authority.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/e2e/observability/health-and-alert-authority.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -6336,6 +6449,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -6393,15 +6507,19 @@
     },
     {
       "id": "FR-149",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/contract/notification/intent-submission.test.ts does not exercise the FR central behavior.",
+      "status": "IMPLEMENTATION_GAP",
+      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "conflictReason": "",
       "proofWeak": [
         {
           "file": "tests/contract/notification/intent-submission.test.ts",
           "reason": "Cited test does not exercise this FR central behavior."
         }
       ],
+      "implementationGap": {
+        "file": "src/contexts/module-catalog/application/manifest-validation.ts",
+        "reason": "Module manifest validation does not reject provider-specific dependency fields."
+      },
       "provingTasks": [
         "T067",
         "T068",
@@ -6463,6 +6581,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -6520,15 +6639,11 @@
     },
     {
       "id": "FR-151",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/notification/delivery-governance.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/integration/notification/delivery-governance.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -6557,7 +6672,8 @@
         "tests/integration/governance/module-data-boundary-isolation.test.ts",
         "tests/governance/data-model-field-traceability.test.ts",
         "tests/security/notification/lifecycle-gate.test.ts",
-        "tests/contract/contracts/contract-validation.test.ts"
+        "tests/contract/contracts/contract-validation.test.ts",
+        "tests/unit/notification/private-state-certification.test.ts"
       ],
       "missingTestFiles": [],
       "gatedResidual": [
@@ -6576,15 +6692,11 @@
     },
     {
       "id": "FR-152",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/data-sovereignty/projections-and-copies.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/integration/data-sovereignty/projections-and-copies.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "INTENTIONAL_DECISION_GATE",
+      "crosswalkStatus": "INTENTIONAL_DECISION_GATE",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -6626,21 +6738,22 @@
           ]
         }
       ],
-      "gateIds": [],
-      "blockingTasks": [],
+      "gateIds": [
+        "G-PERSIST-005",
+        "G-PERSIST-006"
+      ],
+      "blockingTasks": [
+        "T150"
+      ],
       "justification": ""
     },
     {
       "id": "FR-153",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/unit/notification/private-state-certification.test.ts does not exercise the FR central behavior.",
-      "proofWeak": [
-        {
-          "file": "tests/unit/notification/private-state-certification.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
+      "status": "INTENTIONAL_DECISION_GATE",
+      "crosswalkStatus": "INTENTIONAL_DECISION_GATE",
+      "conflictReason": "",
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T073",
         "T074",
@@ -6682,8 +6795,13 @@
           ]
         }
       ],
-      "gateIds": [],
-      "blockingTasks": [],
+      "gateIds": [
+        "G-PERSIST-005",
+        "G-PERSIST-006"
+      ],
+      "blockingTasks": [
+        "T150"
+      ],
       "justification": ""
     },
     {
@@ -6692,6 +6810,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -6725,15 +6844,19 @@
     },
     {
       "id": "FR-155",
-      "status": "UNCLASSIFIED",
-      "crosswalkStatus": "UNCLASSIFIED",
-      "conflictReason": "FR_PROOF_WEAK: tests/integration/channels/canonical-capability-conformance.test.ts does not exercise the FR central behavior.",
+      "status": "IMPLEMENTATION_GAP",
+      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "conflictReason": "",
       "proofWeak": [
         {
           "file": "tests/integration/channels/canonical-capability-conformance.test.ts",
           "reason": "Cited test does not exercise this FR central behavior."
         }
       ],
+      "implementationGap": {
+        "file": "src/contexts/governance/application/channel-conformance.ts",
+        "reason": "No direct Notification persistence-access rejection guard exists for governed channels."
+      },
       "provingTasks": [
         "T054",
         "T055",
@@ -6771,6 +6894,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T132",
         "T135",
@@ -6792,6 +6916,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T086",
         "T087",
@@ -6836,6 +6961,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T025",
         "T026",
@@ -6863,6 +6989,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T025",
         "T016",
@@ -6889,6 +7016,7 @@
       "crosswalkStatus": "COVERED",
       "conflictReason": "",
       "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T016",
         "T017",

@@ -45,4 +45,38 @@ describe('module telemetry', () => {
       }),
     ).toThrow();
   });
+
+  it('FR-144 exposes tenant-safe Notification delivery telemetry and redacts secrets', () => {
+    const delivery = emitOperationTelemetry({
+      operationId: 'queryNotificationDelivery',
+      capabilityId: 'notification.deliveryStatus',
+      tenantId: 'tenant-a',
+      correlationId: 'notification-correlation-a',
+      traceId: 'notification-trace-a',
+      outcome: 'success',
+      durationMs: 23,
+      normalizedFailure: null,
+      sensitiveMarker: 'PLAINTEXT-SECRET-7f3a',
+    });
+    expect(delivery).toMatchObject({
+      tenantId: 'tenant-a',
+      correlationId: 'notification-correlation-a',
+      traceId: 'notification-trace-a',
+      outcome: 'success',
+    });
+    expect(JSON.stringify(delivery)).not.toContain('PLAINTEXT-SECRET-7f3a');
+
+    expect(() =>
+      emitOperationTelemetry({
+        operationId: '',
+        capabilityId: 'notification.deliveryStatus',
+        tenantId: 'tenant-b',
+        correlationId: '',
+        traceId: null,
+        outcome: 'failure',
+        durationMs: -1,
+        normalizedFailure: 'VALIDATION_FAILED',
+      }),
+    ).toThrow();
+  });
 });
