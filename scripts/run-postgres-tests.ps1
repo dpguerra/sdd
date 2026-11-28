@@ -76,6 +76,7 @@ try {
   }
 
   $env:PHASE3_DATABASE_URL = "postgres://postgres:${password}@127.0.0.1:${port}/${database}"
+  $env:DATABASE_URL = $env:PHASE3_DATABASE_URL
   $env:RABBITMQ_URL = "amqp://phase3:phase3test@127.0.0.1:${rabbitPort}"
   $env:PLATFORM_JWT_SIGNING_KEY = & $node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
   if ($LASTEXITCODE -ne 0 -or -not $env:PLATFORM_JWT_SIGNING_KEY) { throw 'Test signing-key generation failed.' }

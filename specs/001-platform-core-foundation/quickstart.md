@@ -1,10 +1,16 @@
 # Feature 001 — Quickstart and Validation Scenarios
 
-**Status:** Future validation guidance, not runtime evidence. This repository contains
-no implementation today; no scenario below implies that software exists or that tests
-have run. HTTP paths and payloads are examples only where they match the canonical
-OpenAPI contract. No package script, deployment command, broker, database, CLI command,
-SDK, or endpoint is claimed.
+**Status:** Validation guidance, not release evidence. Apart from the narrow
+checkpoint below, no scenario implies that its implementation exists or that
+tests have run. HTTP paths and payloads are examples only where they match the
+canonical OpenAPI contract.
+
+**Narrow implementation checkpoint:** `POST /v1/tenants` is wired for a signed
+Platform Operator token and an active session. Startup requires `DATABASE_URL`,
+`PLATFORM_JWT_SIGNING_KEY` (at least 32 characters), and
+`EVENT_DELIVERY_POLICY` from the environment. This endpoint is not
+production-ready: transactional audit and outbox emission, the platform login
+flow, relay, and consumer behavior remain unfinished.
 
 > **Tenant authority:** Organization Administrator is a persona mapped to the
 > platform-global Platform Operator for provisioning, suspension/reactivation, and
