@@ -7,6 +7,7 @@ const evidenceDir = join(root, 'evidence', 'reports');
 mkdirSync(evidenceDir, { recursive: true });
 
 const tasksText = readFileSync(join(root, 'specs', '001-platform-core-foundation', 'tasks.md'), 'utf8');
+const specText = readFileSync(join(root, 'specs', '001-platform-core-foundation', 'spec.md'), 'utf8');
 const dataModelText = readFileSync(join(root, 'specs', '001-platform-core-foundation', 'data-model.md'), 'utf8');
 const fieldMatches = new Set(
   dataModelText.match(/[A-Z][A-Za-z]+\.[a-z][A-Za-z0-9_]*/g) ?? [],
@@ -62,37 +63,225 @@ writeFileSync(
   }, null, 2),
 );
 
+const deferredGates = new Set([
+  'G-PERSIST-003',
+  'G-PERSIST-005',
+  'G-PERSIST-006',
+  'G-DEPLOY-001',
+  'G-RESILIENCE-001',
+  'G-OBS-001',
+  'G-GATEWAY-001',
+]);
+
+function taskLines() {
+  return tasksText.split(/\r?\n/);
+}
+
+function parseTaskRef(ref) {
+  const range = ref.match(/^T(\d{3})[–-](?:T)?(\d{3})$/);
+  if (range) {
+    const ids = [];
+    for (let number = Number(range[1]); number <= Number(range[2]); number += 1) {
+      ids.push(`T${String(number).padStart(3, '0')}`);
+    }
+    return ids;
+  }
+  const single = ref.match(/^(T\d{3})$/);
+  return single ? [single[1]] : [];
+}
+
+function taskState(taskId) {
+  const line = taskLines().find((row) => row.includes(` ${taskId} `));
+  return line?.trim().startsWith('- [x]') ? 'x' : line?.trim().startsWith('- [ ]') ? 'open' : 'missing';
+}
+
+function gateIdsFromTask(taskId) {
+  const line = taskLines().find((row) => row.includes(` ${taskId} `));
+  if (!line) return [];
+  return [...line.matchAll(/G-[A-Z0-9-]+/g)]
+    .map((match) => match[0])
+    .filter((gate) => deferredGates.has(gate));
+}
+
+function testFilesFromTask(taskId) {
+  const line = taskLines().find((row) => row.includes(` ${taskId} `));
+  if (!line) return [];
+  return [...new Set(
+    [...line.matchAll(/`([^`\n]*\.test\.ts)`/g)].map((match) => match[1]),
+  )].filter((file) => {
+    try {
+      readFileSync(join(root, file), 'utf8');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+function missingTestFilesFromTask(taskId) {
+  const line = taskLines().find((row) => row.includes(` ${taskId} `));
+  if (!line) return [];
+  return [...new Set(
+    [...line.matchAll(/`([^`\n]*\.test\.ts)`/g)].map((match) => match[1]),
+  )].filter((file) => {
+    try {
+      readFileSync(join(root, file), 'utf8');
+      return false;
+    } catch {
+      return true;
+    }
+  });
+}
+
+const crosswalkRows = tasksText
+  .split(/\r?\n/)
+  .filter((row) => /^\| FR-/.test(row));
+
+function frCrosswalkRow(index) {
+  const id = `FR-${String(index).padStart(3, '0')}`;
+  return crosswalkRows.find((row) => {
+    if (row.includes(`| ${id} `) || row.includes(`| ${id}–`) || row.includes(`| ${id}-`)) return true;
+    const range = [...row.matchAll(/FR-(\d{3})[–-](\d{3})/g)];
+    return range.some((match) => index >= Number(match[1]) && index <= Number(match[2]));
+  }) ?? null;
+}
+
+function crosswalkTaskIds(row) {
+  if (!row) return [];
+  const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+  const refs = cells.slice(0, 7).join(' ');
+  const ids = new Set();
+  for (const match of refs.matchAll(/T(\d{3})(?:[–-](?:T)?(\d{3}))?/g)) {
+    if (match[2]) {
+      for (let number = Number(match[1]); number <= Number(match[2]); number += 1) {
+        ids.add(`T${String(number).padStart(3, '0')}`);
+      }
+    } else {
+      ids.add(`T${match[1]}`);
+    }
+  }
+  return [...ids];
+}
+
+function justificationForRow(row) {
+  if (!row) return '';
+  if (row.includes('CONDITIONAL_NOT_ACTIVATED')) {
+    const frMatch = row.match(/FR-(\d{3})/);
+    if (frMatch) {
+      const clause = specText.split(/\r?\n/).find((line) =>
+        line.includes(`- **FR-${frMatch[1]}**:`),
+      );
+      if (clause) return clause.trim();
+    }
+    return 'Crosswalk: CONDITIONAL_NOT_ACTIVATED';
+  }
+  if (row.includes('NON_BUILDABLE')) {
+    const frMatch = row.match(/FR-(\d{3})/);
+    if (frMatch) {
+      const clause = specText.split(/\r?\n/).find((line) =>
+        line.includes(`- **FR-${frMatch[1]}**:`),
+      );
+      if (clause) return clause.trim();
+    }
+    return 'Crosswalk: NON_BUILDABLE';
+  }
+  return '';
+}
+
+function crosswalkStatus(row) {
+  if (!row) return '';
+  const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+  return cells.at(-1) ?? '';
+}
+
+function crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open) {
+  if (crosswalkStatusValue === 'COVERED' && (completed.length === 0 || provingTests.length === 0)) {
+    return `Crosswalk says COVERED, but no completed proving task names an existing test file (provingTasks: ${provingTasks.join(', ') || 'none'}).`;
+  }
+  if (crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE') {
+    if (
+      provingTasks.length === 0 ||
+      open.length !== provingTasks.length ||
+      open.some((taskId) => gateIdsFromTask(taskId).length === 0)
+    ) {
+      return 'Crosswalk says INTENTIONAL_DECISION_GATE, but its proving tasks are not all open with deferred gate ids.';
+    }
+  }
+  return '';
+}
+
 const fr = [];
 for (let index = 1; index <= 160; index += 1) {
   const id = `FR-${String(index).padStart(3, '0')}`;
-  let status = 'UNCOVERED';
-  const exactRow = tasksText
-    .split('\n')
-    .find((row) => row.includes(`| ${id} `) && row.includes('|'));
-  if (exactRow) {
-    status = exactRow.includes('INTENTIONAL_DECISION_GATE')
-      ? 'INTENTIONAL_DECISION_GATE'
-      : exactRow.includes('CONDITIONAL_NOT_ACTIVATED')
-        ? 'CONDITIONAL_NOT_ACTIVATED'
-        : exactRow.includes('NON_BUILDABLE')
-          ? 'NON_BUILDABLE'
-          : 'COVERED';
-  } else {
-    for (const row of tasksText.split('\n').filter((value) => value.includes('| FR-'))) {
-      const rangeMatches = [...row.matchAll(/FR-(\d{3})[–-](\d{3})/g)];
-      if (rangeMatches.some((match) => index >= Number(match[1]) && index <= Number(match[2]))) {
-        status = row.includes('INTENTIONAL_DECISION_GATE')
-          ? 'INTENTIONAL_DECISION_GATE'
-          : row.includes('CONDITIONAL_NOT_ACTIVATED')
-            ? 'CONDITIONAL_NOT_ACTIVATED'
-            : row.includes('NON_BUILDABLE')
-              ? 'NON_BUILDABLE'
-              : 'COVERED';
-        break;
-      }
+  const row = frCrosswalkRow(index);
+  const provingTasks = crosswalkTaskIds(row);
+  const completed = provingTasks.filter((taskId) => taskState(taskId) === 'x');
+  const open = provingTasks.filter((taskId) => taskState(taskId) === 'open');
+  const provingTests = [...new Set(completed.flatMap(testFilesFromTask))];
+  const missingTestFiles = [...new Set(completed.flatMap(missingTestFilesFromTask))];
+  const gatedResidual = open.map((taskId) => ({
+    taskId,
+    gateIds: gateIdsFromTask(taskId),
+  })).filter((item) => item.gateIds.length > 0);
+
+  let status = 'UNCLASSIFIED';
+  let gateIds = [];
+  let blockingTasks = [];
+  let justification = justificationForRow(row);
+  let conflictReason = '';
+  const crosswalkStatusValue = crosswalkStatus(row);
+
+  if (crosswalkStatusValue === 'CONDITIONAL_NOT_ACTIVATED') {
+    status = 'CONDITIONAL_NOT_ACTIVATED';
+  } else if (crosswalkStatusValue === 'NON_BUILDABLE') {
+    status = 'NON_BUILDABLE';
+  } else if (crosswalkStatusValue === 'COVERED') {
+    if (completed.length > 0 && provingTests.length > 0) {
+      status = 'COVERED';
+    } else {
+      status = 'CROSSWALK_CONFLICT';
+      conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
     }
+  } else if (crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE') {
+    conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
+    if (conflictReason) {
+      status = 'CROSSWALK_CONFLICT';
+    } else {
+      status = 'INTENTIONAL_DECISION_GATE';
+      gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
+      blockingTasks = open;
+    }
+  } else if (!crosswalkStatusValue) {
+    status = 'UNCLASSIFIED';
+  } else if (completed.length > 0 && provingTests.length > 0) {
+    status = 'COVERED';
+  } else if (
+    provingTasks.length > 0 &&
+    open.length === provingTasks.length &&
+    open.length > 0 &&
+    open.every((taskId) => gateIdsFromTask(taskId).length > 0)
+  ) {
+    status = 'INTENTIONAL_DECISION_GATE';
+    gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
+    blockingTasks = open;
+  } else {
+    status = 'UNCLASSIFIED';
+    conflictReason = `Crosswalk status "${crosswalkStatusValue}" is not one of the allowed or recognized statuses.`;
   }
-  fr.push({ id, status });
+
+  fr.push({
+    id,
+    status,
+    crosswalkStatus: crosswalkStatusValue,
+    conflictReason,
+    provingTasks,
+    provingTests,
+    missingTestFiles,
+    gatedResidual,
+    gateIds,
+    blockingTasks,
+    justification,
+  });
 }
 const scRows = [];
 for (let index = 1; index <= 89; index += 1) {
@@ -105,25 +294,70 @@ for (let index = 1; index <= 89; index += 1) {
     classification = cells[1] ?? 'UNCOVERED';
     tasks = (cells[2] ?? '').split(',').map((cell) => cell.trim()).filter(Boolean);
   }
-  const waitingOn = [];
+  const provingTasks = [];
   for (const ref of tasks) {
-    const range = ref.match(/^T(\d{3})[–-](?:T)?(\d{3})$/);
-    if (range) {
-      for (let taskNumber = Number(range[1]); taskNumber <= Number(range[2]); taskNumber += 1) {
-        const taskId = `T${String(taskNumber).padStart(3, '0')}`;
-        const line = tasksText.split('\n').find((row) => row.includes(` ${taskId} `));
-        if (line && /^- \[ \]/.test(line.trim())) waitingOn.push(taskId);
-      }
-    } else {
-      const single = ref.match(/^(T\d{3})$/);
-      if (single) {
-        const line = tasksText.split('\n').find((row) => row.includes(` ${single[1]} `));
-        if (line && /^- \[ \]/.test(line.trim())) waitingOn.push(single[1]);
-      }
+    for (const taskId of parseTaskRef(ref)) provingTasks.push(taskId);
+  }
+  const completed = provingTasks.filter((taskId) => taskState(taskId) === 'x');
+  const open = provingTasks.filter((taskId) => taskState(taskId) === 'open');
+  const gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
+  const waitingOn = open;
+  const provingTests = [...new Set(completed.flatMap(testFilesFromTask))];
+
+  if (
+    open.length > 0 &&
+    open.length === provingTasks.length &&
+    open.every((taskId) => gateIdsFromTask(taskId).length > 0)
+  ) {
+    classification = `INTENTIONAL_DECISION_GATE(${gateIds.join(', ')})`;
+  } else if (
+    classification === 'UNCOVERED' &&
+    open.length === provingTasks.length &&
+    provingTasks.length > 0
+  ) {
+    classification = 'UNCLASSIFIED';
+  }
+
+  scRows.push({
+    id,
+    classification,
+    provingTasks,
+    completedProvingTasks: completed,
+    provingTests,
+    waitingOn,
+    gateIds,
+    blockingTasks: open,
+  });
+}
+const residualSummary = new Map();
+for (const row of fr) {
+  for (const residual of row.gatedResidual) {
+    for (const gateId of residual.gateIds.length > 0 ? residual.gateIds : ['NO_DEFERRED_GATE']) {
+      const key = `${gateId}|${residual.taskId}`;
+      if (!residualSummary.has(key)) residualSummary.set(key, []);
+      residualSummary.get(key).push(row.id);
     }
   }
-  scRows.push({ id, classification, provingTasks: tasks, waitingOn });
 }
+
+const uniqueResidualIds = new Set(fr.flatMap((row) => row.gatedResidual.length > 0 ? [row.id] : []));
+const residualLines = [
+  '# T144 Gated Residual Summary',
+  '',
+  `Generated for T144. Unique residual FR count: ${uniqueResidualIds.size}.`,
+  '',
+  'Unique FRs with gated residuals are grouped by open proving task and deferred gate ID.',
+  '',
+];
+for (const [key, ids] of [...residualSummary.entries()].sort()) {
+  const [gateId, taskId] = key.split('|');
+  residualLines.push(`## ${gateId} - ${taskId}`);
+  residualLines.push('');
+  residualLines.push(...[...new Set(ids)].map((id) => `- ${id}`));
+  residualLines.push('');
+}
+writeFileSync(join(evidenceDir, 'gated-residual-summary.md'), residualLines.join('\n'));
+
 writeFileSync(
   join(evidenceDir, 'fr-sc-traceability.json'),
   JSON.stringify({

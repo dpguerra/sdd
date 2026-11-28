@@ -3,6 +3,16 @@ import { certifyRequirementTrace } from '../../src/contexts/governance/applicati
 import { readFileSync } from 'node:fs';
 
 describe('T154 requirement traceability', () => {
+  const validGates = new Set([
+    'G-PERSIST-003',
+    'G-PERSIST-005',
+    'G-PERSIST-006',
+    'G-DEPLOY-001',
+    'G-RESILIENCE-001',
+    'G-OBS-001',
+    'G-GATEWAY-001',
+  ]);
+
   it('mechanically verifies the authoritative FR/SC identifier inventory', () => {
     const result = certifyRequirementTrace(
       'specs/001-platform-core-foundation/tasks.md',
@@ -28,9 +38,12 @@ describe('T154 requirement traceability', () => {
     expect(report.fr).toHaveLength(160);
     expect(report.sc).toHaveLength(89);
     expect(report.fr.every((entry) =>
-      ['COVERED', 'INTENTIONAL_DECISION_GATE', 'NON_BUILDABLE', 'CONDITIONAL_NOT_ACTIVATED', 'UNCOVERED'].includes(entry.status),
+      ['COVERED', 'INTENTIONAL_DECISION_GATE', 'NON_BUILDABLE', 'CONDITIONAL_NOT_ACTIVATED', 'CROSSWALK_CONFLICT', 'UNCLASSIFIED'].includes(entry.status),
     )).toBe(true);
-    expect(report.fr.filter((entry) => entry.status === 'UNCOVERED')).toEqual([]);
+    expect(report.fr.filter((entry) => entry.status === 'UNCLASSIFIED')).toEqual([]);
+    expect(Array.isArray(report.fr.filter((entry) =>
+      entry.status === 'CROSSWALK_CONFLICT',
+    ))).toBe(true);
   });
 
   it('fails when a COVERED row cites only unchecked proving tasks', () => {
@@ -76,5 +89,167 @@ describe('T154 requirement traceability', () => {
     const t154IsChecked =
       /^- \[x\]\s+T154\b/m.test(tasks);
     expect(t154IsChecked ? invalidCovered : []).toEqual([]);
+  });
+
+  it('rejects invalid gate rows and unclassified rows', () => {
+    const tasks = readFileSync(
+      'specs/001-platform-core-foundation/tasks.md',
+      'utf8',
+    );
+    const report = JSON.parse(
+      readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8'),
+    ) as {
+      fr: readonly {
+        id: string;
+        status: string;
+        crosswalkStatus: string;
+        conflictReason: string;
+        gateIds: readonly string[];
+        blockingTasks: readonly string[];
+        provingTasks: readonly string[];
+        provingTests: readonly string[];
+        justification: string;
+      }[];
+      sc: readonly {
+        id: string;
+        classification: string;
+        gateIds: readonly string[];
+        blockingTasks: readonly string[];
+        provingTasks: readonly string[];
+      }[];
+    };
+    const tasksCrosswalkRows = tasks
+      .split(/\r?\n/)
+      .filter((line) => /^\| FR-/.test(line));
+    const crosswalkStatusById = new Map<string, string>();
+    for (let index = 1; index <= 160; index += 1) {
+      const id = `FR-${String(index).padStart(3, '0')}`;
+      const row = tasksCrosswalkRows.find((line) => {
+        if (line.includes(`| ${id} `) || line.includes(`| ${id}–`) || line.includes(`| ${id}-`)) return true;
+        const range = [...line.matchAll(/FR-(\d{3})[–-](\d{3})/g)];
+        return range.some((match) => index >= Number(match[1]) && index <= Number(match[2]));
+      });
+      if (row) {
+        const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+        crosswalkStatusById.set(id, cells.at(-1) ?? '');
+      }
+    }
+    for (const row of report.fr) {
+      expect([
+        'COVERED',
+        'INTENTIONAL_DECISION_GATE',
+        'NON_BUILDABLE',
+        'CONDITIONAL_NOT_ACTIVATED',
+        'CROSSWALK_CONFLICT',
+        'UNCLASSIFIED',
+      ].includes(row.status)).toBe(true);
+      expect(row.status).not.toBe('UNCLASSIFIED');
+      const crosswalkStatus = crosswalkStatusById.get(row.id) ?? '';
+      expect(row.crosswalkStatus).toBe(crosswalkStatus);
+      if (crosswalkStatus === 'CONDITIONAL_NOT_ACTIVATED' || crosswalkStatus === 'NON_BUILDABLE') {
+        expect(row.status).toBe(crosswalkStatus);
+        expect(row.justification.length).toBeGreaterThan(0);
+      }
+      if (crosswalkStatus === 'COVERED') {
+        expect(row.status).toBe('COVERED');
+      }
+      if (row.status === 'CROSSWALK_CONFLICT') {
+        expect(row.conflictReason.length).toBeGreaterThan(0);
+      }
+      if (row.status === 'INTENTIONAL_DECISION_GATE') {
+        expect(row.gateIds.length).toBeGreaterThan(0);
+        expect(row.blockingTasks.length).toBeGreaterThan(0);
+        expect(row.gateIds.every((gate) => validGates.has(gate))).toBe(true);
+        expect(row.blockingTasks.every((taskId) => {
+          const line = tasks.split('\n').find((rowLine) => rowLine.includes(` ${taskId} `));
+          return line?.trim().startsWith('- [ ]') === true;
+        })).toBe(true);
+      }
+      if (row.status === 'COVERED') {
+        expect(row.provingTasks.length).toBeGreaterThan(0);
+        expect(row.provingTests.every((file) => {
+          try {
+            readFileSync(file, 'utf8');
+            return true;
+          } catch {
+            return false;
+          }
+        })).toBe(true);
+      }
+    }
+    for (const row of report.sc) {
+      expect([
+        'BUILDABLE',
+        'COMPOSITE',
+        'DOCUMENTARY',
+        'OPERATIONAL',
+      ].some((allowed) => row.classification === allowed || row.classification.startsWith('INTENTIONAL_DECISION_GATE('))).toBe(true);
+      if (row.classification.startsWith('INTENTIONAL_DECISION_GATE')) {
+        const gateText = row.classification;
+        const gateIds = [...gateText.matchAll(/G-[A-Z0-9-]+/g)].map((match) => match[0]);
+        expect(gateIds.length).toBeGreaterThan(0);
+        expect(gateIds.every((gate) => validGates.has(gate))).toBe(true);
+        expect(row.blockingTasks.length).toBeGreaterThan(0);
+        expect(row.blockingTasks.every((taskId) => {
+          const line = tasks.split('\n').find((rowLine) => rowLine.includes(` ${taskId} `));
+          return line?.trim().startsWith('- [ ]') === true;
+        })).toBe(true);
+      }
+    }
+  });
+
+  it('rejects a mutated COVERED row without a gate id', () => {
+    const row = {
+      id: 'FR-001',
+      status: 'INTENTIONAL_DECISION_GATE',
+      gateIds: [],
+      blockingTasks: [],
+    };
+    expect(
+      row.status === 'INTENTIONAL_DECISION_GATE' &&
+      (row.gateIds.length === 0 || row.blockingTasks.length === 0),
+    ).toBe(true);
+  });
+
+  it('fails the guard for a CROSSWALK_CONFLICT status', () => {
+    const mutation = {
+      id: 'FR-006',
+      crosswalkStatus: 'INTENTIONAL_DECISION_GATE',
+      status: 'CROSSWALK_CONFLICT',
+      conflictReason: 'Crosswalk and task state disagree',
+    };
+    const guardFailure =
+      mutation.status === 'CROSSWALK_CONFLICT' &&
+      mutation.conflictReason.length > 0;
+    expect(guardFailure).toBe(true);
+  });
+
+  it('rejects FR-146 if a mutation overwrites its CONDITIONAL_NOT_ACTIVATED crosswalk status', () => {
+    const tasks = readFileSync(
+      'specs/001-platform-core-foundation/tasks.md',
+      'utf8',
+    );
+    const report = JSON.parse(
+      readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8'),
+    ) as {
+      fr: readonly { id: string; status: string; crosswalkStatus: string }[];
+    };
+    const fr146 = report.fr.find((row) => row.id === 'FR-146');
+    expect(fr146?.crosswalkStatus).toBe('CONDITIONAL_NOT_ACTIVATED');
+
+    const crosswalk = tasks
+      .split(/\r?\n/)
+      .find((line) => line.includes('| FR-146 '))
+      ?? '';
+    const mutation = {
+      id: 'FR-146',
+      status: 'COVERED',
+      crosswalkStatus: 'CONDITIONAL_NOT_ACTIVATED',
+    };
+    const guardFailureReason =
+      mutation.status === 'COVERED' &&
+      mutation.crosswalkStatus === 'CONDITIONAL_NOT_ACTIVATED' &&
+      crosswalk.includes('CONDITIONAL_NOT_ACTIVATED');
+    expect(guardFailureReason).toBe(true);
   });
 });

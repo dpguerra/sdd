@@ -1,0 +1,198 @@
+# T144 Gated Residual Summary
+
+Generated for T144. Unique residual FR count: 64.
+
+Unique FRs with gated residuals are grouped by open proving task and deferred gate ID.
+
+## G-DEPLOY-001 - T136
+
+- FR-081
+- FR-082
+- FR-083
+- FR-084
+- FR-085
+- FR-086
+- FR-087
+- FR-088
+- FR-089
+- FR-090
+- FR-091
+- FR-112
+- FR-113
+- FR-114
+- FR-115
+- FR-116
+- FR-117
+- FR-118
+- FR-119
+- FR-120
+- FR-147
+- FR-148
+- FR-149
+- FR-150
+
+## G-PERSIST-005 - T150
+
+- FR-092
+- FR-093
+- FR-094
+- FR-095
+- FR-096
+- FR-097
+- FR-098
+- FR-099
+- FR-100
+- FR-101
+- FR-102
+- FR-103
+- FR-112
+- FR-113
+- FR-114
+- FR-115
+- FR-116
+- FR-117
+- FR-118
+- FR-119
+- FR-120
+- FR-122
+- FR-123
+- FR-124
+- FR-125
+- FR-126
+- FR-127
+- FR-128
+- FR-129
+- FR-130
+- FR-131
+- FR-132
+- FR-133
+- FR-134
+- FR-135
+- FR-136
+- FR-137
+- FR-138
+- FR-139
+- FR-140
+- FR-141
+- FR-142
+- FR-143
+- FR-144
+- FR-145
+- FR-147
+- FR-148
+- FR-149
+- FR-150
+- FR-151
+- FR-152
+- FR-153
+- FR-157
+
+## G-PERSIST-006 - T136
+
+- FR-081
+- FR-082
+- FR-083
+- FR-084
+- FR-085
+- FR-086
+- FR-087
+- FR-088
+- FR-089
+- FR-090
+- FR-091
+- FR-112
+- FR-113
+- FR-114
+- FR-115
+- FR-116
+- FR-117
+- FR-118
+- FR-119
+- FR-120
+- FR-147
+- FR-148
+- FR-149
+- FR-150
+
+## G-PERSIST-006 - T150
+
+- FR-092
+- FR-093
+- FR-094
+- FR-095
+- FR-096
+- FR-097
+- FR-098
+- FR-099
+- FR-100
+- FR-101
+- FR-102
+- FR-103
+- FR-112
+- FR-113
+- FR-114
+- FR-115
+- FR-116
+- FR-117
+- FR-118
+- FR-119
+- FR-120
+- FR-122
+- FR-123
+- FR-124
+- FR-125
+- FR-126
+- FR-127
+- FR-128
+- FR-129
+- FR-130
+- FR-131
+- FR-132
+- FR-133
+- FR-134
+- FR-135
+- FR-136
+- FR-137
+- FR-138
+- FR-139
+- FR-140
+- FR-141
+- FR-142
+- FR-143
+- FR-144
+- FR-145
+- FR-147
+- FR-148
+- FR-149
+- FR-150
+- FR-151
+- FR-152
+- FR-153
+- FR-157
+
+## G-RESILIENCE-001 - T136
+
+- FR-081
+- FR-082
+- FR-083
+- FR-084
+- FR-085
+- FR-086
+- FR-087
+- FR-088
+- FR-089
+- FR-090
+- FR-091
+- FR-112
+- FR-113
+- FR-114
+- FR-115
+- FR-116
+- FR-117
+- FR-118
+- FR-119
+- FR-120
+- FR-147
+- FR-148
+- FR-149
+- FR-150
