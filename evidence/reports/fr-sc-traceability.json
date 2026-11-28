@@ -7458,7 +7458,11 @@
     },
     {
       "id": "SC-015",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T024",
         "T035",
@@ -7720,7 +7724,11 @@
     },
     {
       "id": "SC-023",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T046",
         "T050",
@@ -7744,7 +7752,11 @@
     },
     {
       "id": "SC-024",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T046",
         "T050",
@@ -7907,7 +7919,11 @@
     },
     {
       "id": "SC-029",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T046",
         "T050",
@@ -8425,7 +8441,11 @@
     },
     {
       "id": "SC-048",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T039",
         "T043",
@@ -8860,7 +8880,11 @@
     },
     {
       "id": "SC-061",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T046",
         "T050",
@@ -8884,7 +8908,11 @@
     },
     {
       "id": "SC-062",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T076",
         "T083",
@@ -9031,7 +9059,11 @@
     },
     {
       "id": "SC-066",
-      "classification": "BUILDABLE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "BUILDABLE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T039",
         "T040",
@@ -9075,7 +9107,11 @@
     },
     {
       "id": "SC-067",
-      "classification": "COMPOSITE",
+      "classification": "FR_PROOF_WEAK",
+      "crosswalkClassification": "COMPOSITE",
+      "proofWeak": [
+        "No cited test directly calls an imported production module."
+      ],
       "provingTasks": [
         "T079",
         "T084",

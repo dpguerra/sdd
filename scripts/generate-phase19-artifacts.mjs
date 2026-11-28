@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import ts from 'typescript';
 
 const root = process.cwd();
 const evidenceDir = join(root, 'evidence', 'reports');
@@ -131,6 +132,48 @@ function missingTestFilesFromTask(taskId) {
       return true;
     }
   });
+}
+
+const productionCallCache = new Map();
+function callsProductionModule(file) {
+  if (productionCallCache.has(file)) return productionCallCache.get(file);
+  const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
+  const bindings = new Set();
+  for (const statement of source.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
+        !statement.importClause || statement.importClause.isTypeOnly ||
+        !statement.moduleSpecifier.text.startsWith('.')) continue;
+    const resolved = ts.resolveModuleName(statement.moduleSpecifier.text, join(root, file), {
+      module: ts.ModuleKind.NodeNext,
+      moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    }, ts.sys).resolvedModule;
+    if (!resolved) continue;
+    const target = relative(root, resolved.resolvedFileName).split(sep).join('/');
+    if (!target.startsWith('src/') && !target.startsWith('packages/')) continue;
+    const clause = statement.importClause;
+    if (clause.name) bindings.add(clause.name.text);
+    if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
+      bindings.add(clause.namedBindings.name.text);
+    } else if (clause.namedBindings) {
+      for (const element of clause.namedBindings.elements) {
+        if (!element.isTypeOnly) bindings.add(element.name.text);
+      }
+    }
+  }
+  let called = false;
+  function visit(node) {
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      let expression = node.expression;
+      while (ts.isPropertyAccessExpression(expression) || ts.isElementAccessExpression(expression)) {
+        expression = expression.expression;
+      }
+      if (ts.isIdentifier(expression) && bindings.has(expression.text)) called = true;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  productionCallCache.set(file, called);
+  return called;
 }
 
 const crosswalkRows = tasksText
@@ -361,6 +404,7 @@ for (let index = 1; index <= 89; index += 1) {
     classification = cells[1] ?? 'UNCOVERED';
     tasks = (cells[2] ?? '').split(',').map((cell) => cell.trim()).filter(Boolean);
   }
+  const crosswalkClassification = classification;
   const provingTasks = [];
   for (const ref of tasks) {
     for (const taskId of parseTaskRef(ref)) provingTasks.push(taskId);
@@ -394,9 +438,16 @@ for (let index = 1; index <= 89; index += 1) {
     classification = 'BUILDABLE';
   }
 
+  const proofWeak = [];
+  if (['BUILDABLE', 'COMPOSITE'].includes(classification) && !provingTests.some(callsProductionModule)) {
+    classification = 'FR_PROOF_WEAK';
+    proofWeak.push('No cited test directly calls an imported production module.');
+  }
+
   scRows.push({
     id,
     classification,
+    ...(proofWeak.length > 0 ? { crosswalkClassification, proofWeak } : {}),
     provingTasks,
     completedProvingTasks: completed,
     provingTests,

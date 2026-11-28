@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildAuthorizedHealthView,
+  buildNotificationHealthView,
   buildPersistenceProjectionHealth,
 } from '../../../src/contexts/governance/presentation/health-status';
 import { createAlertNotificationIntent } from '../../../src/contexts/governance/application/notification-alert-bridge';
@@ -101,36 +102,73 @@ describe('health and alert authority', () => {
   });
 
   it('FR-147 keeps consumer health independent of unavailable EMAIL readiness', async () => {
-    const before = await buildAuthorizedHealthView(
+    const consumer = {
+      moduleId: 'consumer-a',
+      status: 'healthy' as const,
+      tenantId: 'tenant-a',
+      unavailableDependencies: [],
+    };
+    const dependencies = {
+      tenantId: 'tenant-a',
+      capabilityAvailable: true,
+      emailChannelAvailable: true,
+      emailProviderAvailable: false,
+      providerDetail: 'PRIVATE-PROVIDER-DETAIL-7f3a',
+    };
+    const view = await buildNotificationHealthView(
       tenantContext,
-      [{
-        moduleId: 'consumer-a',
-        status: 'healthy',
-        tenantId: 'tenant-a',
-        unavailableDependencies: [],
-      }],
-      [],
+      [consumer],
+      dependencies,
       { authorize: vi.fn().mockResolvedValue({ allowed: true }) },
     );
-    const emailReadiness = {
-      capability: 'notification',
-      channel: 'EMAIL',
-      available: false,
-      reason: 'provider unavailable',
-    };
-    expect(emailReadiness.available).toBe(false);
-    expect(before.modules[0]?.status).toBe('healthy');
+    expect(view.modules).toEqual([
+      consumer,
+      {
+        moduleId: 'platform-notification',
+        status: 'degraded',
+        tenantId: 'tenant-a',
+        unavailableDependencies: ['provider:EMAIL'],
+      },
+    ]);
+    expect(JSON.stringify(view)).not.toContain(dependencies.providerDetail);
 
-    await expect(buildAuthorizedHealthView(
+    await expect(buildNotificationHealthView(
       tenantContext,
-      [{
-        moduleId: 'tenant-b-marker',
-        status: 'unavailable',
-        tenantId: 'tenant-b',
-        unavailableDependencies: ['EMAIL'],
-      }],
-      [],
+      [consumer],
+      { ...dependencies, tenantId: 'tenant-b' },
       { authorize: vi.fn().mockResolvedValue({ allowed: true }) },
+    )).rejects.toMatchObject({
+      code: 'AUTHORIZATION_DENIED',
+      message: 'Health view crosses tenant scope.',
+    });
+  });
+
+  it('distinguishes notification capability and EMAIL channel unavailability', async () => {
+    const authorization = { authorize: vi.fn().mockResolvedValue({ allowed: true }) };
+    const base = {
+      tenantId: 'tenant-a',
+      capabilityAvailable: true,
+      emailChannelAvailable: true,
+      emailProviderAvailable: true,
+      providerDetail: 'PRIVATE-PROVIDER-DETAIL-7f3a',
+    };
+    const channelView = await buildNotificationHealthView(
+      tenantContext, [], { ...base, emailChannelAvailable: false }, authorization,
+    );
+    expect(channelView.modules[0]).toMatchObject({
+      status: 'degraded',
+      unavailableDependencies: ['channel:EMAIL'],
+    });
+    const capabilityView = await buildNotificationHealthView(
+      tenantContext, [], { ...base, capabilityAvailable: false }, authorization,
+    );
+    expect(capabilityView.modules[0]).toMatchObject({
+      status: 'unavailable',
+      unavailableDependencies: ['capability'],
+    });
+    await expect(buildNotificationHealthView(
+      tenantContext, [], base,
+      { authorize: vi.fn().mockResolvedValue({ allowed: false, reason: 'denied' }) },
     )).rejects.toMatchObject({ code: 'AUTHORIZATION_DENIED' });
   });
 

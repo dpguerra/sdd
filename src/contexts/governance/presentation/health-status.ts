@@ -45,6 +45,41 @@ export interface PersistenceProjectionHealth {
   readonly secretMarker?: string;
 }
 
+export interface NotificationReadinessDependencies {
+  readonly tenantId: string | null;
+  readonly capabilityAvailable: boolean;
+  readonly emailChannelAvailable: boolean;
+  readonly emailProviderAvailable: boolean;
+  readonly providerDetail: string;
+}
+
+export async function buildNotificationHealthView(
+  context: RequestContext,
+  consumerHealth: readonly ModuleHealth[],
+  dependencies: NotificationReadinessDependencies,
+  authorization: AuthorizationPort,
+): Promise<HealthView> {
+  const unavailableDependencies: string[] = [];
+  if (!dependencies.capabilityAvailable) unavailableDependencies.push('capability');
+  if (!dependencies.emailChannelAvailable) unavailableDependencies.push('channel:EMAIL');
+  if (!dependencies.emailProviderAvailable) unavailableDependencies.push('provider:EMAIL');
+
+  const notificationHealth: ModuleHealth = {
+    moduleId: 'platform-notification',
+    tenantId: dependencies.tenantId,
+    status: !dependencies.capabilityAvailable
+      ? 'unavailable'
+      : unavailableDependencies.length > 0 ? 'degraded' : 'healthy',
+    unavailableDependencies,
+  };
+  return buildAuthorizedHealthView(
+    context,
+    [...consumerHealth, notificationHealth],
+    [],
+    authorization,
+  );
+}
+
 export function buildPersistenceProjectionHealth(
   context: RequestContext,
   reports: readonly PersistenceProjectionHealth[],

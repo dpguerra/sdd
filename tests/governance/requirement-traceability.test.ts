@@ -1,10 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import { certifyRequirementTrace } from '../../src/contexts/governance/application/requirement-traceability';
 import { readFileSync } from 'node:fs';
+import { relative, resolve, sep } from 'node:path';
+import ts from 'typescript';
 
 function assertCrosswalkStatus(id: string, status: string, crosswalkStatus: string): void {
   const expected = crosswalkStatus.replace(/\(G-[A-Z0-9, -]+\)$/, '');
   expect(status, id).toBe(expected);
+}
+
+function hasProductionImport(file: string): boolean {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  return source.statements.some((statement) => {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
+        !statement.importClause || statement.importClause.isTypeOnly ||
+        !statement.moduleSpecifier.text.startsWith('.')) return false;
+    const clause = statement.importClause;
+    const hasValueBinding = !!clause.name || (
+      !!clause.namedBindings && (
+        ts.isNamespaceImport(clause.namedBindings) ||
+        clause.namedBindings.elements.some((element) => !element.isTypeOnly)
+      )
+    );
+    if (!hasValueBinding) return false;
+    const resolved = ts.resolveModuleName(statement.moduleSpecifier.text, resolve(file), {
+      module: ts.ModuleKind.NodeNext,
+      moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    }, ts.sys).resolvedModule;
+    if (!resolved) return false;
+    const target = relative(process.cwd(), resolved.resolvedFileName).split(sep).join('/');
+    return target.startsWith('src/') || target.startsWith('packages/');
+  });
+}
+
+function assertProductionImportProof(id: string, files: readonly string[]): void {
+  expect(files.some(hasProductionImport), `${id}: no proving test imports production code`).toBe(true);
 }
 
 describe('T154 requirement traceability', () => {
@@ -191,6 +221,7 @@ describe('T154 requirement traceability', () => {
             return false;
           }
         })).toBe(true);
+        assertProductionImportProof(row.id, row.provingTests);
       }
     }
     for (const row of report.sc) {
@@ -212,6 +243,21 @@ describe('T154 requirement traceability', () => {
         })).toBe(true);
       }
     }
+  });
+
+  it('rejects all success criteria with weak production-calling proof', () => {
+    const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
+      sc: readonly { id: string; classification: string }[];
+    };
+    expect(report.sc.filter((row) => row.classification === 'FR_PROOF_WEAK')
+      .map((row) => row.id)).toEqual([]);
+  });
+
+  it('rejects a COVERED proof fixture with no production import', () => {
+    expect(() => assertProductionImportProof(
+      'FR-001',
+      ['tests/fixtures/traceability/no-production-import.test.ts'],
+    )).toThrow(/FR-001: no proving test imports production code/);
   });
 
   it('rejects FR-080 mutated from the Gateway decision gate to COVERED', () => {
