@@ -205,12 +205,13 @@ function parseOwnership(value: unknown): OwnershipMap {
   for (const [id, entry] of Object.entries(value)) {
     if (
       typeof entry !== 'object' || entry === null || Array.isArray(entry) ||
-      !('primary' in entry) || !('reference' in entry) ||
-      !Array.isArray(entry.primary) || !Array.isArray(entry.reference) ||
+      !('primary' in entry) || !('reference' in entry) || !('textCited' in entry) ||
+      !Array.isArray(entry.primary) || !Array.isArray(entry.reference) || !Array.isArray(entry.textCited) ||
       !entry.primary.every((task: unknown) => typeof task === 'string') ||
-      !entry.reference.every((task: unknown) => typeof task === 'string')
+      !entry.reference.every((task: unknown) => typeof task === 'string') ||
+      !entry.textCited.every((task: unknown) => typeof task === 'string')
     ) throw new TypeError(`Invalid ownership entry ${id}`);
-    map[id] = { primary: entry.primary, reference: entry.reference };
+    map[id] = { primary: entry.primary, reference: entry.reference, textCited: entry.textCited };
   }
   return map;
 }
@@ -221,23 +222,56 @@ function validateOwnershipMap(input: string, taskText: string, map: OwnershipMap
   }
 }
 
+function crosswalkRowFailure(row: string, status: unknown): string | undefined {
+  const classification = rowClass(row);
+  if (classification === 'PROVEN') return undefined;
+  if (classification === 'GATED') {
+    const gates = [...row.matchAll(/\bG-[A-Z]+-\d{3}\b/g)].map((match) => match[0]);
+    if (
+      gates.length === 0 || typeof status !== 'object' || status === null ||
+      !('gates' in status) || typeof status.gates !== 'object' || status.gates === null
+    ) return 'GATED requires valid deferred gate';
+    const gateStates = status.gates;
+    if (gates.some((gate) => !validGates.has(gate) || Reflect.get(gateStates, gate) !== 'DEFERRED')) {
+      return 'GATED requires valid deferred gate';
+    }
+    return undefined;
+  }
+  if (classification === 'OPEN_TASK') {
+    return /\bT(?:137|140|141)\b/.test(row) ? undefined : 'OPEN_TASK requires T137, T140 or T141';
+  }
+  if (classification === 'CONDITIONAL') {
+    return /\bspec\.md:\d+\b/.test(row) ? undefined : 'CONDITIONAL requires spec.md locator';
+  }
+  return 'crosswalk owner requires PROVEN or supported exception';
+}
+
 function validateCompletedTaskOwners(input: string, taskText: string, map: OwnershipMap): void {
   validateOwnershipMap(input, taskText, map);
   const checked = new Set(
     [...taskText.matchAll(/^- \[[xX]\]\s+(T\d{3})\b/gm)]
       .map((match) => match[1]),
   );
-  const acceptable = new Set(['PROVEN', 'GATED', 'OPEN_TASK', 'CONDITIONAL']);
   const errors: string[] = [];
   for (const row of registerRows(input)) {
-    if (acceptable.has(rowClass(row))) continue;
     const owners = map[rowId(row)];
     if (owners === undefined) throw new TypeError(`Missing ownership for ${rowId(row)}`);
     for (const task of owners.primary) {
-      if (checked.has(task)) errors.push(`${task}: ${rowId(row)} (${rowClass(row)})`);
+      if (!checked.has(task)) continue;
+      const failure = owners.textCited.includes(task)
+        ? rowClass(row) === 'PROVEN' ? undefined : 'textCited requires PROVEN'
+        : crosswalkRowFailure(row, gateStatus);
+      if (failure !== undefined) errors.push(`${task}: ${rowId(row)} (${rowClass(row)}) [${failure}]`);
     }
   }
   if (errors.length > 0) throw new TypeError(`Completed task owners have unresolved rows: ${errors.join(', ')}`);
+}
+
+function isolateUnprovenRow(input: string, id: string): string {
+  return input.split(/\r?\n/).map((line) => {
+    if (!/^\|\s*(?:FR|SC)-\d+\s*\|/.test(line) || rowId(line) === id) return line;
+    return line.replace(classificationPattern, '| PROVEN');
+  }).join('\n');
 }
 
 describe('defect register governance', () => {
@@ -288,7 +322,7 @@ describe('defect register governance', () => {
       .toThrow(/FR-001.*C02/);
   });
 
-  it('requires every completed task owner to have an acceptable row classification', () => {
+  it('requires completed task owners to satisfy item 5 by ownership basis', () => {
     validateCompletedTaskOwners(text, tasks, parseOwnership(ownershipJson));
   });
 
@@ -306,6 +340,74 @@ describe('defect register governance', () => {
       .toThrow(/Ownership map is stale/);
   });
 
+  it('ignores round-written task notes when assigning primary owners', () => {
+    const mutated = tasks.replace(
+      /^(- \[ \] T007[^\r\n]*)/m,
+      '$1 (reopened: FR-001) (proof pending: SC-073) (reopened: ownership FR-005) (reopened: dod-item-5 FR-006)',
+    );
+    expect(mutated).not.toBe(tasks);
+    expect(generateOwnershipMap(mutated, text)).toEqual(generateOwnershipMap(tasks, text));
+  });
+
+  it('rejects a completed text-citing owner of an OPEN_TASK row', () => {
+    expect(tasks).toMatch(/^- \[ \] T003\b/m);
+    const mutated = tasks.replace(/^- \[ \] (T003\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(text, mutated, parseOwnership(ownershipJson)))
+      .toThrow(/T003: FR-121 \(OPEN_TASK\) \[textCited requires PROVEN\]/);
+  });
+
+  it('rejects a crosswalk-only checked owner of a defect row', () => {
+    const isolated = isolateUnprovenRow(text, 'FR-001')
+      .replace('| PROOF_ONLY; T020', '| DEFECT_NOT_WIRED; T020');
+    const mutated = tasks.replace(/^- \[ \] (T022\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .toThrow(/T022: FR-001 \(DEFECT_NOT_WIRED\) \[crosswalk owner requires/);
+  });
+
+  it('rejects a checked text-citing owner of a CONDITIONAL row', () => {
+    const isolated = isolateUnprovenRow(text, 'FR-146');
+    const mutated = tasks.replace(/^- \[ \] (T149\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .toThrow(/T149: FR-146 \(CONDITIONAL\) \[textCited requires PROVEN\]/);
+  });
+
+  it('rejects a GATED crosswalk row without a valid deferred gate', () => {
+    const row = registerRows(text).find((line) => rowId(line) === 'FR-080');
+    if (row === undefined) throw new TypeError('Missing FR-080');
+    const isolated = isolateUnprovenRow(text, 'FR-080')
+      .replace(row, row.replaceAll('G-GATEWAY-001', 'missing-gate'));
+    const mutated = tasks.replace(/^- \[ \] (T054\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .toThrow(/T054: FR-080 \(GATED\) \[GATED requires valid deferred gate\]/);
+    expect(crosswalkRowFailure(row, { gates: { 'G-GATEWAY-001': 'PASS' } }))
+      .toBe('GATED requires valid deferred gate');
+  });
+
+  it('rejects a CONDITIONAL crosswalk row without a spec locator', () => {
+    const row = registerRows(text).find((line) => rowId(line) === 'FR-146');
+    if (row === undefined) throw new TypeError('Missing FR-146');
+    const isolated = isolateUnprovenRow(text, 'FR-146').replace(row, row.replace('spec.md:824', 'spec.md'));
+    const mutated = tasks.replace(/^- \[ \] (T044\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .toThrow(/T044: FR-146 \(CONDITIONAL\) \[CONDITIONAL requires spec.md locator\]/);
+  });
+
+  it('rejects an OPEN_TASK crosswalk row without an allowed task', () => {
+    const row = registerRows(text).find((line) => rowId(line) === 'FR-100');
+    if (row === undefined) throw new TypeError('Missing FR-100');
+    const isolated = isolateUnprovenRow(text, 'FR-100').replace(row, row.replaceAll('T141', 'T139'));
+    const mutated = tasks.replace(/^- \[ \] (T073\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .toThrow(/T073: FR-100 \(OPEN_TASK\) \[OPEN_TASK requires T137, T140 or T141\]/);
+  });
+
+  it('accepts a crosswalk-only owner of a CONDITIONAL row with a spec locator', () => {
+    const isolated = isolateUnprovenRow(text, 'FR-146');
+    const mutated = tasks.replace(/^- \[ \] (T044\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(isolated, mutated, generateOwnershipMap(mutated, isolated)))
+      .not.toThrow();
+  });
+
   it('rejects moving a primary owner into references', () => {
     const map = parseOwnership(ownershipJson);
     const row = map['FR-001'];
@@ -315,6 +417,7 @@ describe('defect register governance', () => {
     map['FR-001'] = {
       primary: row.primary.filter((task) => task !== 'T022'),
       reference: [...row.reference, 'T022'].sort(),
+      textCited: row.textCited,
     };
     expect(() => validateCompletedTaskOwners(text, tasks, map))
       .toThrow(/Ownership map is stale/);

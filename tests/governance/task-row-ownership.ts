@@ -1,6 +1,7 @@
 export interface RowOwnership {
   readonly primary: readonly string[];
   readonly reference: readonly string[];
+  readonly textCited: readonly string[];
 }
 
 export type OwnershipMap = Record<string, RowOwnership>;
@@ -25,12 +26,14 @@ function expandIds(text: string, kind: 'task' | 'requirement'): string[] {
 export function generateOwnershipMap(tasks: string, register: string): OwnershipMap {
   const primary = new Map<string, Set<string>>();
   const reference = new Map<string, Set<string>>();
+  const textCited = new Map<string, Set<string>>();
   for (const prefix of ['FR', 'SC']) {
     const count = prefix === 'FR' ? 160 : 89;
     for (let number = 1; number <= count; number++) {
       const id = `${prefix}-${String(number).padStart(3, '0')}`;
       primary.set(id, new Set());
       reference.set(id, new Set());
+      textCited.set(id, new Set());
     }
   }
   const knownTasks = new Set<string>();
@@ -40,10 +43,13 @@ export function generateOwnershipMap(tasks: string, register: string): Ownership
     if (task === undefined) continue;
     if (knownTasks.has(task)) throw new TypeError(`Duplicate task ${task}`);
     knownTasks.add(task);
-    for (const id of expandIds(line, 'requirement')) {
+    const taskText = line.replace(/\((?:reopened|proof pending):[^)]*\)/g, '');
+    for (const id of expandIds(taskText, 'requirement')) {
       const owners = primary.get(id);
-      if (owners === undefined) throw new TypeError(`Unknown requirement ${id} in ${task}`);
+      const citations = textCited.get(id);
+      if (owners === undefined || citations === undefined) throw new TypeError(`Unknown requirement ${id} in ${task}`);
       owners.add(task);
+      citations.add(task);
     }
   }
   let section: 'fr' | 'sc' | undefined;
@@ -82,13 +88,15 @@ export function generateOwnershipMap(tasks: string, register: string): Ownership
   const result: OwnershipMap = {};
   for (const [id, owners] of primary) {
     const references = reference.get(id);
-    if (references === undefined) throw new TypeError(`Missing reference set ${id}`);
+    const citations = textCited.get(id);
+    if (references === undefined || citations === undefined) throw new TypeError(`Missing ownership set ${id}`);
     for (const task of [...owners, ...references]) {
       if (!knownTasks.has(task)) throw new TypeError(`Unknown task ${task} in ${id}`);
     }
     result[id] = {
       primary: [...owners].sort(),
       reference: [...references].filter((task) => !owners.has(task)).sort(),
+      textCited: [...citations].sort(),
     };
   }
   return result;
