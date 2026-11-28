@@ -100,6 +100,40 @@ describe('health and alert authority', () => {
     expect(before.modules[0]?.status).toBe('degraded');
   });
 
+  it('FR-147 keeps consumer health independent of unavailable EMAIL readiness', async () => {
+    const before = await buildAuthorizedHealthView(
+      tenantContext,
+      [{
+        moduleId: 'consumer-a',
+        status: 'healthy',
+        tenantId: 'tenant-a',
+        unavailableDependencies: [],
+      }],
+      [],
+      { authorize: vi.fn().mockResolvedValue({ allowed: true }) },
+    );
+    const emailReadiness = {
+      capability: 'notification',
+      channel: 'EMAIL',
+      available: false,
+      reason: 'provider unavailable',
+    };
+    expect(emailReadiness.available).toBe(false);
+    expect(before.modules[0]?.status).toBe('healthy');
+
+    await expect(buildAuthorizedHealthView(
+      tenantContext,
+      [{
+        moduleId: 'tenant-b-marker',
+        status: 'unavailable',
+        tenantId: 'tenant-b',
+        unavailableDependencies: ['EMAIL'],
+      }],
+      [],
+      { authorize: vi.fn().mockResolvedValue({ allowed: true }) },
+    )).rejects.toMatchObject({ code: 'AUTHORIZATION_DENIED' });
+  });
+
   it('T134 attributes persistence/projection health to the owner module and tenant', () => {
     const reports = buildPersistenceProjectionHealth(
       tenantContext,

@@ -1,6 +1,8 @@
 {
   "generatedBy": "T153",
-  "changedModuleCatalogFiles": [],
+  "changedModuleCatalogFiles": [
+    "src/contexts/module-catalog/application/manifest-validation.ts"
+  ],
   "coreDomainApplicationModified": false,
   "hardCodedModuleAllowlist": false,
   "representativeCompliantFixtures": 10,

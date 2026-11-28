@@ -212,8 +212,6 @@ function crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, 
 
 const proofWeakFiles = new Map([
   ['FR-080', 'tests/contract/api-publication/route-lifecycle.test.ts'],
-  ['FR-149', 'tests/contract/notification/intent-submission.test.ts'],
-  ['FR-155', 'tests/integration/channels/canonical-capability-conformance.test.ts'],
 ]);
 
 const centralProofTests = new Map([
@@ -227,20 +225,14 @@ const centralProofTests = new Map([
   ['FR-144', ['tests/contract/observability/module-telemetry.test.ts']],
   ['FR-147', ['tests/e2e/observability/health-and-alert-authority.test.ts']],
   ['FR-151', ['tests/unit/notification/private-state-certification.test.ts']],
+  ['FR-149', ['tests/contract/module-catalog/scaffold-contract.test.ts']],
+  ['FR-155', ['tests/integration/channels/canonical-capability-conformance.test.ts']],
 ]);
 
 const implementationGaps = new Map([
   ['FR-080', {
     file: 'docs/architecture/adr/gateway-selection.md',
     reason: 'No approved Gateway product ADR or product-selection evidence exists.',
-  }],
-  ['FR-149', {
-    file: 'src/contexts/module-catalog/application/manifest-validation.ts',
-    reason: 'Module manifest validation does not reject provider-specific dependency fields.',
-  }],
-  ['FR-155', {
-    file: 'src/contexts/governance/application/channel-conformance.ts',
-    reason: 'No direct Notification persistence-access rejection guard exists for governed channels.',
   }],
 ]);
 

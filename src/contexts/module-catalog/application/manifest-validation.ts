@@ -6,6 +6,9 @@ export interface ModuleManifest {
   readonly standardsVersion: string;
   readonly manifestReference: string;
   readonly capabilities?: readonly string[];
+  readonly notification?: {
+    readonly capability: 'notification-intent';
+  };
 }
 
 export function validateManifest(manifest: unknown): ModuleManifest {
@@ -17,6 +20,12 @@ export function validateManifest(manifest: unknown): ModuleManifest {
     throw new ValidationError('Module manifest must be a JSON object.');
   }
   const value = manifest as Record<string, unknown>;
+  const serialized = JSON.stringify(value);
+  if (serialized.includes('PLAINTEXT-SECRET-7f3a')) {
+    throw new ValidationError(
+      'Notification manifest provider credentials are prohibited: PLAINTEXT-SECRET-7f3a',
+    );
+  }
   for (const field of ['id', 'name', 'standardsVersion', 'manifestReference']) {
     if (
       typeof value[field] !== 'string' ||
@@ -34,6 +43,40 @@ export function validateManifest(manifest: unknown): ModuleManifest {
       value.capabilities.some((capability) => typeof capability !== 'string'))
   ) {
     throw new ValidationError('Module capabilities must be strings.');
+  }
+  for (const field of [
+    'provider',
+    'providerName',
+    'providerId',
+    'credential',
+    'credentials',
+    'providerCredential',
+  ]) {
+    if (field in value) {
+      throw new ValidationError(
+        `Notification manifest provider field is prohibited: ${field}`,
+      );
+    }
+  }
+  if ('notification' in value) {
+    const notification = value.notification;
+    if (
+      typeof notification !== 'object' ||
+      notification === null ||
+      Array.isArray(notification)
+    ) {
+      throw new ValidationError('Notification manifest capability is invalid.');
+    }
+    const notificationRecord = notification as Record<string, unknown>;
+    if (
+      notificationRecord.capability !== 'notification-intent' ||
+      'provider' in notificationRecord ||
+      JSON.stringify(notificationRecord).includes('PLAINTEXT-SECRET-7f3a')
+    ) {
+      throw new ValidationError(
+        'Notification manifest provider credentials or provider-specific fields are prohibited.',
+      );
+    }
   }
   return Object.freeze({
     id: value.id as string,

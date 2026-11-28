@@ -237,4 +237,29 @@ describe('US12 canonical channel conformance', () => {
       gateChannelConformance('rest', true, changedContractEvidence),
     ).toMatchObject({ available: false });
   });
+
+  it('FR-155 lets compliant Notification channels use the canonical Application capability', () => {
+    expect(gateChannelConformance('rest', true, {
+      ...evidence,
+      directNotificationPersistenceAccess: false,
+      canonicalAuthorization: evidence.authorization,
+    }).available).toBe(true);
+  });
+
+  it('FR-155 rejects direct Notification persistence and authorization divergence', () => {
+    expect(() =>
+      gateChannelConformance('rest', true, {
+        ...evidence,
+        directNotificationPersistenceAccess: true,
+      }),
+    ).toThrow(/canonical Application capability|direct persistence/i);
+
+    expect(() =>
+      gateChannelConformance('mcp', true, {
+        ...evidence,
+        authorization: false,
+        canonicalAuthorization: true,
+      }),
+    ).toThrow(/differs from the canonical Application capability/i);
+  });
 });

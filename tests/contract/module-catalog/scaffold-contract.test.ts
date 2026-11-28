@@ -4,6 +4,7 @@ import addFormats from 'ajv-formats';
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { moduleTemplate } from '../../../src/contexts/module-catalog/infrastructure/templates/module-template';
+import { validateManifest } from '../../../src/contexts/module-catalog/application/manifest-validation';
 
 describe('generated module contract declarations', () => {
   it('pre-populates referenced Integration Event and synchronous declarations', () => {
@@ -108,5 +109,34 @@ describe('generated module contract declarations', () => {
       manifestReference: 'urn:module:orders:1.0.0',
     }).find((file) => file.relativePath.endsWith('manifest.json'));
     expect(manifest?.content).toContain('"capabilities": []');
+  });
+
+  it('FR-149 accepts logical Notification capability without provider details', () => {
+    expect(validateManifest({
+      id: 'notifications',
+      name: 'Notifications',
+      standardsVersion: '1.0.0',
+      manifestReference: 'urn:module:notifications:1.0.0',
+      capabilities: ['notification-intent'],
+      notification: { capability: 'notification-intent' },
+    }).capabilities).toEqual(['notification-intent']);
+  });
+
+  it('FR-149 rejects provider names and plaintext credentials', () => {
+    expect(() => validateManifest({
+      id: 'notifications',
+      name: 'Notifications',
+      standardsVersion: '1.0.0',
+      manifestReference: 'urn:module:notifications:1.0.0',
+      providerName: 'SendGrid',
+    })).toThrow(/provider field is prohibited|provider-specific/i);
+
+    expect(() => validateManifest({
+      id: 'notifications',
+      name: 'Notifications',
+      standardsVersion: '1.0.0',
+      manifestReference: 'urn:module:notifications:1.0.0',
+      providerCredential: 'PLAINTEXT-SECRET-7f3a',
+    })).toThrow(/provider credentials|provider field|PLAINTEXT-SECRET-7f3a/i);
   });
 });

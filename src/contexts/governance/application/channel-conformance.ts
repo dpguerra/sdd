@@ -14,6 +14,8 @@ export interface ChannelConformanceEvidence {
   readonly correlation: boolean;
   readonly trace: boolean;
   readonly architecture: boolean;
+  readonly directNotificationPersistenceAccess?: boolean;
+  readonly canonicalAuthorization?: boolean;
 }
 
 export interface ChannelConformanceResult {
@@ -37,7 +39,24 @@ export function gateChannelConformance(
       missingGates: Object.freeze([]),
     });
   }
+  if (evidence.directNotificationPersistenceAccess === true) {
+    throw new ValidationError(
+      'Notification channel direct persistence access is prohibited; use the canonical Application capability.',
+    );
+  }
+  if (
+    evidence.canonicalAuthorization !== undefined &&
+    evidence.authorization !== evidence.canonicalAuthorization
+  ) {
+    throw new ValidationError(
+      'Notification channel authorization differs from the canonical Application capability.',
+    );
+  }
   const missing = Object.entries(evidence)
+    .filter(([gate]) =>
+      gate !== 'directNotificationPersistenceAccess' &&
+      gate !== 'canonicalAuthorization',
+    )
     .filter(([, passed]) => passed !== true)
     .map(([gate]) => gate);
   return Object.freeze({

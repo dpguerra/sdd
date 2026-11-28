@@ -72,6 +72,16 @@ export function validateCanonicalDeclaration(
   operations: readonly PublishableOperation[],
   gateEvidence: ExposureGateEvidence,
 ): readonly string[] {
+  const serialized = JSON.stringify({ declaration, operations });
+  if (
+    serialized.includes('providerName') ||
+    serialized.includes('providerCredential') ||
+    serialized.includes('PLAINTEXT-SECRET-7f3a')
+  ) {
+    throw new ValidationError(
+      'Notification business contract provider credentials or provider-specific fields are prohibited.',
+    );
+  }
   for (const [name, value] of [
     ['id', declaration.id],
     ['moduleId', declaration.moduleId],

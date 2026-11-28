@@ -6507,19 +6507,11 @@
     },
     {
       "id": "FR-149",
-      "status": "IMPLEMENTATION_GAP",
-      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
       "conflictReason": "",
-      "proofWeak": [
-        {
-          "file": "tests/contract/notification/intent-submission.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
-      "implementationGap": {
-        "file": "src/contexts/module-catalog/application/manifest-validation.ts",
-        "reason": "Module manifest validation does not reject provider-specific dependency fields."
-      },
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T067",
         "T068",
@@ -6550,7 +6542,8 @@
         "tests/security/notification/authority-gate.test.ts",
         "tests/security/notification/lifecycle-gate.test.ts",
         "tests/integration/api-publication/gateway-outage.test.ts",
-        "tests/contract/contracts/contract-validation.test.ts"
+        "tests/contract/contracts/contract-validation.test.ts",
+        "tests/contract/module-catalog/scaffold-contract.test.ts"
       ],
       "missingTestFiles": [],
       "gatedResidual": [
@@ -6844,19 +6837,11 @@
     },
     {
       "id": "FR-155",
-      "status": "IMPLEMENTATION_GAP",
-      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "status": "COVERED",
+      "crosswalkStatus": "COVERED",
       "conflictReason": "",
-      "proofWeak": [
-        {
-          "file": "tests/integration/channels/canonical-capability-conformance.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
-      "implementationGap": {
-        "file": "src/contexts/governance/application/channel-conformance.ts",
-        "reason": "No direct Notification persistence-access rejection guard exists for governed channels."
-      },
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
