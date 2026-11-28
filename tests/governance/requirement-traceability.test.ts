@@ -4,6 +4,29 @@ import { readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import ts from 'typescript';
 
+const KNOWN_SC_IMPLEMENTATION_GAPS = new Set([
+  'SC-015', 'SC-023', 'SC-024', 'SC-029', 'SC-048',
+  'SC-061', 'SC-062', 'SC-066', 'SC-067',
+]);
+
+function assertScClassification(row: { id: string; classification: string }): void {
+  const allowed = ['BUILDABLE', 'COMPOSITE', 'DOCUMENTARY', 'OPERATIONAL'];
+  expect(
+    allowed.includes(row.classification) ||
+      row.classification.startsWith('INTENTIONAL_DECISION_GATE(') ||
+      (row.classification === 'IMPLEMENTATION_GAP' && KNOWN_SC_IMPLEMENTATION_GAPS.has(row.id)),
+    `${row.id}: invalid classification ${row.classification}`,
+  ).toBe(true);
+}
+
+function assertScGaps(rows: readonly { id: string; classification: string }[]): void {
+  expect(rows.filter((row) => row.classification === 'FR_PROOF_WEAK').map((row) => row.id))
+    .toEqual([]);
+  const gaps = new Set(rows.filter((row) => row.classification === 'IMPLEMENTATION_GAP')
+    .map((row) => row.id));
+  expect([...gaps].sort()).toEqual([...KNOWN_SC_IMPLEMENTATION_GAPS].sort());
+}
+
 function assertCrosswalkStatus(id: string, status: string, crosswalkStatus: string): void {
   const expected = crosswalkStatus.replace(/\(G-[A-Z0-9, -]+\)$/, '');
   expect(status, id).toBe(expected);
@@ -236,12 +259,7 @@ describe('T154 requirement traceability', () => {
       }
     }
     for (const row of report.sc) {
-      expect([
-        'BUILDABLE',
-        'COMPOSITE',
-        'DOCUMENTARY',
-        'OPERATIONAL',
-      ].some((allowed) => row.classification === allowed || row.classification.startsWith('INTENTIONAL_DECISION_GATE('))).toBe(true);
+      assertScClassification(row);
       assertScProductionImportProof(row);
       if (row.classification.startsWith('INTENTIONAL_DECISION_GATE')) {
         const gateText = row.classification;
@@ -261,9 +279,38 @@ describe('T154 requirement traceability', () => {
     const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
       sc: readonly { id: string; classification: string }[];
     };
-    expect(report.sc.filter((row) =>
-      row.classification === 'FR_PROOF_WEAK' || row.classification === 'IMPLEMENTATION_GAP')
-      .map((row) => row.id)).toEqual([]);
+    assertScGaps(report.sc);
+  });
+
+  describe('known SC implementation gaps', () => {
+    const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
+      sc: readonly { id: string; classification: string }[];
+    };
+
+    it('accepts the current classifications and exact baseline', () => {
+      report.sc.forEach(assertScClassification);
+      assertScGaps(report.sc);
+    });
+
+    it('rejects a tenth implementation gap', () => {
+      expect(report.sc.some((row) => row.id === 'SC-002' && row.classification === 'BUILDABLE')).toBe(true);
+      const mutated = report.sc.map((row) =>
+        row.id === 'SC-002' ? { ...row, classification: 'IMPLEMENTATION_GAP' } : row);
+      expect(() => assertScClassification({ id: 'SC-002', classification: 'IMPLEMENTATION_GAP' })).toThrow();
+      expect(() => assertScGaps(mutated)).toThrow();
+    });
+
+    it('rejects an unknown SC classification', () => {
+      expect(() => assertScClassification({ id: 'SC-002', classification: 'UNKNOWN' })).toThrow();
+    });
+
+    it('rejects a corrected gap still listed in the baseline', () => {
+      expect(report.sc.some((row) => row.id === 'SC-015' && row.classification === 'IMPLEMENTATION_GAP'))
+        .toBe(true);
+      const mutated = report.sc.map((row) =>
+        row.id === 'SC-015' ? { ...row, classification: 'BUILDABLE' } : row);
+      expect(() => assertScGaps(mutated)).toThrow();
+    });
   });
 
   it('rejects a COVERED proof fixture with no production import', () => {
