@@ -98,7 +98,7 @@ export class PostgresInboxAdapter implements InboxPort {
     event: ProcessedEvent,
   ): Promise<'recorded' | 'duplicate'> {
     try {
-      await this.prisma.$executeRaw(Prisma.sql`
+      const count = await this.prisma.$executeRaw(Prisma.sql`
         INSERT INTO event_bus.processed_events (
           subscription_id, subscriber_module_id, event_id, tenant_id,
           processed_at, effect_reference
@@ -109,7 +109,7 @@ export class PostgresInboxAdapter implements InboxPort {
         )
         ON CONFLICT (subscription_id, event_id, tenant_id) DO NOTHING
       `);
-      return 'recorded';
+      return count === 1 ? 'recorded' : 'duplicate';
     } catch {
       return 'duplicate';
     }

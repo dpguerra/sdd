@@ -102,64 +102,43 @@
     {
       "layer": "Application",
       "threshold": 85,
-      "linePercent": 83.93895348837209,
-      "branchPercent": 76.7321613236815,
-      "measuredPercent": 83.93895348837209,
+      "linePercent": 83.9874031007752,
+      "branchPercent": 76.98658410732713,
+      "measuredPercent": 83.9874031007752,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\publication-service.ts",
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\validate-api-declaration.ts",
         "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\record-identity-audit.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\tenant-audit.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\channel-conformance.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\compliance-assessment.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\contract-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\coverage-enforcement.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\data-model-field-traceability.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\deployment-readiness.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-data-declaration-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-alert-bridge.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-certification.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\operation-task-registry.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\persistence-safety-certification.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\publish-standards.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\normalization.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\catalog-queries.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\manifest-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\refresh-module-template.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-module.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\submission-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
         "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\query-delivery-status.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\request-child-provisioning.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\tenant-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\shared\\application\\canonical-capability-invoker.ts",
         "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts"
       ]
     },
     {
       "layer": "critical Application",
       "threshold": 95,
-      "linePercent": 80.59901654000893,
-      "branchPercent": 74.8971193415638,
-      "measuredPercent": 80.59901654000893,
+      "linePercent": 80.68842199374163,
+      "branchPercent": 75.40983606557377,
+      "measuredPercent": 80.68842199374163,
       "passed": false,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
@@ -172,7 +151,6 @@
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
@@ -191,22 +169,17 @@
     {
       "layer": "Infrastructure",
       "threshold": 70,
-      "linePercent": 51.07692307692307,
-      "branchPercent": 47.78761061946903,
-      "measuredPercent": 51.07692307692307,
+      "linePercent": 53.47648261758691,
+      "branchPercent": 50.427350427350426,
+      "measuredPercent": 53.47648261758691,
       "passed": false,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\src\\contexts\\audit\\infrastructure\\postgres-audit-writer.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\configuration\\infrastructure\\postgres-tenant-settings.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\rabbitmq-event-bus-adapter.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-bootstrap.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-repository.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-administration.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-repository.ts"
+        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-lifecycle.ts"
       ]
     },
     {
@@ -217,10 +190,7 @@
       "measuredPercent": 80,
       "passed": true,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\src\\channels\\rest\\canonical-capability.adapter.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\configuration\\presentation\\configuration-handlers.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\presentation\\identity-handlers.ts"
+        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts"
       ]
     },
     {
@@ -231,7 +201,6 @@
       "measuredPercent": 92.55813953488372,
       "passed": true,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\standalone-extension.ts",
         "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts"
       ]
     }

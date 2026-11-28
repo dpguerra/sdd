@@ -1,7 +1,10 @@
 import amqp from 'amqplib';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { parseEventDeliveryPolicy } from '../../../src/contexts/event-bus/application/delivery-policy';
+import {
+  nextExponentialBackoff,
+  parseEventDeliveryPolicy,
+} from '../../../src/contexts/event-bus/application/delivery-policy';
 import { relayCommittedOutbox } from '../../../src/contexts/event-bus/application/deliver-integration-event';
 import { RabbitMqEventBusAdapter } from '../../../src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
 import { EventOrderingGate } from '../../../src/contexts/event-bus/domain/event-ordering';
@@ -229,6 +232,83 @@ describe('real RabbitMQ Event Bus evidence', () => {
   it('fails startup policy without a missing or invalid value', () => {
     expect(() => parseEventDeliveryPolicy(undefined)).toThrow();
     expect(() => parseEventDeliveryPolicy('{"maxAttempts":0}')).toThrow();
+  });
+
+  it('applies bounded exponential backoff and rejects an exhausted retry policy', () => {
+    const policy = parseEventDeliveryPolicy(
+      '{"maxAttempts":4,"initialBackoffMs":10,"maxBackoffMs":40,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
+    );
+    expect(nextExponentialBackoff(policy, 1)).toBe(10);
+    expect(nextExponentialBackoff(policy, 2)).toBe(20);
+    expect(nextExponentialBackoff(policy, 3)).toBe(40);
+    expect(nextExponentialBackoff(policy, 4)).toBe(40);
+    expect(() => nextExponentialBackoff(policy, 0)).toThrow(/positive integer/);
+  });
+
+  it('RabbitMqEventBusAdapter preserves tenant routing and excludes a second tenant marker', async () => {
+    const policy = parseEventDeliveryPolicy(
+      '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
+    );
+    const suffix = randomUUID();
+    const exchange = `tenant-routing-${suffix}`;
+    const adapter = new RabbitMqEventBusAdapter(
+      url,
+      {
+        exchange,
+        deadLetterExchange: `tenant-routing-dlx-${suffix}`,
+        subscribers: [
+          {
+            id: 'subscription-a',
+            subscriberModuleId: `routing-a-${suffix}`,
+            eventType: 'tenant-a.platform.TenantCreated',
+            handlerId: `handler-a-${suffix}`,
+            tenantId: 'tenant-a',
+            schemaVersion: '1.0.0',
+            status: 'active',
+          },
+          {
+            id: 'subscription-b',
+            subscriberModuleId: `routing-b-${suffix}`,
+            eventType: 'tenant-b.platform.TenantCreated',
+            handlerId: `handler-b-${suffix}`,
+            tenantId: 'tenant-b',
+            schemaVersion: '1.0.0',
+            status: 'active',
+          },
+        ],
+      },
+      policy,
+    );
+    await adapter.connect();
+    const accepted = await adapter.publish({
+      eventId: randomUUID(),
+      aggregateId: 'aggregate-a',
+      tenantId: 'tenant-a',
+      timestamp: '2026-11-27T00:00:00Z',
+      eventType: 'tenant-a.platform.TenantCreated',
+      data: { tenantMarker: 'tenant-a-marker' },
+      metadata: { correlationId: 'correlation-a' },
+      schemaVersion: '1.0.0',
+      sourceModuleId: 'module-a',
+      correlationId: 'correlation-a',
+    });
+    expect(accepted.tenantId).toBe('tenant-a');
+    expect(JSON.stringify(accepted)).not.toContain('tenant-b-marker');
+    await expect(
+      adapter.publish({
+        eventId: randomUUID(),
+        aggregateId: 'aggregate-b',
+        tenantId: '',
+        timestamp: '2026-11-27T00:00:00Z',
+        eventType: 'tenant-b.platform.TenantCreated',
+        data: { tenantMarker: 'tenant-b-marker' },
+        metadata: {},
+        schemaVersion: '1.0.0',
+        sourceModuleId: 'module-b',
+        correlationId: 'correlation-b',
+      }),
+    ).rejects.toThrow(/invalid|tenant/i);
+    await adapter.close();
   });
 
   it('routes persistent failures to a subscriber dead-letter queue', async () => {

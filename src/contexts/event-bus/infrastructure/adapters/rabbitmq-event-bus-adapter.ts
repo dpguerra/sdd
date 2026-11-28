@@ -95,6 +95,9 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
     ) {
       throw new ValidationError('Integration Event envelope is invalid.');
     }
+    if (String(event.tenantId).trim().length === 0) {
+      throw new ValidationError('Integration Event tenant is required.');
+    }
     if (!this.channel) throw new ValidationError('RabbitMQ is not connected.');
     const routingKey = String(event.eventType);
     const body = Buffer.from(JSON.stringify(event));

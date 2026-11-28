@@ -228,6 +228,6 @@ describe('production PostgreSQL adapter gate evidence', () => {
         processedAt: '2026-11-27T00:00:03Z',
         effectReference: 'effect-a',
       }),
-    ).resolves.toBe('recorded');
+    ).resolves.toBe('duplicate');
   });
 });

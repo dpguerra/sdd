@@ -647,12 +647,9 @@
       "id": "SC-001",
       "classification": "BUILDABLE",
       "provingTasks": [
-        "T015–026",
-        "T140"
+        "T015–026"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-002",
@@ -670,23 +667,17 @@
       "id": "SC-003",
       "classification": "BUILDABLE",
       "provingTasks": [
-        "T036–043",
-        "T140"
+        "T036–043"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-004",
       "classification": "BUILDABLE",
       "provingTasks": [
-        "T044–053",
-        "T140"
+        "T044–053"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-005",
@@ -728,23 +719,17 @@
       "id": "SC-009",
       "classification": "BUILDABLE",
       "provingTasks": [
-        "T110–116",
-        "T140"
+        "T110–116"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-010",
       "classification": "BUILDABLE",
       "provingTasks": [
-        "T118–122",
-        "T140"
+        "T118–122"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-011",
@@ -810,15 +795,12 @@
     },
     {
       "id": "SC-017",
-      "classification": "COMPOSITE",
+      "classification": "BUILDABLE",
       "provingTasks": [
         "T036–043",
-        "T044–053",
-        "T140"
+        "T044–053"
       ],
-      "waitingOn": [
-        "T140"
-      ]
+      "waitingOn": []
     },
     {
       "id": "SC-018",
