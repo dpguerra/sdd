@@ -20,6 +20,8 @@ Lifecycle declarations list each operation, or use
 requires evidence for persisted copies and returns SHA-256 reference digests
 rather than exposing submitted evidence references. These checks do not prove
 the authenticity or completeness of the supplied evidence.
+Copy evidence must also declare retention governance and access controls;
+missing declarations fail certification.
 
 Production copy protection,
 key management and AES-256 implementation remain gated on G-PERSIST-005 and
@@ -40,4 +42,5 @@ The PostgreSQL audit boundary records its insertion time, denies updates and
 early deletion, and prevents truncation. The declared minimum retention is
 seven years; the audit runtime role may read and append records but cannot
 update or delete them. Storage enforcement does not establish that every
-critical operation emits an audit record.
+critical operation emits an audit record. Existing installations must apply
+`migrations/audit/002-audit-retention.sql` after the original audit migration.

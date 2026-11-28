@@ -25,6 +25,7 @@ beforeAll(async () => {
     'migrations/tenant/001-tenant-boundary.sql',
     'migrations/identity/001-identity-boundary.sql',
     'migrations/audit/001-audit-boundary.sql',
+    'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/roles.sql',
@@ -42,6 +43,46 @@ afterAll(async () => {
 });
 
 describe('production PostgreSQL adapter gate evidence', () => {
+  it('upgrades an existing 001 audit database with 002 without losing records', async () => {
+    const database = `audit_migration_${randomUUID().replaceAll('-', '')}`;
+    const url = new URL(connectionString);
+    url.pathname = `/${database}`;
+    await pool.query(`CREATE DATABASE "${database}"`);
+    const upgrade = new pg.Client({ connectionString: url.toString() });
+    try {
+      await upgrade.connect();
+      await upgrade.query(readFileSync('migrations/audit/001-audit-boundary.sql', 'utf8'));
+      await upgrade.query(
+        `INSERT INTO audit.audit_records
+         (id, actor_type, actor_id, action, target_type, target_id, occurred_at, correlation_id)
+         VALUES ('existing-audit', 'user', 'actor', 'tenant.create', 'tenant', 'tenant-a', now(), 'correlation')`,
+      );
+      await upgrade.query('GRANT USAGE ON SCHEMA audit TO audit_role');
+      await upgrade.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA audit TO audit_role');
+      const before = await upgrade.query(
+        "SELECT has_table_privilege('audit_role', 'audit.audit_records', 'UPDATE') AS can_update",
+      );
+      expect(before.rows[0]?.can_update).toBe(true);
+      await upgrade.query(readFileSync('migrations/audit/002-audit-retention.sql', 'utf8'));
+      const records = await upgrade.query(
+        "SELECT id, recorded_at FROM audit.audit_records WHERE id = 'existing-audit'",
+      );
+      expect(records.rows).toEqual([
+        expect.objectContaining({ id: 'existing-audit', recorded_at: expect.any(Date) }),
+      ]);
+      await expect(
+        upgrade.query("DELETE FROM audit.audit_records WHERE id = 'existing-audit'"),
+      ).rejects.toThrow(/Audit retention period has not elapsed/);
+      const privileges = await upgrade.query(
+        "SELECT has_table_privilege('audit_role', 'audit.audit_records', 'UPDATE') AS can_update",
+      );
+      expect(privileges.rows[0]?.can_update).toBe(false);
+    } finally {
+      await upgrade.end();
+      await pool.query(`DROP DATABASE "${database}"`);
+    }
+  });
+
   it('SC-015 rejects update and delete of an audit writer record', async () => {
     const id = randomUUID();
     const writer = new PostgresAuditWriter(prisma);

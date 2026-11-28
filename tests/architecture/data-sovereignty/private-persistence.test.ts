@@ -97,6 +97,8 @@ describe('US14 private persistence boundaries', () => {
         kind: 'analytics',
         tenantScoped: true,
         classification: 'confidential',
+        retentionGoverned: true,
+        accessControlled: true,
         aes256Protection: 'present',
       }],
       copyProtectionGate: 'closed',

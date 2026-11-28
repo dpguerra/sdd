@@ -147,7 +147,8 @@ export function certifySourceText(
     if (
       layer === 'infrastructure' &&
       ts.isClassDeclaration(node) &&
-      node.name?.text.endsWith('Adapter')
+      node.name !== undefined &&
+      node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)
     ) {
       const implemented = node.heritageClauses
         ?.filter((clause) => clause.token === ts.SyntaxKind.ImplementsKeyword)

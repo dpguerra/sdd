@@ -20,6 +20,7 @@ beforeAll(async () => {
   await migrate('migrations/tenant/001-tenant-boundary.sql');
   await migrate('migrations/identity/001-identity-boundary.sql');
   await migrate('migrations/audit/001-audit-boundary.sql');
+  await migrate('migrations/audit/002-audit-retention.sql');
   await migrate('migrations/configuration/001-configuration-boundary.sql');
   await migrate('migrations/roles.sql');
 });

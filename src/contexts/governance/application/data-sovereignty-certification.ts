@@ -43,6 +43,8 @@ export interface PersistenceBoundaryEvidence {
     readonly classification:
       'public' | 'internal' | 'confidential' | 'restricted';
     readonly aes256Protection: 'present' | 'missing';
+    readonly retentionGoverned: boolean;
+    readonly accessControlled: boolean;
   }[];
   readonly copyProtectionGate: 'G-PERSIST-005' | 'closed';
 }
@@ -114,6 +116,14 @@ export function certifyPersistenceEvidence(
         source: `${evidence.ownerModuleId}/${copy.kind}`,
         remediation:
           'Preserve tenant scope and documented AES-256 at-rest protection evidence for persisted copies.',
+      });
+    }
+    if (copy.retentionGoverned !== true || copy.accessControlled !== true) {
+      findings.push({
+        boundary: 'private-persistence',
+        source: `${evidence.ownerModuleId}/${copy.kind}`,
+        remediation:
+          'Provide retention and access-control evidence for each persisted copy.',
       });
     }
   }
