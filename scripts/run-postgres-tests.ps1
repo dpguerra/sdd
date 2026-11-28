@@ -68,6 +68,7 @@ try {
     'migrations/configuration/001-configuration-boundary.sql',
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
+    'migrations/event-bus/003-outbox-publisher-required.sql',
     'migrations/roles.sql'
   )) {
     docker cp $migration "${containerName}:/tmp/migration.sql"

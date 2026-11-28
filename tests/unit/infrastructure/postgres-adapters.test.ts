@@ -182,6 +182,7 @@ describe('T137 production infrastructure adapters', () => {
           status: 'pending',
           attempt_count: 0,
           published_at: null,
+          publisher_module_id: 'platform.tenant',
           payload: null,
         }])
         .mockResolvedValueOnce([{ exists: true }]),
@@ -196,6 +197,7 @@ describe('T137 production infrastructure adapters', () => {
       status: 'pending',
       attemptCount: 0,
       publishedAt: null,
+      publisherModuleId: 'platform.tenant',
     });
     expect(await outbox.claimNextPending()).toMatchObject({ eventId: 'event-a' });
     expect(await inbox.hasProcessed('subscription-a', 'event-a', 'tenant-a')).toBe(true);

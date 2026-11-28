@@ -2,18 +2,24 @@ import { randomUUID } from 'node:crypto';
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
   TenantLifecyclePort,
-  TenantProvisioningPort,
   ProvisioningResult,
   TenantProvisioningCommand,
 } from '../application/tenant-lifecycle';
+import {
+  TenantProvisioningEffects,
+  TenantProvisioningUnitOfWork,
+} from '../application/ports/tenant-provisioning-unit-of-work';
 import { createTenant, Tenant } from '../domain/tenant';
 import { normalizeTenantSlug } from '../../../shared/application/validation/comparison-keys';
 import { PlatformPersistenceScope } from '../application/ports/tenant-repository';
 
 export class PostgresTenantLifecycle
-  implements TenantProvisioningPort, TenantLifecyclePort
+  implements TenantProvisioningUnitOfWork, TenantLifecyclePort
 {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly effects: (tx: Prisma.TransactionClient) => TenantProvisioningEffects,
+  ) {}
 
   async provision(
     command: TenantProvisioningCommand,
@@ -94,6 +100,7 @@ export class PostgresTenantLifecycle
             false, ${now}::timestamptz, ${now}::timestamptz
           )
         `);
+        await this.effects(tx).recordCreation(command, tenant);
         return { outcome: 'created', tenant };
       });
     } catch (error: unknown) {

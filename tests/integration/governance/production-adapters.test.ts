@@ -29,6 +29,7 @@ beforeAll(async () => {
     'migrations/configuration/001-configuration-boundary.sql',
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
+    'migrations/event-bus/003-outbox-publisher-required.sql',
     'migrations/roles.sql',
   ]) {
     await pool.query(readFileSync(file, 'utf8'));
@@ -64,6 +65,13 @@ describe('production PostgreSQL adapter gate evidence', () => {
         "SELECT id, publisher_module_id FROM event_bus.outbox_entries WHERE id = 'legacy'",
       );
       expect(legacy.rows).toEqual([{ id: 'legacy', publisher_module_id: null }]);
+      await upgrade.query(readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'));
+      await upgrade.query(readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'));
+      await expect(upgrade.query(
+        `INSERT INTO event_bus.outbox_entries (id, event_id, tenant_id, created_at, status)
+         VALUES ('unattributed', 'event-2', 'tenant', now(), 'pending')`,
+      )).rejects.toMatchObject({ code: '23514' });
+      await upgrade.query("UPDATE event_bus.outbox_entries SET status = 'failed' WHERE id = 'legacy'");
       await upgrade.query(
         "UPDATE event_bus.outbox_entries SET publisher_module_id = 'platform.tenant' WHERE id = 'legacy'",
       );
@@ -321,6 +329,7 @@ describe('production PostgreSQL adapter gate evidence', () => {
       status: 'pending',
       attemptCount: 0,
       publishedAt: null,
+      publisherModuleId: 'identity',
       payload: { tenantId: 'identity-adapter-tenant', eventId: 'adapter-event-a' },
     });
     const claimed = await outbox.claimNextPending();

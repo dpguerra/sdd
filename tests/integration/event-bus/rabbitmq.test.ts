@@ -387,6 +387,7 @@ describe('real RabbitMQ Event Bus evidence', () => {
               status: 'pending' as const,
               attemptCount: 0,
               publishedAt: null,
+              publisherModuleId: 'platform.tenant',
               payload: {
                 eventId: 'event-a',
                 eventType: 'tenant-a.platform.TenantCreated',

@@ -3,7 +3,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { AuditEvidence, AuditWriter } from '../application/ports/audit-writer';
 
 export class PostgresAuditWriter implements AuditWriter {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient | Prisma.TransactionClient) {}
 
   async append(evidence: Readonly<AuditEvidence>): Promise<void> {
     await this.prisma.$executeRaw(Prisma.sql`

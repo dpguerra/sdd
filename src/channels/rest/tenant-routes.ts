@@ -3,8 +3,8 @@ import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
   provisionTenant,
   TenantLifecyclePort,
-  TenantProvisioningPort,
 } from '../../contexts/tenant/application/tenant-lifecycle';
+import { TenantProvisioningUnitOfWork } from '../../contexts/tenant/application/ports/tenant-provisioning-unit-of-work';
 import { SessionStatusPort } from '../../contexts/identity-access/contracts/session-status';
 import { createPlatformOperatorAuthorization } from '../../contexts/identity-access/application/platform-operator-policy';
 import { PlatformTokenVerifierPort } from '../../contexts/identity-access/application/ports/platform-token-verifier';
@@ -19,7 +19,8 @@ import {
 export function registerTenantRoutes(
   app: NestFastifyApplication,
   dependencies: {
-    readonly lifecycle: TenantLifecyclePort & TenantProvisioningPort;
+    readonly lifecycle: TenantLifecyclePort;
+    readonly provisioning: TenantProvisioningUnitOfWork;
     readonly sessions: SessionStatusPort;
     readonly tokens: PlatformTokenVerifierPort;
   },
@@ -74,7 +75,7 @@ export function registerTenantRoutes(
         key,
         {
           sessions: dependencies.sessions,
-          provisioning: dependencies.lifecycle,
+          provisioning: dependencies.provisioning,
           lifecycle: dependencies.lifecycle,
           clock: { now: () => new Date().toISOString() },
           authorization: createPlatformOperatorAuthorization(principal),

@@ -17,6 +17,9 @@ beforeAll(async () => {
   await pool.query(
     readFileSync('migrations/event-bus/002-outbox-publisher.sql', 'utf8'),
   );
+  await pool.query(
+    readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'),
+  );
 });
 
 afterAll(async () => {
@@ -27,8 +30,8 @@ describe('Event Bus PostgreSQL delivery evidence', () => {
   it('coordinates Outbox and Inbox with duplicate-safe effects', async () => {
     await pool.query(
       `INSERT INTO event_bus.outbox_entries
-       (id,event_id,tenant_id,created_at,status,attempt_count)
-       VALUES ('outbox-a','event-a','tenant-a',now(),'pending',0)`,
+       (id,event_id,tenant_id,created_at,status,attempt_count,publisher_module_id)
+       VALUES ('outbox-a','event-a','tenant-a',now(),'pending',0,'platform.tenant')`,
     );
     await pool.query(
       `INSERT INTO event_bus.processed_events
@@ -72,8 +75,8 @@ describe('Event Bus PostgreSQL delivery evidence', () => {
       await client.query('BEGIN');
       await client.query(
         `INSERT INTO event_bus.outbox_entries
-         (id,event_id,tenant_id,created_at,status,attempt_count)
-         VALUES ('outbox-rollback','event-rollback','tenant-a',now(),'pending',0)`,
+         (id,event_id,tenant_id,created_at,status,attempt_count,publisher_module_id)
+         VALUES ('outbox-rollback','event-rollback','tenant-a',now(),'pending',0,'platform.tenant')`,
       );
       await client.query('ROLLBACK');
     } finally {

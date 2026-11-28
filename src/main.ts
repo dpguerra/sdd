@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { randomUUID } from 'node:crypto';
 import { Module, Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { PrismaClient } from '@prisma/client';
@@ -16,6 +17,8 @@ import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgr
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
 import { PlatformTokenVerifier } from './contexts/identity-access/infrastructure/platform-token-verifier';
+import { PostgresAuditWriter } from './contexts/audit/infrastructure/postgres-audit-writer';
+import { PostgresOutboxAdapter } from './contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters';
 import { registerTenantRoutes } from './channels/rest/tenant-routes';
 
 @Module({})
@@ -37,7 +40,48 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     datasources: { db: { url: settings.databaseUrl } },
   });
   await prisma.$connect();
-  const lifecycle = new PostgresTenantLifecycle(prisma);
+  const lifecycle = new PostgresTenantLifecycle(prisma, (transaction) => {
+    const audit = new PostgresAuditWriter(transaction);
+    const outbox = new PostgresOutboxAdapter(transaction);
+    return {
+      async recordCreation(command, tenant) {
+        await audit.append({
+          eventId: randomUUID(),
+          occurredAt: tenant.createdAt,
+          actorType: 'platform_operator',
+          actorId: command.actorId,
+          action: 'tenant.create',
+          targetType: 'tenant',
+          targetId: tenant.id,
+          correlationId: command.correlationId,
+          scope: { kind: 'platform' },
+          outcome: 'accepted',
+        });
+        const eventId = randomUUID();
+        await outbox.append({
+          id: randomUUID(),
+          eventId,
+          tenantId: tenant.id,
+          createdAt: tenant.createdAt,
+          status: 'pending',
+          attemptCount: 0,
+          publishedAt: null,
+          publisherModuleId: 'platform.tenant',
+          payload: {
+            event_id: eventId,
+            aggregate_id: tenant.id,
+            tenant_id: tenant.id,
+            timestamp: tenant.createdAt,
+            event_type: 'platform.TenantCreated',
+            schema_version: '1.0.0',
+            source_module: 'platform.tenant',
+            data: { tenant_id: tenant.id },
+            metadata: { correlation_id: command.correlationId },
+          },
+        });
+      },
+    };
+  });
   const repository = new PostgresTenantRepository(prisma);
   const sessions = new PostgresSessionStatus(prisma);
   const tokens = new PlatformTokenVerifier(settings.platformJwtSigningKey);
@@ -81,6 +125,7 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     );
     registerTenantRoutes(app, {
       lifecycle,
+      provisioning: lifecycle,
       sessions,
       tokens,
     });

@@ -22,6 +22,7 @@ import {
   validateTenantNameAndSlug,
 } from '../domain/tenant';
 import { PlatformPersistenceScope } from './ports/tenant-repository';
+import { TenantProvisioningUnitOfWork } from './ports/tenant-provisioning-unit-of-work';
 
 export interface TenantProvisioningCommand {
   readonly scope: PlatformPersistenceScope;
@@ -39,11 +40,6 @@ export type ProvisioningResult =
       readonly outcome:
         'slug_conflict' | 'parent_not_found' | 'idempotency_conflict';
     };
-
-export interface TenantProvisioningPort {
-  /** Provision an isolated tenant with attributable audit and atomic slug and replay rules. */
-  provision(command: TenantProvisioningCommand): Promise<ProvisioningResult>;
-}
 
 export interface TenantLifecyclePort {
   find(
@@ -64,7 +60,7 @@ export interface TenantLifecycleDependencies {
   readonly authorization: AuthorizationPort;
   readonly sessions: SessionStatusPort;
   readonly clock: { now(): string };
-  readonly provisioning: TenantProvisioningPort;
+  readonly provisioning: TenantProvisioningUnitOfWork;
   readonly lifecycle: TenantLifecyclePort;
 }
 

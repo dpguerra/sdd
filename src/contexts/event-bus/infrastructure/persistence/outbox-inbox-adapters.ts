@@ -1,19 +1,25 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { OutboxEntry, OutboxPort } from '../../application/ports/outbox';
+import { NewOutboxEntry, OutboxEntry, OutboxPort } from '../../application/ports/outbox';
 import { InboxPort, ProcessedEvent } from '../../application/ports/inbox';
+import { ValidationError } from '../../../../shared/application/errors/error-hierarchy';
 
 export class PostgresOutboxAdapter implements OutboxPort {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient | Prisma.TransactionClient) {}
 
-  async append(entry: OutboxEntry): Promise<void> {
+  async append(entry: NewOutboxEntry): Promise<void> {
+    if (typeof entry.publisherModuleId !== 'string' || !entry.publisherModuleId.trim()) {
+      throw new ValidationError('Outbox publisher module is required.');
+    }
     await this.prisma.$executeRaw(Prisma.sql`
       INSERT INTO event_bus.outbox_entries (
-        id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload
+        id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload,
+        publisher_module_id
       ) VALUES (
         ${entry.id}, ${entry.eventId}, ${entry.tenantId},
         ${entry.createdAt}::timestamptz, ${entry.status}, ${entry.attemptCount},
         ${entry.publishedAt}::timestamptz,
-        ${entry.payload === undefined ? null : JSON.stringify(entry.payload)}::jsonb
+        ${entry.payload === undefined ? null : JSON.stringify(entry.payload)}::jsonb,
+        ${entry.publisherModuleId}
       )
     `);
   }
@@ -28,6 +34,7 @@ export class PostgresOutboxAdapter implements OutboxPort {
         status: 'pending' | 'published' | 'failed';
         attempt_count: number;
         published_at: Date | null;
+        publisher_module_id: string | null;
         payload: Record<string, unknown> | null;
       }>
     >(Prisma.sql`
@@ -40,7 +47,8 @@ export class PostgresOutboxAdapter implements OutboxPort {
         FOR UPDATE SKIP LOCKED
         LIMIT 1
       )
-      RETURNING id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload
+      RETURNING id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload,
+                publisher_module_id
     `);
     const row = rows[0];
     return row
@@ -52,6 +60,7 @@ export class PostgresOutboxAdapter implements OutboxPort {
           status: row.status,
           attemptCount: row.attempt_count,
           publishedAt: row.published_at?.toISOString() ?? null,
+          publisherModuleId: row.publisher_module_id,
           ...(row.payload === null ? {} : { payload: row.payload }),
         }
       : null;

@@ -6,11 +6,16 @@ export interface OutboxEntry {
   readonly status: 'pending' | 'published' | 'failed';
   readonly attemptCount: number;
   readonly publishedAt: string | null;
+  readonly publisherModuleId: string | null;
   readonly payload?: Readonly<Record<string, unknown>>;
 }
 
+export type NewOutboxEntry = Omit<OutboxEntry, 'publisherModuleId'> & {
+  readonly publisherModuleId: string;
+};
+
 export interface OutboxPort {
-  append(entry: OutboxEntry): Promise<void>;
+  append(entry: NewOutboxEntry): Promise<void>;
   claimNextPending(): Promise<OutboxEntry | null>;
   markPublished(entryId: string, publishedAt: string): Promise<void>;
   markFailure(entryId: string): Promise<void>;

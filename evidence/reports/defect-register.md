@@ -505,12 +505,28 @@ The remediation batches, checked-task central-behavior review, special-row
 grouping, and split correction inventory remain to be completed. Do not treat
 the summary or governance test as completion of that work.
 
+## Status changes
+
+2026-11-28: No target classifications changed. PROVEN: 0 before, 0 after.
+The real-route tenant creation test now checks the committed audit and
+publisher-attributed outbox, including replay; the rollback test forces an
+outbox failure after audit insertion.
+
+- FR-004 and SC-006: suspended-tenant operations and cross-tenant isolation
+  still need real-channel evidence.
+- FR-005: tenant-context resolution and enforcement across the request
+  lifecycle remain unproven.
+- FR-011: login, logout, refresh and failed-authentication audit remain
+  unproven.
+- FR-059: pending slice 1B for reliable relay and idempotent consumption.
+- FR-071: governed Gateway publication remains unproven.
+
 ## Slice 1A migration checkpoint — 2026-11-28
 
 Migration `migrations/event-bus/002-outbox-publisher.sql` adds the publisher
 field without inventing attribution for legacy rows; the migration upgrade and
-blank-value rejection were tested. New-entry attribution is not yet wired or
-enforced. No target classification changed. FR-059 remains DEFECT_NOT_WIRED:
+blank-value rejection were tested. At that checkpoint, new-entry attribution
+was not yet wired or enforced. No target classification changed. FR-059 remains DEFECT_NOT_WIRED:
 atomic tenant/audit/outbox creation is unimplemented and relay/consumer proof
 is **pending slice 1B**. FR-004, FR-005, FR-011, FR-071 and SC-006 also remain
 open; their quoted behaviors have not been proven through real entry points.
