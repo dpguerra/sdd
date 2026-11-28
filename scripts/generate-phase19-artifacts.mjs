@@ -96,7 +96,7 @@ function taskState(taskId) {
 }
 
 function gateIdsFromTask(taskId) {
-  const line = taskLines().find((row) => row.includes(` ${taskId} `));
+  const line = taskLines().find((row) => new RegExp(`^- \\[[ xX]\\] ${taskId}\\b`).test(row));
   if (!line) return [];
   return [...line.matchAll(/G-[A-Z0-9-]+/g)]
     .map((match) => match[0])
@@ -210,9 +210,7 @@ function crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, 
   return '';
 }
 
-const proofWeakFiles = new Map([
-  ['FR-080', 'tests/contract/api-publication/route-lifecycle.test.ts'],
-]);
+const proofWeakFiles = new Map();
 
 const centralProofTests = new Map([
   ['FR-074', ['tests/contract/module-catalog/scaffold-contract.test.ts']],
@@ -229,12 +227,7 @@ const centralProofTests = new Map([
   ['FR-155', ['tests/integration/channels/canonical-capability-conformance.test.ts']],
 ]);
 
-const implementationGaps = new Map([
-  ['FR-080', {
-    file: 'docs/architecture/adr/gateway-selection.md',
-    reason: 'No approved Gateway product ADR or product-selection evidence exists.',
-  }],
-]);
+const implementationGaps = new Map();
 
 const fr = [];
 for (let index = 1; index <= 160; index += 1) {
@@ -285,16 +278,34 @@ for (let index = 1; index <= 160; index += 1) {
       status = 'CROSSWALK_CONFLICT';
       conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
     }
-  } else if (crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE') {
-    const explicitGateTasks = id === 'FR-112'
+  } else if (crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE' ||
+             crosswalkStatusValue === 'INTENTIONAL_DECISION_GATE(G-GATEWAY-001)') {
+    const explicitGateTasks = id === 'FR-080'
+      ? { gateIds: ['G-GATEWAY-001'], blockingTasks: ['T144'] }
+      : id === 'FR-112'
       ? { gateIds: ['G-PERSIST-006', 'G-RESILIENCE-001'], blockingTasks: ['T136'] }
       : id === 'FR-152' || id === 'FR-153'
         ? { gateIds: ['G-PERSIST-005', 'G-PERSIST-006'], blockingTasks: ['T150'] }
         : null;
-    if (explicitGateTasks) {
+    if (explicitGateTasks && (id !== 'FR-080' || explicitGateTasks.blockingTasks.every((taskId) =>
+      provingTasks.includes(taskId) &&
+      taskState(taskId) === 'open' &&
+      explicitGateTasks.gateIds.every((gateId) => gateIdsFromTask(taskId).includes(gateId))
+    ))) {
       status = 'INTENTIONAL_DECISION_GATE';
       gateIds = explicitGateTasks.gateIds;
       blockingTasks = explicitGateTasks.blockingTasks;
+      if (id === 'FR-080') {
+        justification = taskLines().find((line) => line.includes(' T144 '))
+          ?.match(/Gateway product selection requires an accepted ADR; until then G-GATEWAY-001 remains a valid deferral \(owner Platform Core Architecture\)/)?.[0] ?? '';
+        if (!justification) {
+          status = 'CROSSWALK_CONFLICT';
+          conflictReason = 'T144 does not contain the Gateway ADR deferral clause.';
+        }
+      }
+    } else if (explicitGateTasks && id === 'FR-080') {
+      status = 'CROSSWALK_CONFLICT';
+      conflictReason = 'T144 must be an open proving task naming G-GATEWAY-001.';
     } else {
       conflictReason = crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, provingTasks, open);
       if (conflictReason) {

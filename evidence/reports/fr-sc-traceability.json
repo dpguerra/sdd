@@ -3091,19 +3091,11 @@
     },
     {
       "id": "FR-080",
-      "status": "IMPLEMENTATION_GAP",
-      "crosswalkStatus": "IMPLEMENTATION_GAP",
+      "status": "INTENTIONAL_DECISION_GATE",
+      "crosswalkStatus": "INTENTIONAL_DECISION_GATE(G-GATEWAY-001)",
       "conflictReason": "",
-      "proofWeak": [
-        {
-          "file": "tests/contract/api-publication/route-lifecycle.test.ts",
-          "reason": "Cited test does not exercise this FR central behavior."
-        }
-      ],
-      "implementationGap": {
-        "file": "docs/architecture/adr/gateway-selection.md",
-        "reason": "No approved Gateway product ADR or product-selection evidence exists."
-      },
+      "proofWeak": [],
+      "implementationGap": null,
       "provingTasks": [
         "T054",
         "T055",
@@ -3120,7 +3112,8 @@
         "T062",
         "T067",
         "T139",
-        "T151"
+        "T151",
+        "T144"
       ],
       "provingTests": [
         "tests/contract/api-publication/route-lifecycle.test.ts",
@@ -3132,10 +3125,21 @@
         "tests/contract/openapi/operation-task-traceability.test.ts"
       ],
       "missingTestFiles": [],
-      "gatedResidual": [],
-      "gateIds": [],
-      "blockingTasks": [],
-      "justification": ""
+      "gatedResidual": [
+        {
+          "taskId": "T144",
+          "gateIds": [
+            "G-GATEWAY-001"
+          ]
+        }
+      ],
+      "gateIds": [
+        "G-GATEWAY-001"
+      ],
+      "blockingTasks": [
+        "T144"
+      ],
+      "justification": "Gateway product selection requires an accepted ADR; until then G-GATEWAY-001 remains a valid deferral (owner Platform Core Architecture)"
     },
     {
       "id": "FR-081",

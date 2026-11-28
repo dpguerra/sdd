@@ -1,6 +1,6 @@
 # T144 Gated Residual Summary
 
-Generated for T144. Unique residual FR count: 67.
+Generated for T144. Unique residual FR count: 68.
 
 Unique FRs with gated residuals are grouped by open proving task and deferred gate ID.
 
@@ -30,6 +30,10 @@ Unique FRs with gated residuals are grouped by open proving task and deferred ga
 - FR-148
 - FR-149
 - FR-150
+
+## G-GATEWAY-001 - T144
+
+- FR-080
 
 ## G-PERSIST-005 - T150
 

@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { certifyRequirementTrace } from '../../src/contexts/governance/application/requirement-traceability';
 import { readFileSync } from 'node:fs';
 
+function assertCrosswalkStatus(id: string, status: string, crosswalkStatus: string): void {
+  const expected = crosswalkStatus.replace(/\(G-[A-Z0-9, -]+\)$/, '');
+  expect(status, id).toBe(expected);
+}
+
 describe('T154 requirement traceability', () => {
   const validGates = new Set([
     'G-PERSIST-003',
@@ -156,6 +161,7 @@ describe('T154 requirement traceability', () => {
       }
       const crosswalkStatus = crosswalkStatusById.get(row.id) ?? '';
       expect(row.crosswalkStatus).toBe(crosswalkStatus);
+      assertCrosswalkStatus(row.id, row.status, crosswalkStatus);
       if (crosswalkStatus === 'CONDITIONAL_NOT_ACTIVATED' || crosswalkStatus === 'NON_BUILDABLE') {
         expect(row.status).toBe(crosswalkStatus);
         expect(row.justification.length).toBeGreaterThan(0);
@@ -206,6 +212,20 @@ describe('T154 requirement traceability', () => {
         })).toBe(true);
       }
     }
+  });
+
+  it('rejects FR-080 mutated from the Gateway decision gate to COVERED', () => {
+    const tasks = readFileSync('specs/001-platform-core-foundation/tasks.md', 'utf8');
+    const row = tasks.split(/\r?\n/).find((line) => line.startsWith('| FR-080 |'));
+    const crosswalkStatus = row?.split('|').slice(1, -1).at(-1)?.trim() ?? '';
+    expect(crosswalkStatus).toBe('INTENTIONAL_DECISION_GATE(G-GATEWAY-001)');
+    const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
+      fr: readonly { id: string; status: string }[];
+    };
+    const original = report.fr.find((entry) => entry.id === 'FR-080');
+    expect(original?.status).toBe('INTENTIONAL_DECISION_GATE');
+    const mutation = { id: 'FR-080', status: 'COVERED' };
+    expect(() => assertCrosswalkStatus(mutation.id, mutation.status, crosswalkStatus)).toThrow(/FR-080/);
   });
 
   it('rejects a mutated COVERED row without a gate id', () => {
