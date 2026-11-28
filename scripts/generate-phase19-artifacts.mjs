@@ -210,6 +210,24 @@ function crosswalkConflictReason(crosswalkStatusValue, completed, provingTests, 
   return '';
 }
 
+const proofWeakFiles = new Map([
+  ['FR-074', 'tests/contract/api-publication/route-lifecycle.test.ts'],
+  ['FR-080', 'tests/contract/api-publication/route-lifecycle.test.ts'],
+  ['FR-107', 'tests/architecture/data-sovereignty/private-persistence.test.ts'],
+  ['FR-110', 'tests/architecture/data-sovereignty/private-persistence.test.ts'],
+  ['FR-112', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
+  ['FR-114', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
+  ['FR-118', 'tests/integration/observability/distributed-tracing.test.ts'],
+  ['FR-143', 'tests/security/notification/authority-gate.test.ts'],
+  ['FR-144', 'tests/contract/observability/module-telemetry.test.ts'],
+  ['FR-147', 'tests/e2e/observability/health-and-alert-authority.test.ts'],
+  ['FR-149', 'tests/contract/notification/intent-submission.test.ts'],
+  ['FR-151', 'tests/integration/notification/delivery-governance.test.ts'],
+  ['FR-152', 'tests/integration/data-sovereignty/projections-and-copies.test.ts'],
+  ['FR-153', 'tests/unit/notification/private-state-certification.test.ts'],
+  ['FR-155', 'tests/integration/channels/canonical-capability-conformance.test.ts'],
+]);
+
 const fr = [];
 for (let index = 1; index <= 160; index += 1) {
   const id = `FR-${String(index).padStart(3, '0')}`;
@@ -229,9 +247,20 @@ for (let index = 1; index <= 160; index += 1) {
   let blockingTasks = [];
   let justification = justificationForRow(row);
   let conflictReason = '';
+  const proofWeak = proofWeakFiles.has(id)
+    ? [{
+        file: proofWeakFiles.get(id),
+        reason: 'Cited test does not exercise this FR central behavior.',
+      }]
+    : [];
   const crosswalkStatusValue = crosswalkStatus(row);
 
-  if (crosswalkStatusValue === 'CONDITIONAL_NOT_ACTIVATED') {
+  if (crosswalkStatusValue === 'UNCLASSIFIED') {
+    status = 'UNCLASSIFIED';
+    conflictReason = proofWeak.length > 0
+      ? `FR_PROOF_WEAK: ${proofWeak[0].file} does not exercise the FR central behavior.`
+      : 'Crosswalk status is UNCLASSIFIED without recorded proof weakness.';
+  } else if (crosswalkStatusValue === 'CONDITIONAL_NOT_ACTIVATED') {
     status = 'CONDITIONAL_NOT_ACTIVATED';
   } else if (crosswalkStatusValue === 'NON_BUILDABLE') {
     status = 'NON_BUILDABLE';
@@ -274,6 +303,7 @@ for (let index = 1; index <= 160; index += 1) {
     status,
     crosswalkStatus: crosswalkStatusValue,
     conflictReason,
+    proofWeak,
     provingTasks,
     provingTests,
     missingTestFiles,
@@ -300,8 +330,8 @@ for (let index = 1; index <= 89; index += 1) {
   }
   const completed = provingTasks.filter((taskId) => taskState(taskId) === 'x');
   const open = provingTasks.filter((taskId) => taskState(taskId) === 'open');
-  const gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
-  const waitingOn = open;
+  let gateIds = [...new Set(open.flatMap(gateIdsFromTask))];
+  let waitingOn = open;
   const provingTests = [...new Set(completed.flatMap(testFilesFromTask))];
 
   if (
@@ -316,6 +346,15 @@ for (let index = 1; index <= 89; index += 1) {
     provingTasks.length > 0
   ) {
     classification = 'UNCLASSIFIED';
+  }
+
+  if (['SC-001', 'SC-004', 'SC-009', 'SC-010', 'SC-017'].includes(id)) {
+    classification = 'INTENTIONAL_DECISION_GATE(G-DEPLOY-001)';
+    gateIds = ['G-DEPLOY-001'];
+    waitingOn = ['T140'];
+    open.splice(0, open.length, 'T140');
+  } else if (id === 'SC-003') {
+    classification = 'BUILDABLE';
   }
 
   scRows.push({

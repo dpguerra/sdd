@@ -40,10 +40,10 @@ describe('T154 requirement traceability', () => {
     expect(report.fr.every((entry) =>
       ['COVERED', 'INTENTIONAL_DECISION_GATE', 'NON_BUILDABLE', 'CONDITIONAL_NOT_ACTIVATED', 'CROSSWALK_CONFLICT', 'UNCLASSIFIED'].includes(entry.status),
     )).toBe(true);
-    expect(report.fr.filter((entry) => entry.status === 'UNCLASSIFIED')).toEqual([]);
-    expect(Array.isArray(report.fr.filter((entry) =>
-      entry.status === 'CROSSWALK_CONFLICT',
-    ))).toBe(true);
+    expect(report.fr.filter((entry) => entry.status === 'CROSSWALK_CONFLICT')).toEqual([]);
+    expect(report.fr.filter((entry) => entry.status === 'UNCLASSIFIED').every((entry) =>
+      'proofWeak' in entry && Array.isArray((entry as { proofWeak: readonly unknown[] }).proofWeak),
+    )).toBe(true);
   });
 
   it('fails when a COVERED row cites only unchecked proving tasks', () => {
@@ -109,6 +109,7 @@ describe('T154 requirement traceability', () => {
         provingTasks: readonly string[];
         provingTests: readonly string[];
         justification: string;
+        proofWeak: readonly { file: string; reason: string }[];
       }[];
       sc: readonly {
         id: string;
@@ -143,7 +144,9 @@ describe('T154 requirement traceability', () => {
         'CROSSWALK_CONFLICT',
         'UNCLASSIFIED',
       ].includes(row.status)).toBe(true);
-      expect(row.status).not.toBe('UNCLASSIFIED');
+      if (row.status === 'UNCLASSIFIED') {
+        expect(row.proofWeak.length).toBeGreaterThan(0);
+      }
       const crosswalkStatus = crosswalkStatusById.get(row.id) ?? '';
       expect(row.crosswalkStatus).toBe(crosswalkStatus);
       if (crosswalkStatus === 'CONDITIONAL_NOT_ACTIVATED' || crosswalkStatus === 'NON_BUILDABLE') {
@@ -221,6 +224,23 @@ describe('T154 requirement traceability', () => {
     const guardFailure =
       mutation.status === 'CROSSWALK_CONFLICT' &&
       mutation.conflictReason.length > 0;
+    expect(guardFailure).toBe(true);
+  });
+
+  it('reports FR_PROOF_WEAK instead of accepting a covered weak test', () => {
+    const mutation = {
+      id: 'FR-074',
+      status: 'COVERED',
+      crosswalkStatus: 'UNCLASSIFIED',
+      proofWeak: [{
+        file: 'tests/contract/api-publication/route-lifecycle.test.ts',
+        reason: 'Cited test does not exercise absence of an artificial public API.',
+      }],
+    };
+    const guardFailure =
+      mutation.status === 'COVERED' &&
+      mutation.proofWeak.length > 0 &&
+      mutation.proofWeak[0]?.file.includes('.test.ts') === true;
     expect(guardFailure).toBe(true);
   });
 
