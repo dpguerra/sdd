@@ -8,9 +8,10 @@ canonical OpenAPI contract.
 **Narrow implementation checkpoint:** `POST /v1/tenants` is wired for a signed
 Platform Operator token and an active session. Startup requires `DATABASE_URL`,
 `PLATFORM_JWT_SIGNING_KEY` (at least 32 characters), and
-`EVENT_DELIVERY_POLICY` from the environment. This endpoint is not
-production-ready: transactional audit and outbox emission, the platform login
-flow, relay, and consumer behavior remain unfinished.
+`EVENT_DELIVERY_POLICY` from the environment. Tenant creation and its audit
+record commit transactionally. This endpoint is not production-ready: the
+platform login flow remains unfinished. Relay and consumer behavior belong
+to the Event Bus slice.
 
 > **Tenant authority:** Organization Administrator is a persona mapped to the
 > platform-global Platform Operator for provisioning, suspension/reactivation, and

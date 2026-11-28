@@ -18,7 +18,6 @@ import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postg
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
 import { PlatformTokenVerifier } from './contexts/identity-access/infrastructure/platform-token-verifier';
 import { PostgresAuditWriter } from './contexts/audit/infrastructure/postgres-audit-writer';
-import { PostgresOutboxAdapter } from './contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters';
 import { registerTenantRoutes } from './channels/rest/tenant-routes';
 
 @Module({})
@@ -42,7 +41,6 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   await prisma.$connect();
   const lifecycle = new PostgresTenantLifecycle(prisma, (transaction) => {
     const audit = new PostgresAuditWriter(transaction);
-    const outbox = new PostgresOutboxAdapter(transaction);
     return {
       async recordCreation(command, tenant) {
         await audit.append({
@@ -56,28 +54,6 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
           correlationId: command.correlationId,
           scope: { kind: 'platform' },
           outcome: 'accepted',
-        });
-        const eventId = randomUUID();
-        await outbox.append({
-          id: randomUUID(),
-          eventId,
-          tenantId: tenant.id,
-          createdAt: tenant.createdAt,
-          status: 'pending',
-          attemptCount: 0,
-          publishedAt: null,
-          publisherModuleId: 'platform.tenant',
-          payload: {
-            event_id: eventId,
-            aggregate_id: tenant.id,
-            tenant_id: tenant.id,
-            timestamp: tenant.createdAt,
-            event_type: 'platform.TenantCreated',
-            schema_version: '1.0.0',
-            source_module: 'platform.tenant',
-            data: { tenant_id: tenant.id },
-            metadata: { correlation_id: command.correlationId },
-          },
         });
       },
     };

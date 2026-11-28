@@ -151,7 +151,7 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
       }
     });
 
-    it('persists tenant creation with attributable audit and outbox', async () => {
+    it('persists tenant creation with attributable audit', async () => {
       const key = process.env.PLATFORM_JWT_SIGNING_KEY;
       if (!databaseUrl || !rabbitUrl || !key) {
         throw new TypeError('Disposable services and test signing key are required.');
@@ -208,15 +208,14 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
         });
         expect(JSON.stringify(audit.rows)).not.toContain(key);
         expect(JSON.stringify(audit.rows)).not.toContain(token);
-        const outbox = await database.query<{ payload: unknown; publisher_module_id: string }>(
-          'SELECT * FROM event_bus.outbox_entries WHERE tenant_id = $1',
-          [tenantId],
-        );
-        expect(outbox.rows).toHaveLength(1);
-        expect(outbox.rows[0]?.publisher_module_id).toBe('platform.tenant');
-        expect(outbox.rows[0]?.payload).toMatchObject({ source_module: 'platform.tenant' });
-        expect(JSON.stringify(outbox.rows)).not.toContain(key);
-        expect(JSON.stringify(outbox.rows)).not.toContain(token);
+        await expect(database.query(
+          'UPDATE audit.audit_records SET action = $1 WHERE target_id = $2 AND correlation_id = $3',
+          ['changed', tenantId, correlationId],
+        )).rejects.toThrow('Audit records are immutable');
+        await expect(database.query(
+          'DELETE FROM audit.audit_records WHERE target_id = $1 AND correlation_id = $2',
+          [tenantId, correlationId],
+        )).rejects.toThrow('Audit retention period has not elapsed');
         const replay = await fetch(`http://127.0.0.1:${process.env.PORT}/v1/tenants`, {
           method: 'POST',
           headers: {
@@ -232,12 +231,7 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
           'SELECT id FROM audit.audit_records WHERE target_id = $1 AND correlation_id = $2',
           [tenantId, correlationId],
         );
-        const replayOutbox = await database.query(
-          'SELECT id FROM event_bus.outbox_entries WHERE tenant_id = $1',
-          [tenantId],
-        );
         expect(replayAudit.rows).toHaveLength(1);
-        expect(replayOutbox.rows).toHaveLength(1);
       } finally {
         if (app !== undefined) await app.close();
         if (oldPort === undefined) delete process.env.PORT;
@@ -248,9 +242,7 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
       }
     });
 
-    it.todo('slice 1B pending: relay and consumer effects');
-
-    it('rolls back tenant, audit and outbox when the outbox insert is rejected', async () => {
+    it('rolls back tenant and audit when the audit insert is rejected', async () => {
       const key = process.env.PLATFORM_JWT_SIGNING_KEY;
       if (!databaseUrl || !rabbitUrl || !key) {
         throw new TypeError('Disposable services and test signing key are required.');
@@ -268,25 +260,22 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
       process.env.PORT = String(await availablePort());
       let app: Awaited<ReturnType<typeof bootstrap>> | undefined;
       try {
-        await database.query(`CREATE SEQUENCE event_bus."${probe}"`);
+        await database.query(`CREATE SEQUENCE audit."${probe}"`);
         await database.query(`
-          CREATE FUNCTION event_bus."${probe}"() RETURNS trigger LANGUAGE plpgsql AS $$
+          CREATE FUNCTION audit."${probe}"() RETURNS trigger LANGUAGE plpgsql AS $$
           BEGIN
-            IF NEW.payload->'metadata'->>'correlation_id' = '${correlationId}' THEN
-              PERFORM nextval('event_bus."${probe}"');
-              RAISE EXCEPTION 'forced outbox constraint violation' USING ERRCODE = '23514';
+            IF NEW.correlation_id = '${correlationId}' THEN
+              PERFORM nextval('audit."${probe}"');
+              RAISE EXCEPTION 'forced audit constraint violation' USING ERRCODE = '23514';
             END IF;
             RETURN NEW;
           END $$`);
         await database.query(`
-          CREATE TRIGGER "${probe}" BEFORE INSERT ON event_bus.outbox_entries
-          FOR EACH ROW EXECUTE FUNCTION event_bus."${probe}"()`);
+          CREATE TRIGGER "${probe}" BEFORE INSERT ON audit.audit_records
+          FOR EACH ROW EXECUTE FUNCTION audit."${probe}"()`);
         await database.query(
           "INSERT INTO identity.session_status (session_id, principal_id, status) VALUES ($1, $2, 'active')",
           [sessionId, principalId],
-        );
-        const before = await database.query<{ count: string }>(
-          'SELECT count(*) FROM event_bus.outbox_entries',
         );
         const token = jwt.sign(
           { sub: principalId, sessionId, scope: 'platform', roles: ['platform_operator'] },
@@ -310,7 +299,7 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
           correlationId,
         });
         const triggered = await database.query<{ is_called: boolean }>(
-          `SELECT is_called FROM event_bus."${probe}"`,
+          `SELECT is_called FROM audit."${probe}"`,
         );
         expect(triggered.rows[0]?.is_called).toBe(true);
         const tenants = await database.query('SELECT id FROM tenant.tenants WHERE slug = $1', [slug]);
@@ -322,20 +311,16 @@ describe.skipIf(!databaseUrl || !rabbitUrl)(
           'SELECT principal_id FROM tenant.idempotency_records WHERE principal_id = $1',
           [principalId],
         );
-        const outbox = await database.query<{ count: string }>(
-          'SELECT count(*) FROM event_bus.outbox_entries',
-        );
         expect(tenants.rows).toHaveLength(0);
         expect(audits.rows).toHaveLength(0);
         expect(idempotency.rows).toHaveLength(0);
-        expect(outbox.rows).toEqual(before.rows);
       } finally {
         if (app !== undefined) await app.close();
         if (oldPort === undefined) delete process.env.PORT;
         else process.env.PORT = oldPort;
-        await database.query(`DROP TRIGGER IF EXISTS "${probe}" ON event_bus.outbox_entries`);
-        await database.query(`DROP FUNCTION IF EXISTS event_bus."${probe}"()`);
-        await database.query(`DROP SEQUENCE IF EXISTS event_bus."${probe}"`);
+        await database.query(`DROP TRIGGER IF EXISTS "${probe}" ON audit.audit_records`);
+        await database.query(`DROP FUNCTION IF EXISTS audit."${probe}"()`);
+        await database.query(`DROP SEQUENCE IF EXISTS audit."${probe}"`);
         await database.query('DELETE FROM identity.session_status WHERE session_id = $1', [sessionId]);
         await broker.close();
         await database.end();

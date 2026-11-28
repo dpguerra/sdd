@@ -507,6 +507,11 @@ the summary or governance test as completion of that work.
 
 ## Status changes
 
+2026-11-28 (slice 1 closure): No classifications changed; PROVEN remains 0.
+Tenant creation no longer emits an ungrounded Integration Event. The clause
+ledger below records the current evidence and the remaining work. Earlier
+checkpoints below describe historical states, not the current implementation.
+
 2026-11-28: No target classifications changed. PROVEN: 0 before, 0 after.
 The real-route tenant creation test now checks the committed audit and
 publisher-attributed outbox, including replay; the rollback test forces an
@@ -520,6 +525,50 @@ outbox failure after audit insertion.
   unproven.
 - FR-059: pending slice 1B for reliable relay and idempotent consumption.
 - FR-071: governed Gateway publication remains unproven.
+
+## Clause ledger
+
+This on-demand ledger tracks only tenant-creation authority for FR-001 and
+tenant-creation audit for SC-015; those rows cannot become PROVEN until their
+other requirements are also established. Counts: 0 previously recorded clauses
+PROVEN-BY; 2 now. Row classifications remain unchanged.
+
+| Clause | Requirement | Quoted clause | Status | Owning slice |
+|---|---|---|---|---|
+| C01 | FR-001 | "A platform-global Platform Operator MUST be the authoritative actor for root-tenant creation" | PROVEN-BY `tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts`, "provisions a tenant using a signed operator token"; negative: "rejects a non-operator token without persistence effects" | Slice 1 — tenant provisioning |
+| C02 | FR-001 | "tenant-scoped roles MUST NOT perform either action" | MISSING: tenant-scoped credentials have not been tested against creation | Slice 2 — identity and sessions |
+| C03 | FR-001 | "the sole authoritative tenant-creation operation MUST be the separate `createTenant` capability, invoked only under independently valid Platform Operator authority" | MISSING: no proof covers child creation and all possible entry points | Slice 4 — child provisioning |
+| C04 | FR-001 | "no such permission is implied by tenant membership, hierarchy, or an administrative grant for an existing child" | MISSING: real-channel child-creation denial for each asserted authority | Slice 4 — child provisioning |
+| C26 | FR-001 | "An accepted request MUST NOT authorize tenant creation, and `creationAuthorized` MUST remain false throughout its lifecycle." | MISSING: real-path request lifecycle and authority evidence | Slice 4 — child provisioning |
+| C27 | FR-001 | "A request MUST NOT create a tenant, reserve a tenant ID, slug, namespace, or capacity, allocate infrastructure, bootstrap a child tenant or administrator, assign Platform or tenant roles, select a provider or topology, invoke `createTenant` implicitly, or confer Platform Operator authority." | MISSING: real-path request effects and absence of creation authority | Slice 4 — child provisioning |
+| C05 | FR-004 | "System MUST support tenant suspension (soft delete) with data retention for compliance periods." | MISSING: real-channel suspension and retained data | Slice 2 — identity and sessions |
+| C06 | FR-004 | "System MUST authorize only a platform-global Platform Operator to suspend or reactivate a tenant; tenant-scoped roles MUST NOT perform those actions." | MISSING: operator acceptance and tenant-role denial at a real entry point | Slice 2 — identity and sessions |
+| C07 | FR-004 | "While suspended, tenant-initiated business operations MUST be denied" | MISSING: denied business request through a real entry point | Slice 2 — identity and sessions |
+| C08 | FR-004 | "authorized background processing and maintenance MAY continue under the tenant's context and applicable authorization, isolation, audit, and delivery controls" | MISSING: controlled background and maintenance behavior | Slice 3 — Event Bus and tenant isolation |
+| C09 | FR-004 | "Authorized management remains subject to those controls." | MISSING: governed tenant management on a suspended tenant | Slice 2 — identity and sessions |
+| C10 | SC-006 | "Module isolation prevents cross-tenant data leakage" | MISSING: cross-tenant operation and event-routing negatives | Slice 3 — Event Bus and tenant isolation |
+| C11 | SC-006 | "a suspended tenant cannot initiate business operations" | MISSING: denied business request | Slice 2 — identity and sessions |
+| C12 | SC-006 | "authorized background processing, maintenance, and tenant management remain subject to tenant context and applicable controls, with zero violations in security tests" | MISSING: real-path security evidence for these operations | Slice 3 — Event Bus and tenant isolation |
+| C13 | SC-006 | "Suspension and reactivation acceptance tests allow the Platform Operator and reject tenant-scoped roles." | MISSING: real-channel positive and negative acceptance | Slice 2 — identity and sessions |
+| C14 | FR-005 | "tenant context resolution middleware that extracts tenant identity from request" | MISSING: authoritative tenant resolution from a real request | Slice 2 — identity and sessions |
+| C15 | FR-005 | "enforces it throughout request lifecycle" | MISSING: tenant-scoped positive and cross-tenant negative across the request | Slice 3 — Event Bus and tenant isolation |
+| C16 | FR-011 | "login" | MISSING: real-channel login audit | Slice 2 — identity and sessions |
+| C28 | FR-011 | "logout" | MISSING: real-channel logout audit | Slice 2 — identity and sessions |
+| C29 | FR-011 | "token refresh" | MISSING: real-channel refresh audit | Slice 2 — identity and sessions |
+| C30 | FR-011 | "failed attempts" | MISSING: real-channel failed-authentication audit | Slice 2 — identity and sessions |
+| C17 | SC-015 | "immutable audit logs, including tenant/user creation" (tenant creation only) | PROVEN-BY `tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts`, "persists tenant creation with attributable audit"; negatives: audit update/delete rejection and "rolls back tenant and audit when the audit insert is rejected" | Slice 1 — tenant provisioning and audit |
+| C18 | SC-015 | "audit retention is seven years" (tenant-creation records) | MISSING: real creation record retention across the full policy period | Slice 7 — release proof |
+| C19 | FR-059 | "reliably coordinate committed business state with a durably recorded pending publication according to the constitutional Outbox model" | MISSING: `publishTenantEvent` through the real route with atomic success and rollback | Slice 3 — Event Bus |
+| C20 | FR-059 | "eligible for reliable eventual publication with at-least-once delivery" | MISSING: committed outbox relay, broker delivery and recovery through the real route | Slice 3 — Event Bus |
+| C21 | FR-059 | "idempotent consumption" | MISSING: `publishTenantEvent` to a fixture module registered through `createEventSubscription`, with inbox and application effect committed together, duplicate delivery yielding one effect, and rollback on failure | Slice 3 — Event Bus |
+| C22 | FR-059 | "this MUST NOT be represented as generic end-to-end exactly-once processing" | MISSING: real-path evidence distinguishes at-least-once delivery from idempotent local effects | Slice 3 — Event Bus |
+| C23 | FR-071 | "shared, governed Platform API Gateway as the authoritative external entry point for canonical business APIs exposed by Platform Core, installed modules, approved extensions, and future independently deployed modules" | MISSING: governed external entry and fail-closed routing for each applicable provider | Slice 6 — Gateway and channels |
+| C24 | FR-071 | "The Gateway MUST support modules hosted in the initial modular monolith and MUST NOT require independent module deployment." | MISSING: real Gateway route to a monolith-hosted capability | Slice 6 — Gateway and channels |
+| C25 | FR-071 | "Gateway governance MUST control external exposure and MUST NOT implement module business capabilities." | MISSING: governed exposure and business-capability boundary negatives | Slice 6 — Gateway and channels |
+
+The Event Bus slice must additionally verify that a second tenant's marker
+never reaches the first tenant's subscriber through the broker, using the
+same event type; this is part of SC-006/C10 and the Event Bus routing work.
 
 ## Slice 1A migration checkpoint — 2026-11-28
 

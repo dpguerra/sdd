@@ -25,6 +25,7 @@ const validGates = new Set([
   'G-GATEWAY-001',
 ]);
 const text = readFileSync('evidence/reports/defect-register.md', 'utf8');
+const tasks = readFileSync('specs/001-platform-core-foundation/tasks.md', 'utf8');
 const gateStatus: unknown = JSON.parse(
   readFileSync('evidence/reports/decision-gate-status.json', 'utf8'),
 );
@@ -152,6 +153,81 @@ function validateBatches(input: string): void {
   }
 }
 
+function validateClauses(input: string): void {
+  const section = input.replaceAll('\r\n', '\n')
+    .split('## Clause ledger\n')[1]?.split('\n## ')[0];
+  if (section === undefined) throw new TypeError('Missing clause ledger');
+  const rows = new Map(registerRows(input).map((row) => [rowId(row), rowClass(row)]));
+  const seen = new Set<string>();
+  const clauseIds = new Set<string>();
+  for (const line of section.split('\n').filter((value) => /^\|\s*C\d+\s*\|/.test(value))) {
+    const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
+    const [clauseId, id, quoted, status, slice] = cells;
+    if (
+      cells.length !== 5 || clauseId === undefined || id === undefined ||
+      quoted === undefined || status === undefined || slice === undefined
+    ) throw new TypeError(`Invalid clause ledger row: ${line}`);
+    if (clauseIds.has(clauseId)) throw new TypeError(`Duplicate clause ${clauseId}`);
+    clauseIds.add(clauseId);
+    if (!rows.has(id)) throw new TypeError(`Unknown requirement ${id}`);
+    if (!quoted.startsWith('"') || !quoted.includes('"', 1)) {
+      throw new TypeError(`${id} ${clauseId} has no quoted clause`);
+    }
+    if (!/^Slice \d+\s+—\s+\S/.test(slice)) {
+      throw new TypeError(`${id} ${clauseId} has no owning slice`);
+    }
+    if (status.startsWith('PROVEN-BY ')) {
+      if (!/`tests\/[^`]+`.*"[^"]+"/.test(status)) {
+        throw new TypeError(`${id} ${clauseId} has no named test evidence`);
+      }
+    } else if (!/^MISSING:\s+\S/.test(status)) {
+      throw new TypeError(`${id} ${clauseId} has invalid status`);
+    }
+    if (rows.get(id) === 'PROVEN' && !status.startsWith('PROVEN-BY ')) {
+      throw new TypeError(`${id} is PROVEN but ${clauseId} is ${status}`);
+    }
+    seen.add(id);
+  }
+  for (const id of ['FR-001', 'FR-004', 'SC-006', 'FR-005', 'FR-011', 'SC-015', 'FR-059', 'FR-071']) {
+    if (!seen.has(id)) throw new TypeError(`Missing clause ledger for ${id}`);
+  }
+}
+
+function ownerTasks(row: string): string[] {
+  const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+  const owner = cells.length === 4
+    ? /^[A-Z_]+;\s*(.*?)\s*\[[ xX]\]/.exec(cells[3] ?? '')?.[1]
+    : cells.length === 7 ? cells[5] : undefined;
+  if (owner === undefined) throw new TypeError(`Missing owner: ${rowId(row)}`);
+  const ids = new Set<string>();
+  for (const match of owner.matchAll(/\bT(\d{3})(?:[–-]T?(\d{3}))?\b/g)) {
+    const start = Number(match[1]);
+    const end = match[2] === undefined ? start : Number(match[2]);
+    if (end < start) throw new TypeError(`Invalid task range: ${match[0]}`);
+    for (let number = start; number <= end; number++) {
+      ids.add(`T${String(number).padStart(3, '0')}`);
+    }
+  }
+  if (ids.size === 0) throw new TypeError(`Missing task owner: ${rowId(row)}`);
+  return [...ids];
+}
+
+function validateCompletedTaskOwners(input: string, taskText: string): void {
+  const checked = new Set(
+    [...taskText.matchAll(/^- \[[xX]\]\s+(T\d{3})\b/gm)]
+      .map((match) => match[1]),
+  );
+  const acceptable = new Set(['PROVEN', 'GATED', 'OPEN_TASK', 'CONDITIONAL']);
+  const errors: string[] = [];
+  for (const row of registerRows(input)) {
+    if (acceptable.has(rowClass(row))) continue;
+    for (const task of ownerTasks(row)) {
+      if (checked.has(task)) errors.push(`${task}: ${rowId(row)} (${rowClass(row)})`);
+    }
+  }
+  if (errors.length > 0) throw new TypeError(`Completed task owners have unresolved rows: ${errors.join(', ')}`);
+}
+
 describe('defect register governance', () => {
   it('requires exactly the 249 unique canonical identifiers', () => {
     validateInventory(text);
@@ -188,5 +264,28 @@ describe('defect register governance', () => {
     expect(text).toContain(marker);
     expect(() => validateBatches(text.replace(marker, '| B8 | '))).toThrow();
     expect(() => validateBatches(text.replace(marker, '| B8 | FR-001, FR-001, '))).toThrow();
+  });
+
+  it('requires complete clause evidence and owning slices', () => {
+    validateClauses(text);
+    const row = registerRows(text).find((line) => rowId(line) === 'FR-004');
+    if (row === undefined) throw new TypeError('Missing FR-004');
+    expect(() => validateClauses(text.replace(row, row.replace('DEFECT_NOT_WIRED', 'PROVEN'))))
+      .toThrow(/FR-004.*C05/);
+    expect(() => validateClauses(text.replace('Slice 2 — identity and sessions', '')))
+      .toThrow(/FR-001.*C02/);
+  });
+
+  it('requires every completed task owner to have an acceptable row classification', () => {
+    validateCompletedTaskOwners(text, tasks);
+  });
+
+  it('rejects marking a reopened task complete while its owning row is defective', () => {
+    const row = registerRows(text).find((line) => rowId(line) === 'FR-004');
+    if (row === undefined) throw new TypeError('Missing FR-004');
+    expect(tasks).toMatch(/^- \[ \] T020\b/m);
+    const mutated = tasks.replace(/^- \[ \] (T020\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(row, mutated))
+      .toThrow(/T020: FR-004 \(DEFECT_NOT_WIRED\)/);
   });
 });
