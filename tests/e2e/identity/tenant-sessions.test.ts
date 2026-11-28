@@ -146,6 +146,151 @@ async function readUser(base: string, login: Login): Promise<Response> {
 }
 
 describe.skipIf(!databaseUrl || !rabbitUrl)('tenant sessions through the real application', () => {
+  it('bootstraps one administrator atomically and replays its idempotent request', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenantResponse = await fetch(`${base}/tenants`, {
+        method: 'POST',
+        headers: headers(operator),
+        body: JSON.stringify({ name: 'Bootstrap test', slug: `bootstrap-${randomUUID()}` }),
+      });
+      expect(tenantResponse.status).toBe(201);
+      const tenant = await tenantResponse.json() as { id: string };
+      const url = `${base}/platform/tenants/${tenant.id}/bootstrap-administrator`;
+      const password = `test-password-${randomUUID()}`;
+      const body = JSON.stringify({
+        email: `admin-${randomUUID()}@example.test`,
+        password,
+        displayName: 'Tenant administrator',
+      });
+      const unauthorized = await fetch(url, { method: 'POST', headers: headers(), body });
+      expect(unauthorized.status).toBe(401);
+      const key = randomUUID();
+      const correlationId = randomUUID();
+      const requestHeaders = { ...headers(operator, correlationId), 'idempotency-key': key };
+      const competingHeaders = headers(operator);
+      const [first, concurrent] = await Promise.all([
+        fetch(url, { method: 'POST', headers: requestHeaders, body }),
+        fetch(url, { method: 'POST', headers: competingHeaders, body }),
+      ]);
+      expect([first.status, concurrent.status].sort()).toEqual([201, 409]);
+      const winner = first.status === 201 ? first : concurrent;
+      const winnerHeaders = first.status === 201 ? requestHeaders : competingHeaders;
+      const created = await winner.json() as { id: string };
+      const replay = await fetch(url, { method: 'POST', headers: winnerHeaders, body });
+      expect(replay.status).toBe(201);
+      expect(await replay.json()).toMatchObject({ id: created.id, roles: ['tenant_admin'] });
+      const conflict = await fetch(url, {
+        method: 'POST',
+        headers: winnerHeaders,
+        body: JSON.stringify({ email: `admin-${randomUUID()}@example.test`, password, displayName: 'Other' }),
+      });
+      expect(conflict.status).toBe(409);
+      expect(await conflict.json()).toMatchObject({ code: 'idempotency_key_reused' });
+      const admins = await database.query<{ user_id: string }>(
+        "SELECT user_id FROM identity.user_roles WHERE tenant_id = $1 AND role_id = 'tenant_admin'",
+        [tenant.id],
+      );
+      expect(admins.rows).toEqual([{ user_id: created.id }]);
+      const audits = await database.query(
+        "SELECT * FROM audit.audit_records WHERE target_id = $1 AND action = 'tenant_admin.bootstrap'",
+        [created.id],
+      );
+      expect(audits.rows).toHaveLength(1);
+      expect(JSON.stringify(audits.rows)).not.toContain(password);
+    });
+  });
+
+  it('allows existing non-admins but denies bootstrap when an administrator already exists', async () => {
+    await withApplication(async (base, database, operator) => {
+      for (const role of ['user', 'tenant_admin']) {
+        const tenantResponse = await fetch(`${base}/tenants`, {
+          method: 'POST',
+          headers: headers(operator),
+          body: JSON.stringify({ name: 'Existing user test', slug: `existing-${randomUUID()}` }),
+        });
+        expect(tenantResponse.status).toBe(201);
+        const tenant = await tenantResponse.json() as { id: string };
+        const userId = randomUUID();
+        const email = `existing-${randomUUID()}@example.test`;
+        await database.query(
+          `INSERT INTO identity.users
+           (id, tenant_id, email, email_comparison_key, password_hash, display_name, status, created_at, updated_at)
+           VALUES ($1, $2, $3, $3, $4, 'Existing user', 'active', now(), now())`,
+          [userId, tenant.id, email, 'fixture-hash-not-used-for-authentication'],
+        );
+        await database.query(
+          `INSERT INTO identity.user_roles (user_id, role_id, tenant_id, assigned_at, assigned_by)
+           VALUES ($1, $2, $3, now(), $1)`,
+          [userId, role, tenant.id],
+        );
+        if (role === 'user') {
+          const duplicate = await fetch(`${base}/platform/tenants/${tenant.id}/bootstrap-administrator`, {
+            method: 'POST',
+            headers: headers(operator),
+            body: JSON.stringify({
+              email: email.toUpperCase(),
+              password: `test-password-${randomUUID()}`,
+              displayName: 'Initial administrator',
+            }),
+          });
+          expect(duplicate.status).toBe(409);
+          expect(await duplicate.json()).toMatchObject({ code: 'conflict' });
+        }
+        const response = await fetch(`${base}/platform/tenants/${tenant.id}/bootstrap-administrator`, {
+          method: 'POST',
+          headers: headers(operator),
+          body: JSON.stringify({
+            email: `new-${randomUUID()}@example.test`,
+            password: `test-password-${randomUUID()}`,
+            displayName: 'Initial administrator',
+          }),
+        });
+        expect(response.status).toBe(role === 'user' ? 201 : 409);
+        const count = await database.query<{ count: string }>(
+          "SELECT count(*) FROM identity.user_roles WHERE tenant_id = $1 AND role_id = 'tenant_admin'",
+          [tenant.id],
+        );
+        expect(count.rows[0]?.count).toBe('1');
+      }
+    });
+  });
+
+  it('rolls back bootstrap when its audit insert fails', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenantResponse = await fetch(`${base}/tenants`, {
+        method: 'POST',
+        headers: headers(operator),
+        body: JSON.stringify({ name: 'Audit failure test', slug: `audit-failure-${randomUUID()}` }),
+      });
+      expect(tenantResponse.status).toBe(201);
+      const tenant = await tenantResponse.json() as { id: string };
+      const correlationId = randomUUID();
+      const constraint = `test_audit_${randomUUID().replaceAll('-', '')}`;
+      const email = `audit-rollback-${randomUUID()}@example.test`;
+      await database.query(
+        `ALTER TABLE audit.audit_records ADD CONSTRAINT "${constraint}" CHECK (correlation_id <> '${correlationId}')`,
+      );
+      try {
+        const response = await fetch(`${base}/platform/tenants/${tenant.id}/bootstrap-administrator`, {
+          method: 'POST',
+          headers: headers(operator, correlationId),
+          body: JSON.stringify({ email, password: `test-password-${randomUUID()}`, displayName: 'Admin' }),
+        });
+        expect(response.status).toBe(503);
+        expect(await response.json()).toMatchObject({ code: 'dependency_unavailable' });
+        const effects = await database.query<{ users: string; roles: string; bootstrap: string }>(
+          `SELECT (SELECT count(*) FROM identity.users WHERE tenant_id = $1) AS users,
+                  (SELECT count(*) FROM identity.user_roles WHERE tenant_id = $1) AS roles,
+                  (SELECT count(*) FROM identity.bootstrap_records WHERE tenant_id = $1) AS bootstrap`,
+          [tenant.id],
+        );
+        expect(effects.rows).toEqual([{ users: '0', roles: '0', bootstrap: '0' }]);
+      } finally {
+        await database.query(`ALTER TABLE audit.audit_records DROP CONSTRAINT "${constraint}"`);
+      }
+    });
+  });
+
   it('rejects sign-in without an explicit tenant', async () => {
     await withApplication(async (base) => {
       const response = await fetch(`${base}/auth/sessions`, {

@@ -18,6 +18,10 @@ import {
 
 export interface InitialAdminCommit {
   readonly correlationId: string;
+  readonly idempotency?: {
+    readonly key: string;
+    readonly fingerprint: string;
+  };
   readonly user: {
     readonly id: string;
     readonly tenantId: string;
@@ -42,10 +46,15 @@ export interface InitialAdminCommit {
 export type BootstrapCommitResult =
   | { readonly outcome: 'created' }
   | {
+      readonly outcome: 'replayed';
+      readonly user: Omit<InitialAdminCommit['user'], 'passwordHash'>;
+    }
+  | {
       readonly outcome:
         | 'already_bootstrapped'
         | 'administrator_exists'
         | 'email_conflict'
+        | 'idempotency_conflict'
         | 'tenant_not_found';
     };
 
@@ -55,6 +64,10 @@ export interface InitialAdminBootstrapPort {
    * Deny if bootstrap completed or an admin exists; non-admin users do not prevent it.
    */
   tryBootstrap(commit: InitialAdminCommit): Promise<BootstrapCommitResult>;
+}
+
+export interface InitialAdminBootstrapEffects {
+  recordBootstrap(commit: InitialAdminCommit): Promise<void>;
 }
 
 export interface BootstrapInput {
@@ -79,6 +92,7 @@ export interface BootstrapDependencies {
   readonly clock: { now(): string };
   readonly roles: { tenantAdminRoleId(tenantId: string): Promise<string> };
   readonly repository: InitialAdminBootstrapPort;
+  readonly idempotency?: InitialAdminCommit['idempotency'];
 }
 
 export async function bootstrapTenantAdmin(
@@ -168,6 +182,7 @@ export async function bootstrapTenantAdmin(
   };
   const result = await dependencies.repository.tryBootstrap({
     correlationId: authority.correlationId,
+    ...(dependencies.idempotency === undefined ? {} : { idempotency: dependencies.idempotency }),
     user,
     assignment: {
       userId,
@@ -178,6 +193,8 @@ export async function bootstrapTenantAdmin(
     },
   });
   switch (result?.outcome) {
+    case 'replayed':
+      return result.user;
     case 'created':
       return {
         id: user.id,
@@ -193,6 +210,7 @@ export async function bootstrapTenantAdmin(
     case 'already_bootstrapped':
     case 'administrator_exists':
     case 'email_conflict':
+    case 'idempotency_conflict':
     case 'tenant_not_found':
       throw new BusinessRuleError(
         'Initial tenant administrator bootstrap was not permitted.',

@@ -11,7 +11,7 @@ export function createPlatformOperatorAuthorization(
       return context.scope.kind === 'platform' &&
         context.principal.principalId === principal.principalId &&
         context.principal.sessionId === principal.sessionId &&
-        action === 'createTenant'
+        (action === 'createTenant' || action === 'bootstrapTenantAdministrator')
         ? { allowed: true }
         : { allowed: false, reason: 'Platform operator authority is required.' };
     },

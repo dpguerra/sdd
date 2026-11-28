@@ -63,6 +63,7 @@ try {
   foreach ($migration in @(
     'migrations/tenant/001-tenant-boundary.sql',
     'migrations/identity/001-identity-boundary.sql',
+    'migrations/identity/002-bootstrap-records.sql',
     'migrations/audit/001-audit-boundary.sql',
     'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',

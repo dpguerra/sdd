@@ -16,9 +16,11 @@ import { parseEventDeliveryPolicy } from './contexts/event-bus/application/deliv
 import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgres-tenant-lifecycle';
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
+import { PostgresIdentityBootstrap } from './contexts/identity-access/infrastructure/postgres-identity-bootstrap';
 import { PlatformTokenVerifier } from './contexts/identity-access/infrastructure/platform-token-verifier';
 import { PostgresAuditWriter } from './contexts/audit/infrastructure/postgres-audit-writer';
 import { registerTenantRoutes } from './channels/rest/tenant-routes';
+import { registerBootstrapAdministratorRoute } from './channels/rest/bootstrap-administrator-route';
 
 @Module({})
 class PlatformRootModule {}
@@ -61,6 +63,25 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   const repository = new PostgresTenantRepository(prisma);
   const sessions = new PostgresSessionStatus(prisma);
   const tokens = new PlatformTokenVerifier(settings.platformJwtSigningKey);
+  const identityBootstrap = new PostgresIdentityBootstrap(prisma, (transaction) => {
+    const audit = new PostgresAuditWriter(transaction);
+    return {
+      async recordBootstrap(commit) {
+        await audit.append({
+          eventId: randomUUID(),
+          occurredAt: commit.user.createdAt,
+          actorType: 'platform_operator',
+          actorId: commit.assignment.assignedBy,
+          action: 'tenant_admin.bootstrap',
+          targetType: 'user',
+          targetId: commit.user.id,
+          correlationId: commit.correlationId,
+          scope: { kind: 'tenant', tenantId: commit.user.tenantId },
+          outcome: 'accepted',
+        });
+      },
+    };
+  });
 
   @Module({
     providers: [
@@ -74,6 +95,7 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     providers: [
       { provide: PostgresSessionStatus, useValue: sessions },
       { provide: PlatformTokenVerifier, useValue: tokens },
+      { provide: PostgresIdentityBootstrap, useValue: identityBootstrap },
     ],
   })
   class IdentityContextModule {}
@@ -104,6 +126,12 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       provisioning: lifecycle,
       sessions,
       tokens,
+    });
+    registerBootstrapAdministratorRoute(app, {
+      repository: identityBootstrap,
+      sessions,
+      tokens,
+      fingerprintKey: settings.platformJwtSigningKey,
     });
     await app.listen(Number(rawPort), '0.0.0.0');
     return app;
