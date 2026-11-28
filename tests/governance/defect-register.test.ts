@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { generateOwnershipMap, OwnershipMap } from './task-row-ownership';
 
 const classifications = [
   'DEFECT_BEHAVIOR',
@@ -26,6 +27,9 @@ const validGates = new Set([
 ]);
 const text = readFileSync('evidence/reports/defect-register.md', 'utf8');
 const tasks = readFileSync('specs/001-platform-core-foundation/tasks.md', 'utf8');
+const ownershipJson: unknown = JSON.parse(
+  readFileSync('evidence/reports/task-row-ownership.json', 'utf8'),
+);
 const gateStatus: unknown = JSON.parse(
   readFileSync('evidence/reports/decision-gate-status.json', 'utf8'),
 );
@@ -193,26 +197,32 @@ function validateClauses(input: string): void {
   }
 }
 
-function ownerTasks(row: string): string[] {
-  const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
-  const owner = cells.length === 4
-    ? /^[A-Z_]+;\s*(.*?)\s*\[[ xX]\]/.exec(cells[3] ?? '')?.[1]
-    : cells.length === 7 ? cells[5] : undefined;
-  if (owner === undefined) throw new TypeError(`Missing owner: ${rowId(row)}`);
-  const ids = new Set<string>();
-  for (const match of owner.matchAll(/\bT(\d{3})(?:[–-]T?(\d{3}))?\b/g)) {
-    const start = Number(match[1]);
-    const end = match[2] === undefined ? start : Number(match[2]);
-    if (end < start) throw new TypeError(`Invalid task range: ${match[0]}`);
-    for (let number = start; number <= end; number++) {
-      ids.add(`T${String(number).padStart(3, '0')}`);
-    }
+function parseOwnership(value: unknown): OwnershipMap {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new TypeError('Invalid ownership map');
   }
-  if (ids.size === 0) throw new TypeError(`Missing task owner: ${rowId(row)}`);
-  return [...ids];
+  const map: OwnershipMap = {};
+  for (const [id, entry] of Object.entries(value)) {
+    if (
+      typeof entry !== 'object' || entry === null || Array.isArray(entry) ||
+      !('primary' in entry) || !('reference' in entry) ||
+      !Array.isArray(entry.primary) || !Array.isArray(entry.reference) ||
+      !entry.primary.every((task: unknown) => typeof task === 'string') ||
+      !entry.reference.every((task: unknown) => typeof task === 'string')
+    ) throw new TypeError(`Invalid ownership entry ${id}`);
+    map[id] = { primary: entry.primary, reference: entry.reference };
+  }
+  return map;
 }
 
-function validateCompletedTaskOwners(input: string, taskText: string): void {
+function validateOwnershipMap(input: string, taskText: string, map: OwnershipMap): void {
+  if (JSON.stringify(map) !== JSON.stringify(generateOwnershipMap(taskText, input))) {
+    throw new TypeError('Ownership map is stale or has incorrect primary/reference assignments');
+  }
+}
+
+function validateCompletedTaskOwners(input: string, taskText: string, map: OwnershipMap): void {
+  validateOwnershipMap(input, taskText, map);
   const checked = new Set(
     [...taskText.matchAll(/^- \[[xX]\]\s+(T\d{3})\b/gm)]
       .map((match) => match[1]),
@@ -221,7 +231,9 @@ function validateCompletedTaskOwners(input: string, taskText: string): void {
   const errors: string[] = [];
   for (const row of registerRows(input)) {
     if (acceptable.has(rowClass(row))) continue;
-    for (const task of ownerTasks(row)) {
+    const owners = map[rowId(row)];
+    if (owners === undefined) throw new TypeError(`Missing ownership for ${rowId(row)}`);
+    for (const task of owners.primary) {
       if (checked.has(task)) errors.push(`${task}: ${rowId(row)} (${rowClass(row)})`);
     }
   }
@@ -277,15 +289,34 @@ describe('defect register governance', () => {
   });
 
   it('requires every completed task owner to have an acceptable row classification', () => {
-    validateCompletedTaskOwners(text, tasks);
+    validateCompletedTaskOwners(text, tasks, parseOwnership(ownershipJson));
   });
 
   it('rejects marking a reopened task complete while its owning row is defective', () => {
-    const row = registerRows(text).find((line) => rowId(line) === 'FR-004');
-    if (row === undefined) throw new TypeError('Missing FR-004');
-    expect(tasks).toMatch(/^- \[ \] T020\b/m);
-    const mutated = tasks.replace(/^- \[ \] (T020\b)/m, '- [x] $1');
-    expect(() => validateCompletedTaskOwners(row, mutated))
-      .toThrow(/T020: FR-004 \(DEFECT_NOT_WIRED\)/);
+    expect(tasks).toMatch(/^- \[ \] T022\b/m);
+    const mutated = tasks.replace(/^- \[ \] (T022\b)/m, '- [x] $1');
+    expect(() => validateCompletedTaskOwners(text, mutated, parseOwnership(ownershipJson)))
+      .toThrow(/T022: FR-001 \(PROOF_ONLY\)/);
+  });
+
+  it('rejects a stale ownership map when task citations change', () => {
+    expect(tasks).toMatch(/^- \[x\] T015\b/m);
+    const mutated = tasks.replace(/^(- \[x\] T015[^\r\n]*)/m, '$1 FR-005');
+    expect(() => validateOwnershipMap(text, mutated, parseOwnership(ownershipJson)))
+      .toThrow(/Ownership map is stale/);
+  });
+
+  it('rejects moving a primary owner into references', () => {
+    const map = parseOwnership(ownershipJson);
+    const row = map['FR-001'];
+    if (row === undefined || !row.primary.includes('T022')) {
+      throw new TypeError('Missing FR-001 primary owner T022');
+    }
+    map['FR-001'] = {
+      primary: row.primary.filter((task) => task !== 'T022'),
+      reference: [...row.reference, 'T022'].sort(),
+    };
+    expect(() => validateCompletedTaskOwners(text, tasks, map))
+      .toThrow(/Ownership map is stale/);
   });
 });
