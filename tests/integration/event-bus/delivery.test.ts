@@ -14,6 +14,9 @@ beforeAll(async () => {
   await pool.query(
     readFileSync('migrations/event-bus/001-event-boundary.sql', 'utf8'),
   );
+  await pool.query(
+    readFileSync('migrations/event-bus/002-outbox-publisher.sql', 'utf8'),
+  );
 });
 
 afterAll(async () => {

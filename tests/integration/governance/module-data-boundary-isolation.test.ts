@@ -21,6 +21,7 @@ beforeAll(async () => {
     'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',
     'migrations/event-bus/001-event-boundary.sql',
+    'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/roles.sql',
   ]) {
     await pool.query(readFileSync(file, 'utf8'));

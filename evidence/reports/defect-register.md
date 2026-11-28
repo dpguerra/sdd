@@ -505,6 +505,16 @@ The remediation batches, checked-task central-behavior review, special-row
 grouping, and split correction inventory remain to be completed. Do not treat
 the summary or governance test as completion of that work.
 
+## Slice 1A migration checkpoint — 2026-11-28
+
+Migration `migrations/event-bus/002-outbox-publisher.sql` adds the publisher
+field without inventing attribution for legacy rows; the migration upgrade and
+blank-value rejection were tested. New-entry attribution is not yet wired or
+enforced. No target classification changed. FR-059 remains DEFECT_NOT_WIRED:
+atomic tenant/audit/outbox creation is unimplemented and relay/consumer proof
+is **pending slice 1B**. FR-004, FR-005, FR-011, FR-071 and SC-006 also remain
+open; their quoted behaviors have not been proven through real entry points.
+
 ## Slice 1 verification checkpoint — 2026-11-28
 
 The real HTTP acceptance test for unauthenticated tenant creation was run

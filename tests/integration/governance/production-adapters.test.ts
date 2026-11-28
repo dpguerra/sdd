@@ -28,6 +28,7 @@ beforeAll(async () => {
     'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',
     'migrations/event-bus/001-event-boundary.sql',
+    'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/roles.sql',
   ]) {
     await pool.query(readFileSync(file, 'utf8'));
@@ -43,6 +44,38 @@ afterAll(async () => {
 });
 
 describe('production PostgreSQL adapter gate evidence', () => {
+  it('upgrades existing outbox rows and rejects blank publisher attribution', async () => {
+    const database = `outbox_migration_${randomUUID().replaceAll('-', '')}`;
+    const url = new URL(connectionString);
+    url.pathname = `/${database}`;
+    await pool.query(`CREATE DATABASE "${database}"`);
+    const upgrade = new pg.Client({ connectionString: url.toString() });
+    try {
+      await upgrade.connect();
+      await upgrade.query(readFileSync('migrations/event-bus/001-event-boundary.sql', 'utf8'));
+      await upgrade.query(
+        `INSERT INTO event_bus.outbox_entries
+         (id, event_id, tenant_id, created_at, status)
+         VALUES ('legacy', 'event', 'tenant', now(), 'pending')`,
+      );
+      await upgrade.query(readFileSync('migrations/event-bus/002-outbox-publisher.sql', 'utf8'));
+      await upgrade.query(readFileSync('migrations/event-bus/002-outbox-publisher.sql', 'utf8'));
+      const legacy = await upgrade.query(
+        "SELECT id, publisher_module_id FROM event_bus.outbox_entries WHERE id = 'legacy'",
+      );
+      expect(legacy.rows).toEqual([{ id: 'legacy', publisher_module_id: null }]);
+      await upgrade.query(
+        "UPDATE event_bus.outbox_entries SET publisher_module_id = 'platform.tenant' WHERE id = 'legacy'",
+      );
+      await expect(
+        upgrade.query("UPDATE event_bus.outbox_entries SET publisher_module_id = ' ' WHERE id = 'legacy'"),
+      ).rejects.toMatchObject({ code: '23514' });
+    } finally {
+      await upgrade.end();
+      await pool.query(`DROP DATABASE "${database}"`);
+    }
+  });
+
   it('upgrades an existing 001 audit database with 002 without losing records', async () => {
     const database = `audit_migration_${randomUUID().replaceAll('-', '')}`;
     const url = new URL(connectionString);
