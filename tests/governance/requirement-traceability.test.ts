@@ -37,6 +37,16 @@ function assertProductionImportProof(id: string, files: readonly string[]): void
   expect(files.some(hasProductionImport), `${id}: no proving test imports production code`).toBe(true);
 }
 
+function assertScProductionImportProof(row: {
+  id: string;
+  classification: string;
+  provingTests: readonly string[];
+}): void {
+  if (row.classification === 'BUILDABLE' || row.classification === 'COMPOSITE') {
+    assertProductionImportProof(row.id, row.provingTests);
+  }
+}
+
 describe('T154 requirement traceability', () => {
   const validGates = new Set([
     'G-PERSIST-003',
@@ -153,6 +163,7 @@ describe('T154 requirement traceability', () => {
         gateIds: readonly string[];
         blockingTasks: readonly string[];
         provingTasks: readonly string[];
+        provingTests: readonly string[];
       }[];
     };
     const tasksCrosswalkRows = tasks
@@ -231,6 +242,7 @@ describe('T154 requirement traceability', () => {
         'DOCUMENTARY',
         'OPERATIONAL',
       ].some((allowed) => row.classification === allowed || row.classification.startsWith('INTENTIONAL_DECISION_GATE('))).toBe(true);
+      assertScProductionImportProof(row);
       if (row.classification.startsWith('INTENTIONAL_DECISION_GATE')) {
         const gateText = row.classification;
         const gateIds = [...gateText.matchAll(/G-[A-Z0-9-]+/g)].map((match) => match[0]);
@@ -245,11 +257,12 @@ describe('T154 requirement traceability', () => {
     }
   });
 
-  it('rejects all success criteria with weak production-calling proof', () => {
+  it('rejects success criteria with weak proof or implementation gaps', () => {
     const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
       sc: readonly { id: string; classification: string }[];
     };
-    expect(report.sc.filter((row) => row.classification === 'FR_PROOF_WEAK')
+    expect(report.sc.filter((row) =>
+      row.classification === 'FR_PROOF_WEAK' || row.classification === 'IMPLEMENTATION_GAP')
       .map((row) => row.id)).toEqual([]);
   });
 
@@ -258,6 +271,19 @@ describe('T154 requirement traceability', () => {
       'FR-001',
       ['tests/fixtures/traceability/no-production-import.test.ts'],
     )).toThrow(/FR-001: no proving test imports production code/);
+  });
+
+  it('rejects a BUILDABLE SC repointed to a test with no production import', () => {
+    const report = JSON.parse(readFileSync('evidence/reports/fr-sc-traceability.json', 'utf8')) as {
+      sc: readonly { id: string; classification: string; provingTests: readonly string[] }[];
+    };
+    const originals = report.sc.filter((row) => row.classification === 'BUILDABLE');
+    expect(originals.length).toBeGreaterThan(0);
+    const mutations = originals.map((row) => ({
+      ...row,
+      provingTests: ['tests/fixtures/traceability/no-production-import.test.ts'],
+    }));
+    expect(() => mutations.forEach(assertScProductionImportProof)).toThrow(/no proving test imports production code/);
   });
 
   it('rejects FR-080 mutated from the Gateway decision gate to COVERED', () => {

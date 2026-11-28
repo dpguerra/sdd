@@ -7458,11 +7458,11 @@
     },
     {
       "id": "SC-015",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "migrations/roles.sql",
+        "reason": "Audit role can update and delete audit records; seven-year retention is not enforced."
+      },
       "provingTasks": [
         "T024",
         "T035",
@@ -7724,11 +7724,11 @@
     },
     {
       "id": "SC-023",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "packages/extension-sdk/src/index.ts",
+        "reason": "Duplicate-effect protection is process-local; persistent inbox recording is not atomic with the business effect."
+      },
       "provingTasks": [
         "T046",
         "T050",
@@ -7752,11 +7752,11 @@
     },
     {
       "id": "SC-024",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts",
+        "reason": "The originating operation does not durably record an event before completing."
+      },
       "provingTasks": [
         "T046",
         "T050",
@@ -7919,11 +7919,11 @@
     },
     {
       "id": "SC-029",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts",
+        "reason": "The business transaction does not commit a pending outbox entry with its state."
+      },
       "provingTasks": [
         "T046",
         "T050",
@@ -8441,11 +8441,11 @@
     },
     {
       "id": "SC-048",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/governance/application/architecture-certification.ts",
+        "reason": "Certification does not verify that adapters implement inner-owned ports or cover SDK and scaffold boundaries."
+      },
       "provingTasks": [
         "T039",
         "T043",
@@ -8880,11 +8880,11 @@
     },
     {
       "id": "SC-061",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/event-bus/application/ports/outbox.ts",
+        "reason": "Outbox entries do not identify their publisher or coordinate with its business transaction."
+      },
       "provingTasks": [
         "T046",
         "T050",
@@ -8908,11 +8908,11 @@
     },
     {
       "id": "SC-062",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/governance/application/data-sovereignty-certification.ts",
+        "reason": "Private schema changes are not checked for unintended API or event contract changes."
+      },
       "provingTasks": [
         "T076",
         "T083",
@@ -9059,11 +9059,11 @@
     },
     {
       "id": "SC-066",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "BUILDABLE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/governance/application/module-data-declaration-validation.ts",
+        "reason": "Lifecycle metadata is not validated for required responsibilities and evidence references are returned without secret filtering."
+      },
       "provingTasks": [
         "T039",
         "T040",
@@ -9107,11 +9107,11 @@
     },
     {
       "id": "SC-067",
-      "classification": "FR_PROOF_WEAK",
-      "crosswalkClassification": "COMPOSITE",
-      "proofWeak": [
-        "No cited test directly calls an imported production module."
-      ],
+      "classification": "IMPLEMENTATION_GAP",
+      "implementationGap": {
+        "file": "src/contexts/governance/application/module-data-declaration-validation.ts",
+        "reason": "Applicable lifecycle operations are not individually validated; production copy-protection evidence also remains gated."
+      },
       "provingTasks": [
         "T079",
         "T084",

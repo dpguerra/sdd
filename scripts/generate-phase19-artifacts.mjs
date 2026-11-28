@@ -393,6 +393,18 @@ for (let index = 1; index <= 160; index += 1) {
     justification,
   });
 }
+const scImplementationGaps = new Map([
+  ['SC-015', { file: 'migrations/roles.sql', reason: 'Audit role can update and delete audit records; seven-year retention is not enforced.' }],
+  ['SC-023', { file: 'packages/extension-sdk/src/index.ts', reason: 'Duplicate-effect protection is process-local; persistent inbox recording is not atomic with the business effect.' }],
+  ['SC-024', { file: 'src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts', reason: 'The originating operation does not durably record an event before completing.' }],
+  ['SC-029', { file: 'src/contexts/tenant/infrastructure/postgres-tenant-lifecycle.ts', reason: 'The business transaction does not commit a pending outbox entry with its state.' }],
+  ['SC-048', { file: 'src/contexts/governance/application/architecture-certification.ts', reason: 'Certification does not verify that adapters implement inner-owned ports or cover SDK and scaffold boundaries.' }],
+  ['SC-061', { file: 'src/contexts/event-bus/application/ports/outbox.ts', reason: 'Outbox entries do not identify their publisher or coordinate with its business transaction.' }],
+  ['SC-062', { file: 'src/contexts/governance/application/data-sovereignty-certification.ts', reason: 'Private schema changes are not checked for unintended API or event contract changes.' }],
+  ['SC-066', { file: 'src/contexts/governance/application/module-data-declaration-validation.ts', reason: 'Lifecycle metadata is not validated for required responsibilities and evidence references are returned without secret filtering.' }],
+  ['SC-067', { file: 'src/contexts/governance/application/module-data-declaration-validation.ts', reason: 'Applicable lifecycle operations are not individually validated; production copy-protection evidence also remains gated.' }],
+]);
+
 const scRows = [];
 for (let index = 1; index <= 89; index += 1) {
   const id = `SC-${String(index).padStart(3, '0')}`;
@@ -448,6 +460,9 @@ for (let index = 1; index <= 89; index += 1) {
     id,
     classification,
     ...(proofWeak.length > 0 ? { crosswalkClassification, proofWeak } : {}),
+    ...(classification === 'IMPLEMENTATION_GAP' ? {
+      implementationGap: scImplementationGaps.get(id) ?? null,
+    } : {}),
     provingTasks,
     completedProvingTasks: completed,
     provingTests,
