@@ -83,7 +83,7 @@ export class PostgresOutboxAdapter implements OutboxPort {
 }
 
 export class PostgresInboxAdapter implements InboxPort {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient | Prisma.TransactionClient) {}
 
   async hasProcessed(
     subscriptionId: string,
@@ -106,21 +106,17 @@ export class PostgresInboxAdapter implements InboxPort {
   async recordProcessed(
     event: ProcessedEvent,
   ): Promise<'recorded' | 'duplicate'> {
-    try {
-      const count = await this.prisma.$executeRaw(Prisma.sql`
-        INSERT INTO event_bus.processed_events (
-          subscription_id, subscriber_module_id, event_id, tenant_id,
-          processed_at, effect_reference
-        ) VALUES (
-          ${event.subscriptionId}, ${event.subscriberModuleId}, ${event.eventId},
-          ${event.tenantId}, ${event.processedAt}::timestamptz,
-          ${event.effectReference}
-        )
-        ON CONFLICT (subscription_id, event_id, tenant_id) DO NOTHING
-      `);
-      return count === 1 ? 'recorded' : 'duplicate';
-    } catch {
-      return 'duplicate';
-    }
+    const count = await this.prisma.$executeRaw(Prisma.sql`
+      INSERT INTO event_bus.processed_events (
+        subscription_id, subscriber_module_id, event_id, tenant_id,
+        processed_at, effect_reference
+      ) VALUES (
+        ${event.subscriptionId}, ${event.subscriberModuleId}, ${event.eventId},
+        ${event.tenantId}, ${event.processedAt}::timestamptz,
+        ${event.effectReference}
+      )
+      ON CONFLICT (subscription_id, event_id, tenant_id) DO NOTHING
+    `);
+    return count === 1 ? 'recorded' : 'duplicate';
   }
 }
