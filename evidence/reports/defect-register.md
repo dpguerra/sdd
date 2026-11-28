@@ -505,6 +505,39 @@ The remediation batches, checked-task central-behavior review, special-row
 grouping, and split correction inventory remain to be completed. Do not treat
 the summary or governance test as completion of that work.
 
+## Slice 1 verification checkpoint — 2026-11-28
+
+The real HTTP acceptance test for unauthenticated tenant creation was run
+against disposable PostgreSQL and RabbitMQ. It observed no changes in tenant,
+audit, outbox, or inbox row counts, but received HTTP 404 rather than the
+contracted authentication failure. It therefore demonstrates the missing
+entry point, not working authorization. No production implementation or row
+classification was changed in this round.
+
+| Target | Current classification | Remaining proof |
+|---|---|---|
+| `FR-004` | DEFECT_NOT_WIRED | Exercise suspended-tenant denial and authorized background handling through real channels. |
+| `FR-005` | DEFECT_NOT_WIRED | Resolve and enforce authenticated tenant context throughout real requests. |
+| `FR-011` | DEFECT_NOT_WIRED | Exercise all specified authentication events and their audit records. |
+| `FR-059` | DEFECT_NOT_WIRED | Prove atomic business state and outbox, relay, and idempotent consumer effects with failure recovery. |
+| `FR-071` | DEFECT_NOT_WIRED | Register and exercise governed external publication through the authoritative entry point; retain the Gateway product deferral. |
+| `SC-006` | DEFECT_NOT_WIRED | Demonstrate tenant isolation and suspended-tenant denial through actual operations. |
+
+The authorized provisioning, rollback, duplicate delivery, and cross-tenant
+delivery acceptance cases remain unwritten. The current composition root does
+not expose the platform session or tenant-creation routes, and the tenant-only
+sign-in implementation does not supply a platform-operator session. Avoid
+treating a test-supplied operator identity as authoritative proof.
+
+## Corrections to existing rows
+
+- **FR-009 — additional evidence, no classification change proposed:**
+  `specs/001-platform-core-foundation/contracts/openapi.yaml:440` specifies
+  `createPlatformSession`, while `src/main.ts:25` registers no contexts and
+  `src/contexts/identity-access/application/authenticate-user.ts:52` requires
+  a tenant for sign-in. Platform-operator session establishment remains
+  outside this slice.
+
 ## Consolidation: release scope A
 
 The summary above is derived from all 249 rows. All defects and proof gaps

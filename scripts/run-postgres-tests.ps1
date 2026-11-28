@@ -79,6 +79,7 @@ try {
   $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
   $env:PATH = (Split-Path $node) + ';' + $env:PATH
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
+    tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts `
     tests/integration/tenant/phase3-postgres.test.ts `
     tests/integration/identity-access/session-lifecycle.test.ts `
     tests/integration/event-bus/delivery.test.ts `
