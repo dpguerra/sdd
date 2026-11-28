@@ -1,4 +1,4 @@
-# Independent defect register — incomplete
+# Independent defect register — consolidated
 
 The original introductory snapshot below is historical; the summary table
 reflects all 249 rows. Consolidation follows the verification checkpoints.
@@ -478,16 +478,16 @@ Resume at SC-019. No IDs in SC-006–SC-038 were pre-existing.
 | SC-024 | "An originating operation can complete after durable event acceptance without synchronous availability of any subscriber." (`spec.md:906`) | `src/contexts/event-bus/application/deliver-integration-event.ts:46`; `src/contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters.ts:5` | `tests/integration/event-bus/rabbitmq.test.ts:131`, "accepts a valid publication with no subscribers and creates no discovery dependency"; `:362`, "relays a committed outbox entry once and never publishes a rollback entry" | DEFECT_NOT_WIRED: no originating business operation atomically records its event for durable acceptance (FR-059). The first test publishes directly to RabbitMQ; the second supplies an already committed mock outbox and does not test the operation or an unavailable subscriber. | T046, T052–T053 [x], `tasks.md:136,145-146` | B2 |
 | SC-025 | "Unauthorized cross-tenant observation or business effects through event publication, routing, retries, dead-lettering, and consumption occur zero times in validation." (`spec.md:907`) | `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts:63,87`; `src/contexts/event-bus/application/deliver-integration-event.ts:10` | `tests/integration/event-bus/rabbitmq.test.ts:248`, "RabbitMqEventBusAdapter preserves tenant routing and excludes a second tenant marker"; `tests/integration/event-bus/delivery.test.ts:48`, "rejects cross-tenant routing and preserves pending obligations" | DEFECT_BEHAVIOR: queue bindings route on event type alone and tenant is only a header, permitting same-type cross-tenant routing (FR-015); the RabbitMQ test uses different event types and a blank-tenant negative, while the other test selects a database row directly, not the routing/retry/dead-letter/consumption path. | T049, T053 [x], `tasks.md:142,146`; T046 [x], `tasks.md:136` | B3 |
 | SC-026 | "100% of Integration Event contracts and canonical synchronous contracts provided or required by modules are versioned and discoverable through governed registries/manifests, and zero duplicate active subscription registrations exist for the same module, tenant scope, and contract version." (`spec.md:908`) | `src/contexts/module-catalog/application/manifest-validation.ts:14`; `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts:118` | `tests/unit/event-bus/subscriptions.test.ts:32`, "prevents duplicate active registration"; `:91`, "exposes registered event contract version and documentation" | DEFECT_BEHAVIOR: manifest validation discards governed contract declarations (FR-018), and the RabbitMQ subscription adapter always returns registered even for duplicates (FR-067). The tests supply a duplicate result or register one in-memory contract, not all provided/required contracts or two equivalent production registrations. | T040, T048 [x], `tasks.md:118,141`; T045 [x], `tasks.md:135` | B2 |
-| SC-027 | "100% of synchronous cross-module interactions use approved canonical versioned contracts and are justified by an inherent immediate-result requirement." (`spec.md:909`) | `src/shared/application/canonical-capability-invoker.ts:32,159`; `src/contexts/governance/application/module-evolution-certification.ts:12` | `tests/integration/channels/canonical-capability-conformance.test.ts:91`, "replays exact idempotent requests and rejects changed fingerprints"; `:142`, "rejects unauthorized and tenant-mismatched invocation" | PROOF_ONLY: the invocation test uses a supplied callback and authorization and tests idempotency/denial, not an actual cross-module contract version or immediate-result justification. The evolution certifier receives compatibility facts rather than deciding interaction semantics (FR-055, FR-057). These do not establish the 100% condition. | T064–T065 [x], `tasks.md:187-188`; T147 [x], `tasks.md:426` | B8 |
-| SC-028 | "Domain, application, and module business logic contain zero direct RabbitMQ/Kafka client or infrastructure dependencies where prohibited by architecture rules." (`spec.md:910`) | `src/contexts/governance/application/architecture-certification.ts:35,192` | `tests/architecture/dependency-direction.test.ts:23`, "rejects framework, ORM, broker, provider and Gateway leakage"; `:62`, "certifies the repository and reports actionable source locations" | PROOF_ONLY: the negative supplies synthetic source text, and the repository test checks only that any reported findings have locations, not that there are zero findings across all business logic and generated/SDK modules. The separate test-local parser is not production certification (FR-063); zero prohibited dependencies are not established. | T067, T070 [x], `tasks.md:202,208`; T146 [x], `tasks.md:425` | B8 |
+| SC-027 | "100% of synchronous cross-module interactions use approved canonical versioned contracts and are justified by an inherent immediate-result requirement." (`spec.md:909`) | `src/shared/application/canonical-capability-invoker.ts:34,159`; `src/contexts/governance/application/module-evolution-certification.ts:12` | `tests/integration/channels/canonical-capability-conformance.test.ts:93`, "replays exact idempotent requests and rejects changed fingerprints"; `:144`, "rejects unauthorized and tenant-mismatched invocation" | PROOF_ONLY: the invocation test uses a supplied callback and authorization and tests idempotency/denial, not an actual cross-module contract version or immediate-result justification. The evolution certifier receives compatibility facts rather than deciding interaction semantics (FR-055, FR-057). These do not establish the 100% condition. | T064–T065 [x], `tasks.md:187-188`; T147 [x], `tasks.md:426` | B8 |
+| SC-028 | "Domain, application, and module business logic contain zero direct RabbitMQ/Kafka client or infrastructure dependencies where prohibited by architecture rules." (`spec.md:910`) | `src/contexts/governance/application/architecture-certification.ts:35,192` | `tests/architecture/dependency-direction.test.ts:23`, "rejects framework, ORM, broker, provider and Gateway leakage"; `:66`, "certifies the repository and reports actionable source locations" | PROOF_ONLY: the negative supplies synthetic source text, and the repository test checks only that any reported findings have locations, not that there are zero findings across all business logic and generated/SDK modules. The separate test-local parser is not production certification (FR-063); zero prohibited dependencies are not established. | T067, T070 [x], `tasks.md:202,208`; T146 [x], `tasks.md:425` | B8 |
 | SC-029 | "Every successful business operation requiring an Integration Event leaves its business state committed with a pending event durably recorded and eligible for reliable eventual publication under at-least-once semantics." (`spec.md:911`) | `src/contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters.ts:5`; `src/contexts/event-bus/application/deliver-integration-event.ts:46` | `tests/integration/event-bus/delivery.test.ts:24`, "coordinates Outbox and Inbox with duplicate-safe effects"; `:66`, "creates no published outbox effect when the local transaction rolls back" | DEFECT_NOT_WIRED: no business operation appends to the outbox in its own transaction (FR-059, FR-104); the tests issue outbox/inbox SQL directly and roll back an outbox-only insert, not a successful business write plus pending publication or its failed atomic counterpart. | T046, T052–T053 [x], `tasks.md:136,145-146` | B2 |
-| SC-030 | "Event publication and subscriber processing outcomes are correlatable end-to-end with applicable source/subscriber, event/version, tenant, correlation/trace, attempt, and delivery outcome metadata; retry, failure, and dead-letter outcomes are observable." (`spec.md:912`) | `src/shared/observability/open-telemetry.ts:46`; `src/contexts/event-bus/application/deliver-integration-event.ts:10,46` | `tests/integration/observability/distributed-tracing.test.ts:31`, "links US4-15 event occurrence, publication, delivery and subscriber outcome"; `:49`, "rejects incomplete US4-15 event correlation evidence" | DEFECT_NOT_WIRED: event delivery and publication do not invoke correlation evidence or subscriber processing (FR-062, FR-060). The test supplies all correlation facts and an artificial incomplete record, not real success, failure, retry and dead-letter outcomes across the required path. | T012, T133 [x], `tasks.md:45,406`; T053 [x], `tasks.md:146` | B7 |
+| SC-030 | "Event publication and subscriber processing outcomes are correlatable end-to-end with applicable source/subscriber, event/version, tenant, correlation/trace, attempt, and delivery outcome metadata; retry, failure, and dead-letter outcomes are observable." (`spec.md:912`) | `src/shared/observability/open-telemetry.ts:46`; `src/contexts/event-bus/application/deliver-integration-event.ts:10,46` | `tests/integration/observability/distributed-tracing.test.ts:32`, "links US4-15 event occurrence, publication, delivery and subscriber outcome"; `:49`, "rejects incomplete US4-15 event correlation evidence" | DEFECT_NOT_WIRED: event delivery and publication do not invoke correlation evidence or subscriber processing (FR-062, FR-060). The test supplies all correlation facts and an artificial incomplete record, not real success, failure, retry and dead-letter outcomes across the required path. | T012, T133 [x], `tasks.md:45,406`; T053 [x], `tasks.md:146` | B7 |
 | SC-031 | "100% of Integration Event contracts that declare ordering requirements pass validation for out-of-order delivery without consumer effects violating those requirements." (`spec.md:913`) | `src/contexts/event-bus/domain/event-ordering.ts:9`; `src/contexts/event-bus/application/deliver-integration-event.ts:10` | `tests/unit/event-bus/subscriptions.test.ts:64`, "rejects effects when an ordering invariant is violated" | DEFECT_NOT_WIRED: the ordering gate is not invoked by a production consumer (FR-068). The test creates a gate directly and replays sequence 1 after sequence 2 in a local callback; it does not validate all declared contracts or out-of-order delivery through a real consumer entry point. | T045, T047, T053 [x], `tasks.md:135,140,146` | B2 |
 | SC-032 | "100% of event-triggered application operations enforce applicable authorization, policy, and audit controls; zero operations bypass those controls." (`spec.md:914`) | `src/contexts/event-bus/application/validate-event-context.ts:65`; `src/contexts/event-bus/application/deliver-integration-event.ts:10` | `tests/integration/observability/event-delivery-signals.test.ts:5`, "computes tenant-safe delivery visibility with attempt and outcome facts"; `:27`, "rejects mismatched tenant delivery visibility" | DEFECT_NOT_WIRED: the delivery entry invokes only context validation, not `authorizeEventDelivery` policy or audit, and does not invoke an application operation (FR-061). Tests pass supplied delivery facts directly to the validator and do not test unauthorized event-triggered operations or audit. | T049, T053 [x], `tasks.md:142,146`; T064 [x], `tasks.md:187` | B3 |
-| SC-033 | "100% of event subscribers enter governed application capabilities, with zero direct domain/persistence mutation or broker-publication shortcuts through MCP, CLI, GUI, SDK, or automation." (`spec.md:915`) | `packages/extension-sdk/src/index.ts:127`; `src/contexts/event-bus/application/deliver-integration-event.ts:10` | `tests/integration/extension-sdk/event-bus-interop.test.ts:58`, "T125 routes SDK subscriber handling through an authoritative Application capability"; `:69`, "T125 rejects incomplete subscriber routing context" | DEFECT_NOT_WIRED: the SDK routing helper merely returns the supplied capability ID without executing it, while delivery records an inbox entry without an application invocation (FR-060). The tests inspect returned facts or reject a blank ID, not real subscriber entry or all channel shortcuts. | T125, T128 [x], `tasks.md:380,386`; T053 [x], `tasks.md:146` | B2 |
+| SC-033 | "100% of event subscribers enter governed application capabilities, with zero direct domain/persistence mutation or broker-publication shortcuts through MCP, CLI, GUI, SDK, or automation." (`spec.md:915`) | `packages/extension-sdk/src/index.ts:127`; `src/contexts/event-bus/application/deliver-integration-event.ts:10` | `tests/integration/extension-sdk/event-bus-interop.test.ts:58`, "T125 routes SDK subscriber handling through an authoritative Application capability"; `:70`, "T125 rejects incomplete subscriber routing context" | DEFECT_NOT_WIRED: the SDK routing helper merely returns the supplied capability ID without executing it, while delivery records an inbox entry without an application invocation (FR-060). The tests inspect returned facts or reject a blank ID, not real subscriber entry or all channel shortcuts. | T125, T128 [x], `tasks.md:380,386`; T053 [x], `tasks.md:146` | B2 |
 | SC-034 | "Newly registered subscriptions receive zero events accepted before activation; existing assigned delivery obligations remain subject to governed retry and replay handling." (`spec.md:916`) | `src/contexts/event-bus/application/deliver-integration-event.ts:46`; `src/contexts/event-bus/application/subscription-lifecycle.ts:38` | `tests/unit/event-bus/subscriptions.test.ts:44`, "does not deliver history to a newly registered subscription"; `:32`, "prevents duplicate active registration" | DEFECT_NOT_WIRED: the relay does not check subscription activation time before sending pending events and does not establish retained assigned retry/replay obligations (FR-069). The positive test only compares local timestamps and the duplicate negative uses a mocked registry; neither exercises actual delivery. | T045, T053 [x], `tasks.md:135,146` | B2 |
 | SC-035 | "100% of parent-to-child administrative operations require an explicit delegated grant and execute in the child tenant context; zero unauthorized cross-tenant operations succeed." (`spec.md:917`) | `src/contexts/tenant/application/delegated-administration.ts:108`; `src/main.ts:25` | `tests/e2e/tenant/tenant-provisioning.test.ts:11`, "preserves child effective scope and denies parent-only intent" | DEFECT_NOT_WIRED: no production caller invokes the delegation validator and no contexts are registered (FR-071); therefore the 100% operational condition is not established. The named test supplies policy and grant facts, checks the resulting scope, and has no actual denied cross-tenant operation against a channel and persistence boundary (FR-002). | T017, T021 [x], `tasks.md:62,69` | B3 |
-| SC-036 | "Each production deployment documents its data-loss and service-restoration objectives, and recovery tests verify those deployment-specific targets." (`spec.md:918`) | `src/contexts/governance/application/deployment-readiness.ts:24` | `tests/e2e/observability/deployment-readiness.test.ts:5`, "computes readiness and blocks capacity claims until every gate is approved"; `:23`, "rejects incomplete profiles and universal recovery targets" | GATED: T136 [ ] states "gate production sizing and recovery settings on G-DEPLOY-001, G-PERSIST-006, and G-RESILIENCE-001" (`tasks.md:409`); these gates are DEFERRED (`evidence/reports/decision-gate-status.json:6,7,18-19`). The test supplies evidence references and gate states, not measured deployment-specific recovery tests. | T136 [ ], `tasks.md:409` | B7 |
+| SC-036 | "Each production deployment documents its data-loss and service-restoration objectives, and recovery tests verify those deployment-specific targets." (`spec.md:918`) | `src/contexts/governance/application/deployment-readiness.ts:24` | `tests/e2e/observability/deployment-readiness.test.ts:5`, "computes readiness and blocks capacity claims until every gate is approved"; `:23`, "rejects incomplete profiles and universal recovery targets" | GATED: T136 [ ] states "gate production sizing and recovery settings on G-DEPLOY-001, G-PERSIST-006, and G-RESILIENCE-001" (`tasks.md:409`); these gates are DEFERRED (`evidence/reports/decision-gate-status.json:9,19-20`). The test supplies evidence references and gate states, not measured deployment-specific recovery tests. | T136 [ ], `tasks.md:409` | B7 |
 | SC-037 | "When a deployment requires separate review and approval, zero artifacts are approved by their reviewer; every approved artifact records both reviewer and approver identities. All accepted submission creations and transitions have the immutable, attributable, secret-free FR-019 audit evidence; unauthorized or invalid changes are denied and audited." (`spec.md:919`) | `src/contexts/module-catalog/application/submission-lifecycle.ts:61,93` | `tests/contract/module-catalog/review-workflow.test.ts:21`, "requires exact-digest separate positive review and approval"; `:43`, "rejects stale version and mismatched digest" | DEFECT_BEHAVIOR: approval checks digest and decisions but not reviewer-versus-approver identity or separation policy (FR-019), so the zero self-approval condition fails; transitions do not invoke the audit evidence helper. The positive test supplies distinct identities, while its negatives test stale version and digest rather than self-approval or denial audit. | T096, T100 [x], `tasks.md:291,298` | B5 |
 | SC-038 | "The in-scope documentation and developer portals conform to WCAG 2.2 Level AA before release." (`spec.md:920`) | `src/channels/portal/documentation-search.adapter.ts:160` | `tests/accessibility/portal/wcag22-aa.test.ts:9`, "renders a navigable, labeled and skip-link-enabled portal view"; `:19`, "keeps public portal guidance free of private tenant markers" | OPEN_TASK: the test checks a few HTML strings and documentation markers, not both portals against the WCAG 2.2 AA criteria or an accessibility-negative case. T141 [ ] requires the quickstart accessibility scenarios (`tasks.md:420`), including the portal accessibility gate (`quickstart.md:958-971`). | T120, T122 [x], `tasks.md:360,365`; T141 [ ], `tasks.md:420` | B8 |
 
@@ -504,3 +504,220 @@ The summary table has been regenerated from the 249 row classifications.
 The remediation batches, checked-task central-behavior review, special-row
 grouping, and split correction inventory remain to be completed. Do not treat
 the summary or governance test as completion of that work.
+
+## Consolidation: release scope A
+
+The summary above is derived from all 249 rows. All defects and proof gaps
+remain in release scope; batch membership does not turn a defect into a
+deferral. An estimate is an implementation round, not a calendar commitment.
+Dependencies below refer to the first usable slice of a batch, not completion
+of its entire inventory, so the vertical slices can progress without cycles.
+
+| Batch | Focus and change targets | Prerequisite | Estimated rounds |
+|---|---|---|---:|
+| B1 | Runtime composition and governed channels; `src/main.ts`, `src/shared/application/composition/register-contexts.ts`, context modules and the B1 file index below | None; first slice also touches B2, B3 and B6 | 5–7 |
+| B2 | Event contracts, transactional outbox/inbox, relay and governed consumers; Event Bus and SDK files in the index | B1 initial runtime | 4–6 |
+| B3 | Tenant context, authorization, event routing and isolation; tenant, security and Event Bus files in the index | B1 initial runtime | 3–4 |
+| B4 | Notification authority, validation, delivery and outcomes; Notification and governance files in the index | B1, B3; B2 for durable obligations | 4–6 |
+| B5 | Review separation and child provisioning authority; submission and child-provisioning files in the index | B1, B3; B6 for audit | 3–4 |
+| B6 | Transactional audit emission; audit writer and operation paths in the index | B1 initial runtime; B3 for scope | 3–4 |
+| B7 | Operation/event telemetry, health and readiness; observability and governance files in the index | B1; B2/B3 for event correlation | 2–3 |
+| B8 | Direct behavioral proof and architecture/contract coverage; cited tests, certification and contract files in the index | Applicable B1–B7 slice; open tasks and gates remain separately controlled | 5–8 |
+
+### Ordered correction plan: test-first vertical slices
+
+1. **US1 tenant provisioning / runtime foundation — B1, B2, B3, B6.**
+   Target FR-004, FR-005, FR-011, FR-059, FR-071 and SC-006. First write
+   channel-to-database tests for authorized creation with transactional audit
+   and outbox, rollback on failure, relay/inbox delivery, suspended tenant
+   denial and cross-tenant denial. Then register the actual contexts and ports
+   in `src/main.ts` and `src/shared/application/composition/register-contexts.ts`.
+2. **US2 identity and sessions — B1, B3, B6, B8.** Target FR-006–FR-010,
+   SC-002 and SC-007. First test issued tokens through actual channels before
+   and after logout/deactivation, other-session survival, role denial and
+   immutable authentication audit; retain T140 timing as a separate outcome.
+3. **US4 integration events — B2, B3, B7, B8.** Target FR-012–FR-017,
+   FR-059–FR-062, FR-067–FR-069 and SC-020–SC-034. First test canonical
+   bytes, unknown schema, same-type cross-tenant routing, transactional
+   rollback, duplicate business effects, ordering, activation/no-backfill,
+   retry and correlated failed deliveries through real entry points.
+4. **US5 review and US1 child provisioning — B5, B3, B6, B8.** Target
+   FR-019, FR-158–FR-159, SC-035 and SC-037. First test same-reviewer
+   rejection, denied-operation audit, authoritative independent creation,
+   cross-parent closure denial, exact replay and concurrent terminal effects.
+5. **Notification — B4, B2, B3, B6, B7, B8.** Target FR-122–FR-145,
+   FR-149–FR-151 and SC-074–SC-079, SC-083. First test real recipient and
+   template authority, secret rejection, correlation-conflict retry, delivery
+   state evidence, tenant isolation and provider failure without bypass.
+6. **US3/US7/US8/US9/US11–US15 — B1, B7, B8.** Target FR-018,
+   FR-025–FR-028, FR-031–FR-032, FR-036, FR-039–FR-048, FR-065,
+   FR-071–FR-079, FR-087–FR-090, FR-108–FR-116, SC-003, SC-008,
+   SC-019 and SC-021. First test scaffold-to-certification without manual
+   edits, actual module lifecycle/grace, authorized effective configuration,
+   architecture negatives and contract/channel publication.
+7. **US10 and release proof — B7, B8.** Target FR-062, FR-091, FR-118,
+   SC-016, SC-030 and all remaining B8 rows. First test success/failure
+   telemetry and trace propagation on real requests and recoverable delivery;
+   run T137/T140/T141 and deployment-bound scenarios only when their own
+   prerequisites and applicable gates are met. A target becomes PROVEN only
+   after its entire quoted criterion, including the correct negative, passes.
+
+### Checked tasks whose central behavior needs reopening
+
+The following are directly supported by the indicated defective rows, not
+changes to task checkboxes. T007 is independently supported by FR-071's empty
+composition root even though that row names its channel owner rather than T007.
+
+| Checked task | Proving defective rows |
+|---|---|
+| T007 | FR-071, SC-007 |
+| T020 | FR-004 |
+| T021 | SC-035 |
+| T024 | SC-084 |
+| T025 | FR-158, FR-159 |
+| T032 | FR-006 |
+| T033 | FR-008, FR-009 |
+| T034 | FR-006, FR-009 |
+| T035 | FR-011 |
+| T040 | FR-018, FR-073 |
+| T041 | FR-025, FR-027 |
+| T042 | FR-028 |
+| T043 | FR-036, FR-087 |
+| T047 | FR-017, FR-056 |
+| T048 | FR-012, FR-085 |
+| T049 | FR-061, SC-032 |
+| T050 | FR-104, SC-061 |
+| T052 | FR-059, SC-023, SC-029 |
+| T053 | FR-014, FR-069, SC-033 |
+| T056 | SC-040 |
+| T058 | FR-078, FR-090 |
+| T060 | FR-071 |
+| T064 | FR-065, FR-077 |
+| T066 | FR-079, FR-088 |
+| T070 | FR-088, SC-021, SC-045 |
+| T075 | SC-052 |
+| T077 | FR-109 |
+| T083 | FR-092, SC-052 |
+| T084 | FR-097, SC-055 |
+| T089 | FR-123, SC-074 |
+| T090 | FR-126, FR-127, FR-140 |
+| T091 | FR-134, FR-135, FR-137 |
+| T092 | FR-122, FR-130, FR-136 |
+| T093 | FR-124, FR-139, FR-141 |
+| T094 | FR-133, FR-140, FR-145 |
+| T099 | FR-020, FR-046, FR-047 |
+| T100 | FR-019, SC-037 |
+| T101 | FR-021, FR-023, FR-024, SC-015 |
+| T103 | FR-048 |
+| T108 | FR-031, FR-032 |
+| T109 | FR-033, SC-015 |
+| T112 | SC-019 |
+| T115 | FR-038, SC-015 |
+| T117 | FR-039, SC-019 |
+| T122 | FR-040–FR-044 |
+| T123 | FR-045 |
+| T125 | SC-033 |
+| T128 | FR-050, FR-052, FR-053, FR-060 |
+| T129 | FR-051, FR-089 |
+| T133 | FR-062, FR-091, SC-030 |
+| T134 | FR-118, SC-070 |
+| T147 | SC-019 |
+| T148 | FR-122, FR-124, SC-075 |
+| T149 | FR-128, SC-078 |
+
+### Checked tasks associated only with PROOF_ONLY rows
+
+T004 (SC-014); T019 (FR-003); T023 (FR-030); T055 (SC-042, SC-051);
+T057 (SC-042); T067 (SC-028); T069 (FR-083, FR-086, FR-106); T073
+(FR-094); T074 (FR-101–FR-102, FR-119, SC-057, SC-060, SC-069);
+T081 (FR-117, SC-064); T082 (FR-098–FR-099, FR-113, SC-054, SC-058,
+SC-063); T113 (FR-034); T119 (SC-011); T124 (SC-012); T127 (FR-049,
+FR-054, SC-012); T132 (SC-082, FR-156, SC-080); T146 (FR-120, SC-072,
+SC-028). These are proof gaps, not automatically defective implementation.
+
+### T144: gated, open and conditional rows
+
+- **G-GATEWAY-001 / T144:** FR-080.
+- **G-DEPLOY-001, G-PERSIST-006, G-RESILIENCE-001 / T136:** SC-036.
+- **T137:** FR-121, SC-073.
+- **T140:** SC-001, SC-002, SC-004, SC-005, SC-009, SC-010, SC-017.
+- **T141:** FR-100, SC-050, SC-059, SC-089, SC-018, SC-038.
+- **Conditional:** FR-146 (no real outcome-event consumer in this release);
+  FR-154 (applies if an external Notification business API is exposed).
+- No rows are classified NON_BUILDABLE or DOCUMENTARY.
+
+### Corrections to existing rows: decision versus citation
+
+- **Classification decisions: 0.** No prior correction entry proposes changing
+  a classification.
+- **Citation-only notes: 15.** FR-156, SC-080, SC-001–SC-005, SC-007–SC-009,
+  SC-011–SC-013 and SC-015–SC-016; the detailed historical entries above remain
+  available for human review. SC-027, SC-028, SC-030, SC-033 and SC-036 had
+  citation errors corrected in place during this consolidation round.
+
+## Consolidated batch assignments
+
+Every row is assigned exactly once below; historical row batch tags remain unchanged. The 26 previously untagged rows are FR-001–FR-019, FR-130, FR-135–FR-137, FR-147, FR-158 and SC-082. Gated, open and conditional rows are indexed for planning only; assignment does not change their disposition.
+
+| Batch | Row IDs |
+|---|---|
+| B1 | FR-006, FR-007, FR-008, FR-009, FR-018, FR-020, FR-021, FR-024, FR-025, FR-026, FR-027, FR-028, FR-031, FR-032, FR-036, FR-039, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-047, FR-048, FR-051, FR-065, FR-071, FR-073, FR-075, FR-077, FR-078, FR-079, FR-087, FR-088, FR-089, FR-090, SC-040, SC-044, SC-045, SC-046, SC-047, SC-048, FR-092, FR-097, FR-108, FR-109, FR-110, FR-115, FR-116, SC-052, SC-053, SC-055, SC-065, SC-066, FR-148, FR-155, SC-075, SC-003, SC-007, SC-008, SC-013, SC-019 |
+| B2 | FR-012, FR-013, FR-014, FR-017, FR-023, FR-050, FR-056, FR-059, FR-060, FR-064, FR-067, FR-068, FR-069, FR-085, FR-095, FR-104, SC-056, SC-061, FR-131, SC-077, SC-020, SC-022, SC-023, SC-024, SC-026, SC-029, SC-031, SC-033, SC-034 |
+| B3 | FR-004, FR-005, FR-015, FR-053, FR-061, FR-141, SC-076, SC-006, SC-025, SC-032, SC-035 |
+| B4 | FR-130, FR-135, FR-136, FR-137, FR-122, FR-123, FR-124, FR-127, FR-128, FR-132, FR-133, FR-134, FR-139, FR-140, FR-142, FR-145, FR-149, FR-150, FR-151, FR-157, SC-074, SC-078, SC-083 |
+| B5 | FR-019, FR-158, FR-159, SC-085, SC-086, SC-037 |
+| B6 | FR-011, FR-033, FR-038, FR-070, FR-143, SC-084, SC-015 |
+| B7 | FR-062, FR-091, SC-043, FR-118, SC-070, FR-126, FR-144, SC-016, SC-030, SC-036 |
+| B8 | FR-001, FR-002, FR-003, FR-010, FR-016, FR-147, SC-082, FR-022, FR-029, FR-030, FR-034, FR-035, FR-037, FR-049, FR-052, FR-054, FR-055, FR-057, FR-058, FR-063, FR-066, FR-072, FR-074, FR-076, FR-080, FR-081, FR-082, FR-083, FR-084, FR-086, SC-039, SC-041, SC-042, SC-049, SC-050, SC-051, FR-093, FR-094, FR-096, FR-098, FR-099, FR-100, FR-101, FR-102, FR-103, FR-105, FR-106, FR-107, FR-111, FR-112, FR-113, FR-114, FR-117, FR-119, FR-120, FR-121, SC-054, SC-057, SC-058, SC-059, SC-060, SC-062, SC-063, SC-064, SC-067, SC-068, SC-069, SC-071, SC-072, SC-073, FR-125, FR-129, FR-138, FR-146, FR-152, FR-153, FR-154, FR-156, SC-079, SC-080, SC-081, FR-160, SC-087, SC-088, SC-089, SC-001, SC-002, SC-004, SC-005, SC-009, SC-010, SC-011, SC-012, SC-014, SC-017, SC-018, SC-021, SC-027, SC-028, SC-038 |
+
+### Batch task and file index
+
+Task IDs are the owning/test task references from the assigned rows, including open tasks. File lists are the paths explicitly cited by those rows, not a claim that every file requires edits. The implementation team must update the impacted paths and their cited tests, and preserve deferred-gate boundaries.
+
+#### B1: 63 assigned rows
+
+Tasks: T032, T033, T034, T035, T039, T040, T041, T042, T043, T056, T058, T060, T063, T064, T065, T066, T070, T072, T075, T076, T077, T078, T079, T083, T084, T085, T093, T097, T098, T099, T101, T103, T106, T108, T109, T112, T117, T121, T122, T123, T126, T128, T129, T138, T139, T140, T147, T148, T150
+
+Cited files: `docs/developer/api-reference.md`, `packages/cli/src/commands/extension/extension-commands.ts`, `packages/cli/src/commands/module-scaffold.ts`, `packages/extension-sdk/package.json`, `packages/extension-sdk/src/index.ts`, `packages/extension-sdk/src/scaffold/standalone-extension.ts`, `packages/extension-sdk/src/scaffold/templates/derived-projection.ts`, `packages/extension-sdk/src/scaffold/templates/private-persistence.port.ts`, `src/channels/portal/documentation-search.adapter.ts`, `src/contexts/api-publication/application/publication-service.ts`, `src/contexts/api-publication/application/validate-api-declaration.ts`, `src/contexts/api-publication/presentation/route-publication-handler.ts`, `src/contexts/configuration/application/apply-configuration.ts`, `src/contexts/configuration/presentation/configuration-handlers.ts`, `src/contexts/governance/application/architecture-certification.ts`, `src/contexts/governance/application/channel-conformance.ts`, `src/contexts/governance/application/contract-validation.ts`, `src/contexts/governance/application/data-sovereignty-certification.ts`, `src/contexts/governance/application/module-data-declaration-validation.ts`, `src/contexts/governance/application/standards-lifecycle.ts`, `src/contexts/governance/domain/data-ownership.ts`, `src/contexts/identity-access/application/authenticate-user.ts`, `src/contexts/identity-access/application/commands/manage-tenant-users.ts`, `src/contexts/identity-access/application/developer-credentials/manage-credentials.ts`, `src/contexts/module-catalog/application/catalog-queries.ts`, `src/contexts/module-catalog/application/manifest-validation.ts`, `src/contexts/module-catalog/application/module-lifecycle.ts`, `src/contexts/module-catalog/application/module-template.ts`, `src/contexts/module-catalog/application/refresh-module-template.ts`, `src/contexts/module-catalog/application/scaffold-module.ts`, `src/contexts/module-catalog/application/scaffold-validation.ts`, `src/contexts/notification/application/ports/notification-delivery.ts`, `src/main.ts`, `src/shared/application/canonical-capability-invoker.ts`, `src/shared/application/security/request-context.ts`, `tests/accessibility/portal/wcag22-aa.test.ts`, `tests/architecture/data-sovereignty/private-persistence.test.ts`, `tests/architecture/dependency-direction.test.ts`, `tests/architecture/module-catalog/scaffold-boundaries.test.ts`, `tests/architecture/platform-boundaries.test.ts`, `tests/contract/api-publication/route-lifecycle.test.ts`, `tests/contract/contracts/contract-validation.test.ts`, `tests/contract/extension-sdk/type-surface.test.ts`, `tests/contract/governance/module-data-boundary-certification.test.ts`, `tests/contract/identity-access/tenant-identity.test.ts`, `tests/contract/portal/documentation-api.test.ts`, `tests/e2e/api-publication/topology-independence.test.ts`, `tests/e2e/portal/developer-portal.test.ts`, `tests/integration/api-publication/gateway-outage.test.ts`, `tests/integration/channels/canonical-capability-conformance.test.ts`, `tests/integration/configuration/configuration-lifecycle.test.ts`, `tests/integration/data-sovereignty/projections-and-copies.test.ts`, `tests/integration/extension-sdk/event-bus-interop.test.ts`, `tests/integration/governance/architecture-certification.test.ts`, `tests/integration/governance/standards-grace.test.ts`, `tests/integration/identity-access/session-lifecycle.test.ts`, `tests/integration/module-catalog/install-lifecycle.test.ts`, `tests/integration/module-catalog/standards-evolution-registration.test.ts`, `tests/integration/notification/delivery-governance.test.ts`, `tests/security/platform-security.test.ts`, `tests/unit/configuration/configuration-resolution.test.ts`, `tests/unit/governance/module-data-boundaries.test.ts`, `tests/unit/identity-access/user-role-rules.test.ts`, `tests/unit/module-catalog/catalog-discovery.test.ts`, `tests/unit/module-catalog/scaffold.test.ts`.
+
+#### B2: 29 assigned rows
+
+Tasks: T040, T044, T045, T046, T047, T048, T049, T050, T051, T052, T053, T078, T092, T101, T125, T128, T129, T150
+
+Cited files: `packages/extension-sdk/src/index.ts`, `src/contexts/event-bus/application/deliver-integration-event.ts`, `src/contexts/event-bus/application/ports/event-bus.ts`, `src/contexts/event-bus/application/ports/outbox.ts`, `src/contexts/event-bus/application/subscription-lifecycle.ts`, `src/contexts/event-bus/domain/domain-event.ts`, `src/contexts/event-bus/domain/event-contract.ts`, `src/contexts/event-bus/domain/event-ordering.ts`, `src/contexts/event-bus/infrastructure/adapters/event-bus-adapter.ts`, `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts`, `src/contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters.ts`, `src/contexts/module-catalog/application/manifest-validation.ts`, `src/contexts/module-catalog/application/module-lifecycle.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `tests/contract/event-bus/integration-event-envelope.test.ts`, `tests/contract/notification/intent-submission.test.ts`, `tests/integration/event-bus/delivery.test.ts`, `tests/integration/event-bus/rabbitmq.test.ts`, `tests/integration/extension-sdk/event-bus-interop.test.ts`, `tests/integration/governance/production-adapters.test.ts`, `tests/integration/module-catalog/install-lifecycle.test.ts`, `tests/unit/event-bus/subscriptions.test.ts`.
+
+#### B3: 11 assigned rows
+
+Tasks: T009, T016, T017, T020, T021, T026, T046, T049, T051, T053, T064, T092, T093, T094, T128, T129, T138, T148, T150
+
+Cited files: `packages/extension-sdk/src/index.ts`, `src/contexts/event-bus/application/deliver-integration-event.ts`, `src/contexts/event-bus/application/validate-event-context.ts`, `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts`, `src/contexts/notification/application/ports/notification-delivery.ts`, `src/contexts/notification/application/query-delivery-status.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `src/contexts/tenant/application/delegated-administration.ts`, `src/contexts/tenant/application/tenant-lifecycle.ts`, `src/main.ts`, `src/shared/application/canonical-capability-invoker.ts`, `src/shared/application/security/request-context.ts`, `tests/e2e/tenant/tenant-provisioning.test.ts`, `tests/integration/event-bus/delivery.test.ts`, `tests/integration/event-bus/rabbitmq.test.ts`, `tests/integration/extension-sdk/event-bus-interop.test.ts`, `tests/integration/notification/delivery-governance.test.ts`, `tests/integration/observability/event-delivery-signals.test.ts`, `tests/unit/contexts/tenant/tenant-provisioning.test.ts`, `tests/unit/foundation.test.ts`, `tests/unit/notification/intent-boundaries.test.ts`.
+
+#### B4: 23 assigned rows
+
+Tasks: T040, T070, T086, T087, T088, T089, T090, T091, T092, T093, T094, T148, T149, T150
+
+Cited files: `src/contexts/governance/application/notification-certification.ts`, `src/contexts/module-catalog/application/manifest-validation.ts`, `src/contexts/notification/application/ports/notification-delivery.ts`, `src/contexts/notification/application/query-delivery-status.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `src/contexts/notification/application/validate-notification-template.ts`, `src/contexts/notification/domain/notification-delivery.ts`, `src/contexts/notification/domain/notification-intent.ts`, `src/main.ts`, `tests/contract/module-catalog/scaffold-contract.test.ts`, `tests/contract/notification/intent-submission.test.ts`, `tests/integration/notification/delivery-governance.test.ts`, `tests/security/notification/authority-gate.test.ts`, `tests/security/notification/lifecycle-gate.test.ts`, `tests/unit/notification/intent-boundaries.test.ts`.
+
+#### B5: 6 assigned rows
+
+Tasks: T016, T017, T025, T096, T100
+
+Cited files: `src/contexts/module-catalog/application/submission-lifecycle.ts`, `src/contexts/tenant/application/request-child-provisioning.ts`, `src/contexts/tenant/infrastructure/postgres-child-provisioning-store.ts`, `tests/contract/module-catalog/review-workflow.test.ts`, `tests/contract/tenant/tenant-governance.test.ts`, `tests/integration/governance/production-adapters.test.ts`, `tests/unit/contexts/tenant/child-provisioning.test.ts`.
+
+#### B6: 7 assigned rows
+
+Tasks: T017, T024, T025, T035, T092, T094, T100, T101, T109, T115, T116, T150
+
+Cited files: `src/contexts/audit/application/record-identity-audit.ts`, `src/contexts/audit/application/tenant-audit.ts`, `src/contexts/audit/infrastructure/postgres-audit-writer.ts`, `src/contexts/configuration/presentation/configuration-handlers.ts`, `src/contexts/governance/application/publish-standards.ts`, `src/contexts/identity-access/application/commands/manage-tenant-users.ts`, `src/contexts/module-catalog/application/module-lifecycle.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `src/contexts/tenant/application/request-child-provisioning.ts`, `src/contexts/tenant/application/tenant-lifecycle.ts`, `tests/contract/configuration/configuration-api.test.ts`, `tests/contract/governance/compliance-reports.test.ts`, `tests/e2e/tenant/tenant-provisioning.test.ts`, `tests/integration/governance/production-adapters.test.ts`, `tests/integration/identity-access/session-lifecycle.test.ts`, `tests/integration/tenant/tenant-boundary.test.ts`, `tests/security/notification/authority-gate.test.ts`, `tests/security/platform-security.test.ts`.
+
+#### B7: 10 assigned rows
+
+Tasks: T012, T053, T084, T090, T092, T130, T133, T134, T136, T150
+
+Cited files: `src/contexts/event-bus/application/deliver-integration-event.ts`, `src/contexts/governance/application/deployment-readiness.ts`, `src/contexts/governance/presentation/health-status.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `src/contexts/notification/domain/notification-delivery.ts`, `src/contexts/tenant/infrastructure/postgres-tenant-repository.ts`, `src/main.ts`, `src/shared/application/canonical-capability-invoker.ts`, `src/shared/observability/open-telemetry.ts`, `tests/contract/notification/intent-submission.test.ts`, `tests/contract/observability/module-telemetry.test.ts`, `tests/e2e/observability/deployment-readiness.test.ts`, `tests/e2e/observability/health-and-alert-authority.test.ts`, `tests/integration/notification/delivery-governance.test.ts`, `tests/integration/observability/distributed-tracing.test.ts`.
+
+#### B8: 100 assigned rows
+
+Tasks: T004, T017, T019, T020, T021, T022, T023, T025, T026, T033, T034, T035, T038, T040, T041, T047, T050, T052, T053, T055, T056, T057, T058, T059, T060, T061, T063, T064, T065, T067, T069, T070, T073, T074, T075, T076, T077, T079, T081, T082, T083, T084, T087, T088, T089, T091, T092, T093, T094, T100, T101, T108, T111, T113, T115, T116, T118, T119, T120, T121, T122, T124, T126, T127, T128, T129, T132, T133, T134, T136, T137, T139, T140, T141, T144, T145, T146, T147, T148, T149, T150
+
+Cited files: `.github/workflows/ci.yml`, `docs/architecture/platform-boundaries.md`, `docs/developer/api-reference.md`, `migrations/audit/002-audit-retention.sql`, `migrations/roles.sql`, `packages/extension-sdk/package.json`, `packages/extension-sdk/src/index.ts`, `packages/extension-sdk/src/scaffold/templates/derived-projection.ts`, `packages/extension-sdk/src/scaffold/templates/private-persistence.adapter.ts`, `packages/extension-sdk/src/scaffold/templates/private-persistence.port.ts`, `scripts/check-coverage-thresholds.mjs`, `specs/001-platform-core-foundation/contracts/integration-events-v1.yaml`, `specs/001-platform-core-foundation/contracts/openapi.yaml`, `src/channels/portal/documentation-search.adapter.ts`, `src/channels/rest/tenant-administration.adapter.ts`, `src/contexts/api-publication/application/canonical-api-resolution.ts`, `src/contexts/api-publication/application/ports/gateway-management.ts`, `src/contexts/api-publication/application/publication-service.ts`, `src/contexts/api-publication/application/validate-api-declaration.ts`, `src/contexts/api-publication/domain/gateway-route-publication.ts`, `src/contexts/configuration/application/apply-configuration.ts`, `src/contexts/configuration/application/tenant-settings.ts`, `src/contexts/event-bus/application/deliver-integration-event.ts`, `src/contexts/event-bus/application/event-registry.ts`, `src/contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters.ts`, `src/contexts/governance/application/architecture-certification.ts`, `src/contexts/governance/application/compliance-assessment.ts`, `src/contexts/governance/application/contract-validation.ts`, `src/contexts/governance/application/data-sovereignty-certification.ts`, `src/contexts/governance/application/deployment-readiness.ts`, `src/contexts/governance/application/module-data-declaration-validation.ts`, `src/contexts/governance/application/module-evolution-certification.ts`, `src/contexts/governance/application/notification-alert-bridge.ts`, `src/contexts/governance/application/persistence-safety-certification.ts`, `src/contexts/governance/application/publish-standards.ts`, `src/contexts/governance/domain/data-ownership.ts`, `src/contexts/governance/presentation/health-status.ts`, `src/contexts/identity-access/application/authenticate-user.ts`, `src/contexts/identity-access/presentation/identity-handlers.ts`, `src/contexts/module-catalog/application/manifest-validation.ts`, `src/contexts/module-catalog/application/module-lifecycle.ts`, `src/contexts/module-catalog/application/scaffold-module.ts`, `src/contexts/module-catalog/application/submission-lifecycle.ts`, `src/contexts/notification/application/notification-operations.ts`, `src/contexts/notification/application/ports/notification-delivery.ts`, `src/contexts/notification/application/query-delivery-status.ts`, `src/contexts/notification/application/submit-notification-intent.ts`, `src/contexts/notification/application/validate-notification-template.ts`, `src/contexts/notification/domain/notification-delivery.ts`, `src/contexts/notification/domain/notification-intent.ts`, `src/contexts/tenant/application/delegated-administration.ts`, `src/contexts/tenant/application/request-child-provisioning.ts`, `src/contexts/tenant/application/tenant-lifecycle.ts`, `src/contexts/tenant/infrastructure/postgres-child-provisioning-store.ts`, `src/contexts/tenant/infrastructure/postgres-tenant-repository.ts`, `src/main.ts`, `src/shared/application/canonical-capability-invoker.ts`, `tests/accessibility/portal/wcag22-aa.test.ts`, `tests/architecture/data-sovereignty/agent-design-refusal.test.ts`, `tests/architecture/data-sovereignty/private-persistence.test.ts`, `tests/architecture/dependency-direction.test.ts`, `tests/architecture/platform-boundaries.test.ts`, `tests/contract/api-publication/route-lifecycle.test.ts`, `tests/contract/contracts/contract-validation.test.ts`, `tests/contract/extension-sdk/type-surface.test.ts`, `tests/contract/governance/compliance-reports.test.ts`, `tests/contract/governance/module-data-boundary-certification.test.ts`, `tests/contract/identity-access/tenant-identity.test.ts`, `tests/contract/module-catalog/review-workflow.test.ts`, `tests/contract/portal/documentation-api.test.ts`, `tests/e2e/api-publication/topology-independence.test.ts`, `tests/e2e/observability/deployment-readiness.test.ts`, `tests/e2e/observability/health-and-alert-authority.test.ts`, `tests/e2e/portal/developer-portal.test.ts`, `tests/e2e/quickstart/phase19-executable.test.ts`, `tests/e2e/tenant/tenant-provisioning.test.ts`, `tests/fixtures/extension-sdk/negative/negative.ts`, `tests/fixtures/extension-sdk/positive/positive.ts`, `tests/governance/coverage-threshold-enforcement-completeness.test.ts`, `tests/integration/api-publication/gateway-outage.test.ts`, `tests/integration/channels/canonical-capability-conformance.test.ts`, `tests/integration/data-sovereignty/projections-and-copies.test.ts`, `tests/integration/event-bus/delivery.test.ts`, `tests/integration/event-bus/rabbitmq.test.ts`, `tests/integration/extension-sdk/event-bus-interop.test.ts`, `tests/integration/governance/architecture-certification.test.ts`, `tests/integration/governance/module-data-boundary-isolation.test.ts`, `tests/integration/governance/production-adapters.test.ts`, `tests/integration/identity-access/session-lifecycle.test.ts`, `tests/integration/module-catalog/standards-evolution-registration.test.ts`, `tests/integration/notification/delivery-governance.test.ts`, `tests/integration/tenant/tenant-boundary.test.ts`, `tests/security/notification/lifecycle-gate.test.ts`, `tests/unit/configuration/configuration-resolution.test.ts`, `tests/unit/contexts/configuration/tenant-settings.test.ts`, `tests/unit/contexts/tenant/child-provisioning.test.ts`, `tests/unit/contexts/tenant/tenant-provisioning.test.ts`, `tests/unit/event-bus/subscriptions.test.ts`, `tests/unit/governance/module-data-boundaries.test.ts`, `tests/unit/governance/standards-evolution.test.ts`, `tests/unit/module-catalog/scaffold.test.ts`, `tests/unit/notification/intent-boundaries.test.ts`, `tests/unit/notification/private-state-certification.test.ts`.
