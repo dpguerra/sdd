@@ -5,6 +5,9 @@ $port = '54329'
 $database = 'platform_phase3'
 $password = 'phase3test'
 $node = 'C:\Users\dpgue\AppData\Local\npm-cache\_npx\054abb958ec2ead1\node_modules\node\bin\node.exe'
+$blobDir = Join-Path (Get-Location) ('.vitest-coverage-' + [guid]::NewGuid().ToString('N'))
+$mainBlob = Join-Path $blobDir 'main.json'
+$schemaBlob = Join-Path $blobDir 'schema.json'
 
 docker rm -f $containerName *> $null
 docker rm -f $rabbitName *> $null
@@ -79,17 +82,41 @@ try {
   if ($LASTEXITCODE -ne 0 -or -not $env:PLATFORM_JWT_SIGNING_KEY) { throw 'Test signing-key generation failed.' }
   $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
 
+  New-Item -ItemType Directory -Path $blobDir | Out-Null
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
     tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/e2e/identity/tenant-identity-clauses.test.ts tests/e2e/event-bus/publish-tenant-event.test.ts tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification tests/integration `
-    --maxWorkers=1 `
+    --exclude tests/integration/tenant/phase3-postgres.test.ts `
+    --exclude tests/integration/governance/module-data-boundary-isolation.test.ts `
+    --maxWorkers=1 --sequence.shuffle=false `
+    --reporter=default --reporter=blob --outputFile.blob=$mainBlob `
     --coverage `
     --coverage.provider=v8 `
     --coverage.reporter=json-summary `
     --coverage.reporter=text
   if ($LASTEXITCODE -ne 0) { throw 'Coverage suite failed.' }
+
+  & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
+    tests/integration/tenant/phase3-postgres.test.ts `
+    tests/integration/governance/module-data-boundary-isolation.test.ts `
+    --maxWorkers=1 --sequence.shuffle=false `
+    --reporter=default --reporter=blob --outputFile.blob=$schemaBlob `
+    --coverage `
+    --coverage.provider=v8 `
+    --coverage.reporter=json-summary `
+    --coverage.reporter=text
+  if ($LASTEXITCODE -ne 0) { throw 'Schema-reset coverage tests failed.' }
+
+  & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
+    --mergeReports=$blobDir --sequence.shuffle=false `
+    --coverage --coverage.provider=v8 `
+    --coverage.reporter=json-summary --coverage.reporter=text
+  if ($LASTEXITCODE -ne 0) { throw 'Coverage report merge failed.' }
   & $node (Resolve-Path '.\scripts\write-real-coverage-report.mjs')
 }
 finally {
+  if (Test-Path $mainBlob) { Remove-Item -LiteralPath $mainBlob }
+  if (Test-Path $schemaBlob) { Remove-Item -LiteralPath $schemaBlob }
+  if (Test-Path $blobDir) { Remove-Item -LiteralPath $blobDir }
   docker rm -f $containerName *> $null
   docker rm -f $rabbitName *> $null
 }

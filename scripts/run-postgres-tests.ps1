@@ -93,15 +93,19 @@ try {
     tests/e2e/identity/tenant-sessions.test.ts `
     tests/e2e/identity/tenant-identity-clauses.test.ts `
     tests/e2e/event-bus/publish-tenant-event.test.ts `
-    tests/integration/tenant/phase3-postgres.test.ts `
     tests/integration/identity-access/session-lifecycle.test.ts `
     tests/integration/identity-access/session-rotation-atomic.test.ts `
     tests/integration/event-bus/delivery.test.ts `
-    tests/integration/governance/module-data-boundary-isolation.test.ts `
     tests/integration/governance/production-adapters.test.ts `
     tests/integration/event-bus/rabbitmq.test.ts `
-    --maxWorkers=1 --reporter=verbose
+    --maxWorkers=1 --sequence.shuffle=false --reporter=verbose
   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
+
+  & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
+    tests/integration/tenant/phase3-postgres.test.ts `
+    tests/integration/governance/module-data-boundary-isolation.test.ts `
+    --maxWorkers=1 --sequence.shuffle=false --reporter=verbose
+  if ($LASTEXITCODE -ne 0) { throw 'Schema-reset integration tests failed.' }
 
   docker restart $rabbitName | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'RabbitMQ container restart failed.' }
@@ -117,7 +121,8 @@ try {
   }
   if (-not $recovered) { throw 'RabbitMQ did not recover after broker restart.' }
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
-    tests/integration/event-bus/rabbitmq.test.ts
+    tests/integration/event-bus/rabbitmq.test.ts `
+    --maxWorkers=1 --sequence.shuffle=false --reporter=verbose
   if ($LASTEXITCODE -ne 0) { throw 'RabbitMQ recovery tests failed.' }
 }
 finally {
