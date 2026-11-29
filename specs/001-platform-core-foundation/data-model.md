@@ -210,6 +210,29 @@ revokes all of the user's active `AuthenticationSession` records, immediately
 invalidating their access and refresh tokens and denying subsequent requests
 and refreshes; the propagation and enforcement mechanism is not prescribed.
 
+### PlatformOperatorAccount — platform-scoped, documentary draft
+
+The operator account uses its own table in the identity schema, populated by a
+deployment script ([research decision D-OPERATOR](./research.md)). The fields below
+are drawn from the existing sources; their operator-specific constraints remain
+subject to the open questions below.
+
+| Field | Meaning and source |
+|---|---|
+| `id` | Account identity; `identity.users` DDL, [001-identity-boundary.sql](../../migrations/identity/001-identity-boundary.sql):4; User entity above |
+| `email` | Login email; `PlatformLoginRequest`, [openapi.yaml](./contracts/openapi.yaml):3323–3326; `identity.users` DDL, [001-identity-boundary.sql](../../migrations/identity/001-identity-boundary.sql):6 |
+| `password_hash` | One-way password hash, never plaintext; User entity above; `identity.users` DDL, [001-identity-boundary.sql](../../migrations/identity/001-identity-boundary.sql):8. The login request accepts a write-only `password`, [openapi.yaml](./contracts/openapi.yaml):3327–3330 |
+| `status` | Account status; User entity above; `identity.users` DDL, [001-identity-boundary.sql](../../migrations/identity/001-identity-boundary.sql):10 |
+
+OPEN QUESTION (owner decision): Operator-specific email comparison and uniqueness,
+identifier allocation, account status values and lifecycle, and whether additional
+account fields are needed are not specified by these sources. No additional fields
+are selected here.
+
+Platform Operator authority is platform-global and separate from tenant roles
+([spec.md](./spec.md):620, 629); this account does not derive that authority from
+tenant membership.
+
 ### Role and UserRole — tenant assignment, with explicitly marked global roles
 
 **Role** fields: `id`, `name`, `permissions`, `scope` (`tenant` or

@@ -242,6 +242,16 @@ until then, the listed downstream technology-dependent work remains blocked.
    uses owner-controlled per-request status with fail-closed behavior; Redis caching is
    deferred. Gate closure still requires real concurrency and failure tests.
 
+#### D-OPERATOR — Platform operator account enrollment
+
+- **Question / owner:** Where are platform operator accounts stored and how are they
+  enrolled? Owner: TO_BE_NAMED_BY_OWNER.
+- **DECIDED (implementation authorized):** Option 1 — platform operator accounts live
+  in their own table in the identity schema, populated by a deployment script. Initial
+  enrollment is an out-of-band deployment responsibility
+  ([OpenAPI](./contracts/openapi.yaml), `createPlatformSession`).
+- **Evidence / stopping condition:** This decision is closed only with evidence.
+
 ### Notification gates
 
 #### G-NOTIF-001 — Provider routing and failover

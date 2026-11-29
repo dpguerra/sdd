@@ -4,10 +4,12 @@
 
 A task may be marked [x] only when:
 1. its behavior is reachable from the composition root through a real entry point (HTTP, CLI, event consumer);
-2. an acceptance test derived from a spec.md scenario passes through that entry point, written and seen failing before implementation;
+2. an acceptance test derived from a spec.md scenario passes through that entry point; for work started after this amendment it must also have been written and seen failing before implementation, with the failing output recorded in the round report or under evidence/. Work delivered before the amendment is judged by items 1, 3, 4 and 5 and by a currently passing test through the real entry point.
 3. a negative case fails for the correct reason;
 4. no test replicates production rules or receives facts or booleans the system should compute;
 5. every register row cited in the task's own text is PROVEN; every other register row the task owns through the crosswalk is PROVEN, GATED, CONDITIONAL or OPEN_TASK, with the gate, condition or task named in the register.
+
+Item 2 amended on 2026-11-28 by owner decision A.
 
 
 **Input**: Design documents in `specs/001-platform-core-foundation/`
