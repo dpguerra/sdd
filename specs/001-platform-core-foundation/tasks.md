@@ -94,9 +94,9 @@ deactivation.
 
 ### Tests for User Story 2
 
-- [x] T027 [P] [US2] Test tenant-qualified identity, case-insensitive email uniqueness, valid role assignment, and deactivate-not-delete account retention rules in `tests/unit/identity-access/user-role-rules.test.ts`
-- [x] T028 [P] [US2] Test user, role, sign-in, refresh, logout, and deactivation contracts, including rejection of new authentication, denial of tenant-granted platform authority, and denial of non-admin and cross-tenant deactivation attempts in `tests/contract/identity-access/tenant-identity.test.ts`
-- [x] T029 [P] [US2] Test current-session logout versus all-session deactivation across devices: invalidate every refresh token and issued access token, retain account/audit/history, fail closed when session status is unavailable, and prove reactivation does not restore prior sessions or tokens in `tests/integration/identity-access/session-lifecycle.test.ts`
+- [ ] T027 [P] [US2] Test tenant-qualified identity, case-insensitive email uniqueness, valid role assignment, and deactivate-not-delete account retention rules in `tests/unit/identity-access/user-role-rules.test.ts` (reopened: dod-items-1-4 direct domain/application calls and supplied authorization and session facts)
+- [ ] T028 [P] [US2] Test user, role, sign-in, refresh, logout, and deactivation contracts, including rejection of new authentication, denial of tenant-granted platform authority, and denial of non-admin and cross-tenant deactivation attempts in `tests/contract/identity-access/tenant-identity.test.ts` (reopened: dod-items-1-4 direct application calls and supplied tenant and account facts)
+- [ ] T029 [P] [US2] Test current-session logout versus all-session deactivation across devices: invalidate every refresh token and issued access token, retain account/audit/history, fail closed when session status is unavailable, and prove reactivation does not restore prior sessions or tokens in `tests/integration/identity-access/session-lifecycle.test.ts` (reopened: dod-items-1-4 direct lifecycle calls and simulated session state)
 
 ### Implementation for User Story 2
 
