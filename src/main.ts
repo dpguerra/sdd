@@ -13,6 +13,8 @@ import {
 } from './shared/application/composition/register-contexts';
 import { ValidationError } from './shared/application/errors/error-hierarchy';
 import { parseEventDeliveryPolicy } from './contexts/event-bus/application/delivery-policy';
+import { EventRegistry } from './contexts/event-bus/application/event-registry';
+import { defineEventContract } from './contexts/event-bus/domain/event-contract';
 import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgres-tenant-lifecycle';
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
@@ -35,6 +37,12 @@ class PlatformRootModule {}
 export async function bootstrap(): Promise<NestFastifyApplication> {
   const settings = resolveRuntimeSettings(process.env);
   parseEventDeliveryPolicy(process.env.EVENT_DELIVERY_POLICY);
+  const eventRegistry = new EventRegistry();
+  eventRegistry.register(
+    defineEventContract('platform.TenantCreated', '1.0.0', 'platform.tenant'),
+    'specs/001-platform-core-foundation/contracts/integration-events-v1.yaml',
+    ['1.0.0'],
+  );
   const rawPort = process.env.PORT ?? '3000';
   if (
     !/^\d+$/.test(rawPort) ||
@@ -151,6 +159,11 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   class IdentityContextModule {}
 
   @Module({
+    providers: [{ provide: EventRegistry, useValue: eventRegistry }],
+  })
+  class EventBusContextModule {}
+
+  @Module({
     providers: [{
       provide: 'PRISMA_SHUTDOWN',
       useValue: { onModuleDestroy: () => prisma.$disconnect() },
@@ -161,6 +174,7 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   const contexts = registerContexts<Type<unknown>>([
     { name: 'tenant', module: TenantContextModule },
     { name: 'identity', module: IdentityContextModule },
+    { name: 'event-bus', module: EventBusContextModule },
     { name: 'database-lifecycle', module: DatabaseLifecycleModule },
   ]);
   try {

@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { bootstrap } from '../../../src/main';
+import { EventRegistry } from '../../../src/contexts/event-bus/application/event-registry';
 
 const databaseUrl = process.env.PHASE3_DATABASE_URL;
 const rabbitUrl = process.env.RABBITMQ_URL;
@@ -18,7 +19,7 @@ function headers(token?: string): Record<string, string> {
 }
 
 async function withApplication(
-  run: (base: string, database: Client, operator: string) => Promise<void>,
+  run: (base: string, database: Client, operator: string, app: Awaited<ReturnType<typeof bootstrap>>) => Promise<void>,
 ): Promise<void> {
   const key = process.env.PLATFORM_JWT_SIGNING_KEY;
   if (!databaseUrl || !rabbitUrl || !key) throw new TypeError('Disposable services and signing key are required.');
@@ -47,7 +48,7 @@ async function withApplication(
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     process.env.PORT = String(address.port);
     app = await bootstrap();
-    await run(`http://127.0.0.1:${address.port}/v1`, database, operator);
+    await run(`http://127.0.0.1:${address.port}/v1`, database, operator, app);
   } finally {
     if (app !== undefined) await app.close();
     if (oldPort === undefined) delete process.env.PORT;
@@ -113,6 +114,20 @@ async function businessState(database: Client, tenantId: string): Promise<unknow
 }
 
 describe.skipIf(!databaseUrl || !rabbitUrl)('event publication authorization through HTTP', () => {
+  it('registers only the platform event contract at application startup', async () => {
+    await withApplication(async (_base, _database, _operator, app) => {
+      expect(app.get(EventRegistry).list()).toEqual([{
+        contract: {
+          eventType: 'platform.TenantCreated',
+          schemaVersion: '1.0.0',
+          sourceModuleId: 'platform.tenant',
+        },
+        documentation: 'specs/001-platform-core-foundation/contracts/integration-events-v1.yaml',
+        compatibility: ['1.0.0'],
+      }]);
+    });
+  }, 90000);
+
   it.each([
     { label: 'missing token', tokenKind: 'missing', status: 401, code: 'authentication_required' },
     { label: 'invalid token', tokenKind: 'invalid', status: 401, code: 'authentication_required' },
