@@ -622,13 +622,13 @@ evidence. Platform operator authentication remains outside tenant slice 2A.
 | C60 | SC-015 | "applicable authentication and configuration events" (platform authentication) | MISSING: platform authentication event evidence | Slice 2 — platform operator sessions (slice 2B; MISSING_SOURCE: operator account source not defined) |
 | C61 | FR-011 | "failed attempts" (refresh and logout) | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets"; negatives: rejected refresh and logout requests each yield one denial audit | Slice 2 — tenant identity and sessions (slice 2A) |
 | C62 | SC-015 | "applicable authentication and configuration events" (tenant refresh and logout emission) | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets"; negatives: rejected refresh and logout requests each yield one denial audit | Slice 2 — tenant identity and sessions (slice 2A) |
-| C63 | FR-007 | "System MUST enforce deny-by-default role-based access control" | MISSING: no real-entry test establishes deny-by-default across the role policy | Slice 2 — US2 identity and sessions |
+| C63 | FR-007 | "System MUST enforce deny-by-default role-based access control" | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C63 applies the contract role matrix and authentication exceptions"; coverage is limited to the currently registered contract operations; unregistered operations remain untested | Slice 2 — US2 identity and sessions |
 | C64 | FR-007 | "roles Tenant Admin, User, Billing Manager, Developer, and Governance Officer" | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C64 permits each catalog role and rejects a role outside the catalog"; negative: unknown role returns 422 `validation_failed` | Slice 2 — US2 identity and sessions |
-| C65 | FR-007 | "Tenant Admin manages authorized tenant-scoped capabilities" | MISSING: `tests/e2e/identity/tenant-sessions.test.ts:149` covers user creation but not the complete tenant-scoped capability policy | Slice 2 — US2 identity and sessions |
-| C66 | FR-007 | "Developer uses documentation, scaffolding, event tooling, partner submissions, and their own API credentials" | MISSING: real-entry positive and negative evidence across these Developer capabilities | Slice 2 — US2 identity and sessions |
-| C67 | FR-007 | "Governance Officer inspects tenant compliance and audit" | MISSING: real-entry positive and negative evidence for both capabilities | Slice 2 — US2 identity and sessions |
-| C68 | FR-007 | "User reads their own profile and tenant settings" | MISSING: real-entry positive and negative evidence for both capabilities | Slice 2 — US2 identity and sessions |
-| C69 | FR-007 | "Billing Manager has no billing privileges until a billing module exists." | MISSING: real-entry evidence denying billing privileges before a billing module exists | Slice 2 — US2 identity and sessions |
+| C65 | FR-007 | "Tenant Admin manages authorized tenant-scoped capabilities" | MISSING: operations without a route include `updateTenant`, `createDelegatedAdminGrant`, `revokeDelegatedAdminGrant`, `installModule`, and `putTenantConfiguration` | Slice 2 — US2 identity and sessions |
+| C66 | FR-007 | "Developer uses documentation, scaffolding, event tooling, partner submissions, and their own API credentials" | MISSING: operations without a route include `searchDocumentation`, `scaffoldModule`, `publishTenantEvent`, `submitModuleRelease`, and `issueApiCredential` | Slice 2 — US2 identity and sessions |
+| C67 | FR-007 | "Governance Officer inspects tenant compliance and audit" | MISSING: operations without a route include `createComplianceReport`, `listComplianceReports`, and `listTenantAuditRecords` | Slice 2 — US2 identity and sessions |
+| C68 | FR-007 | "User reads their own profile and tenant settings" | MISSING: operations without a route include `listTenantConfigurations` and `getTenantConfiguration` | Slice 2 — US2 identity and sessions |
+| C69 | FR-007 | "Billing Manager has no billing privileges until a billing module exists." | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C69 denies the billing-only role every registered tenant operation except logout"; denials preserve business state | Slice 2 — US2 identity and sessions |
 | C70 | FR-007 | "The Platform Operator has separate platform-global authority as specified in FR-001 and FR-004" | MISSING: real-entry operator and tenant-role evidence for the full FR-001 and FR-004 authority boundaries | Slice 2 — US2 identity and sessions |
 | C71 | FR-007 | "tenant-scoped roles MUST NOT acquire that authority implicitly." | MISSING: real-entry denial for each tenant-scoped role and platform-global capability | Slice 2 — US2 identity and sessions |
 | C72 | FR-007 | "A Tenant Admin MUST NOT grant platform-global authority to itself or another tenant role." | PROVEN-BY `tests/e2e/identity/tenant-identity-clauses.test.ts`, "C72 denies platform authority assignment to self and another tenant user"; negatives: both role-replacement attempts return 422 `validation_failed` and assignments are unchanged | Slice 2 — US2 identity and sessions |
@@ -673,6 +673,14 @@ sign-in implementation does not supply a platform-operator session. Avoid
 treating a test-supplied operator identity as authoritative proof.
 
 ## Corrections to existing rows
+
+- **OBSERVATION — no reclassification:** Fastify exposes an implicit HEAD
+  route for `GET /v1/tenants/:tenantId/users/:userId` without a corresponding
+  contract operationId. Rules deciding whether unmanaged routes are a defect
+  were not read in this round: MISSING_SOURCE. See
+  `src/channels/rest/tenant-user-routes.ts:337`,
+  `node_modules/fastify/lib/route.js:249`, and
+  `specs/001-platform-core-foundation/contracts/openapi.yaml:913`.
 
 - **FR-009 — additional evidence, no classification change proposed:**
   `specs/001-platform-core-foundation/contracts/openapi.yaml:440` specifies

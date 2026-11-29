@@ -523,3 +523,189 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('tenant role replacement through HTT
     });
   });
 });
+
+type MatrixRole = 'tenant_admin' | 'user' | 'billing_manager' | 'developer' | 'governance_officer';
+
+interface AuthorizationOperation {
+  readonly operationId: string;
+  readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  readonly path: (tenantId: string, userId: string) => string;
+  readonly allowedRoles: readonly MatrixRole[];
+  readonly allowedStatus: number;
+  readonly allowedCode?: string;
+  readonly body?: object;
+  readonly sessionException?: boolean;
+  readonly ownOnlyRoles?: readonly MatrixRole[];
+  readonly denialAuditAction?: string;
+  readonly denialAuditReason?: string;
+}
+
+// Permission identifiers and grants: contracts/openapi.yaml:175-201,221-224.
+const authorizationMatrix: readonly AuthorizationOperation[] = [
+  {
+    // contracts/openapi.yaml:878
+    operationId: 'createTenantUser', method: 'POST',
+    path: (tenantId) => `/tenants/${tenantId}/users`,
+    allowedRoles: ['tenant_admin'], allowedStatus: 422, allowedCode: 'validation_failed',
+    body: {},
+  },
+  {
+    // contracts/openapi.yaml:984
+    operationId: 'replaceTenantUserRoles', method: 'PUT',
+    path: (tenantId, userId) => `/tenants/${tenantId}/users/${userId}/roles`,
+    allowedRoles: ['tenant_admin'], allowedStatus: 428, allowedCode: 'precondition_required',
+    body: { roles: ['user'] }, denialAuditAction: 'identity.role.replace.denied',
+  },
+  {
+    // contracts/openapi.yaml:919
+    operationId: 'getTenantUser', method: 'GET',
+    path: (tenantId, userId) => `/tenants/${tenantId}/users/${userId}`,
+    allowedRoles: ['tenant_admin', 'user'], ownOnlyRoles: ['user'], allowedStatus: 200,
+  },
+  {
+    // contracts/openapi.yaml:943
+    operationId: 'updateTenantUser', method: 'PATCH',
+    path: (tenantId, userId) => `/tenants/${tenantId}/users/${userId}`,
+    allowedRoles: ['tenant_admin'], allowedStatus: 428, allowedCode: 'precondition_required',
+    body: { status: 'deactivated' },
+  },
+  {
+    // contracts/openapi.yaml:413
+    operationId: 'revokeTenantSession', method: 'DELETE',
+    path: () => '/auth/sessions/current',
+    allowedRoles: ['tenant_admin', 'user', 'billing_manager', 'developer', 'governance_officer'],
+    allowedStatus: 204, sessionException: true,
+    denialAuditAction: 'authentication.logout.denied', denialAuditReason: 'authentication_denied',
+  },
+];
+
+const matrixRoles: readonly MatrixRole[] = [
+  'tenant_admin', 'user', 'billing_manager', 'developer', 'governance_officer',
+];
+
+async function matrixUser(
+  base: string, tenantId: string, adminToken: string, role: MatrixRole,
+): Promise<Login & { password: string }> {
+  const email = `matrix-${randomUUID()}@example.test`;
+  const password = `password-${randomUUID()}`;
+  const created = await createUser(base, tenantId, adminToken, email, password);
+  expect(created.status).toBe(201);
+  const user = await created.json() as { id: string };
+  const etag = created.headers.get('etag');
+  if (!etag) throw new TypeError('User ETag missing.');
+  const replaced = await fetch(`${base}/tenants/${tenantId}/users/${user.id}/roles`, {
+    method: 'PUT',
+    headers: { ...headers(adminToken), 'if-match': etag },
+    body: JSON.stringify({ roles: [role] }),
+  });
+  expect(replaced.status).toBe(200);
+  expect(await replaced.json()).toMatchObject({ id: user.id, roles: [role] });
+  return { ...await signIn(base, tenantId, email, password), password };
+}
+
+async function matrixBusinessState(database: Client, tenantId: string): Promise<unknown[]> {
+  const result: unknown[] = [];
+  for (const query of [
+    'SELECT * FROM tenant.tenants WHERE id = $1 ORDER BY id',
+    'SELECT * FROM identity.users WHERE tenant_id = $1 ORDER BY id',
+    'SELECT * FROM identity.user_roles WHERE tenant_id = $1 ORDER BY user_id, role_id',
+    'SELECT s.* FROM identity.session_status s JOIN identity.users u ON u.id = s.principal_id WHERE u.tenant_id = $1 ORDER BY s.session_id',
+    'SELECT * FROM identity.refresh_records WHERE tenant_id = $1 ORDER BY principal_id, idempotency_key',
+  ]) {
+    result.push((await database.query(query, [tenantId])).rows);
+  }
+  return result;
+}
+
+async function checkMatrixRequest(
+  base: string, database: Client, tenantId: string, userId: string,
+  operation: AuthorizationOperation, token: string | undefined,
+  expectedStatus: number, expectedCode: string | undefined, secrets: readonly string[],
+): Promise<void> {
+  const correlationId = randomUUID();
+  const before = await matrixBusinessState(database, tenantId);
+  const response = await fetch(`${base}${operation.path(tenantId, userId)}`, {
+    method: operation.method,
+    headers: headers(token, correlationId),
+    ...(operation.body === undefined ? {} : { body: JSON.stringify(operation.body) }),
+  });
+  const label = `${operation.operationId} user ${userId}: expected ${expectedStatus}, received ${response.status}`;
+  expect.soft(response.status, label).toBe(expectedStatus);
+  if (expectedCode !== undefined) {
+    const body: unknown = await response.json();
+    expect.soft(body, label).toMatchObject({ code: expectedCode });
+  }
+  if (expectedStatus !== 204) {
+    expect.soft(await matrixBusinessState(database, tenantId), label).toEqual(before);
+  }
+  const audit = await database.query(
+    'SELECT * FROM audit.audit_records WHERE correlation_id = $1 ORDER BY id', [correlationId],
+  );
+  if (operation.denialAuditAction !== undefined && expectedStatus !== 204) {
+    expect.soft(audit.rows, label).toHaveLength(1);
+    expect.soft(audit.rows[0], label).toMatchObject({
+      correlation_id: correlationId,
+      action: operation.denialAuditAction,
+      reason: operation.denialAuditReason ?? expectedCode,
+    });
+  }
+  for (const secret of secrets) {
+    expect.soft(JSON.stringify(audit.rows), label).not.toContain(secret);
+  }
+}
+
+describe.skipIf(!databaseUrl || !rabbitUrl)('tenant role policy through HTTP', () => {
+  it('C63 applies the contract role matrix and authentication exceptions', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const principals = new Map<MatrixRole, Login & { password: string }>();
+      for (const role of matrixRoles) {
+        principals.set(role, await matrixUser(base, tenant.tenantId, admin.accessToken, role));
+      }
+      for (const operation of authorizationMatrix) {
+        for (const role of matrixRoles) {
+          const principal = principals.get(role);
+          if (!principal) throw new TypeError(`Matrix principal missing: ${role}`);
+          const allowed = operation.allowedRoles.includes(role);
+          await checkMatrixRequest(
+            base, database, tenant.tenantId, principal.userId, operation, principal.accessToken,
+            allowed ? operation.allowedStatus : 403,
+            allowed ? operation.allowedCode : 'authorization_denied',
+            [principal.accessToken, principal.password],
+          );
+          if (operation.ownOnlyRoles?.includes(role)) {
+            await checkMatrixRequest(
+              base, database, tenant.tenantId, admin.userId, operation, principal.accessToken,
+              403, 'authorization_denied', [principal.accessToken, principal.password],
+            );
+          }
+        }
+        await checkMatrixRequest(
+          base, database, tenant.tenantId, admin.userId, operation, undefined,
+          401, 'authentication_required', [admin.accessToken],
+        );
+        await checkMatrixRequest(
+          base, database, tenant.tenantId, admin.userId, operation, 'invalid-token',
+          401, 'authentication_required', ['invalid-token', admin.accessToken],
+        );
+      }
+    });
+  }, 90000);
+
+  it('C69 denies the billing-only role every registered tenant operation except logout', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const billing = await matrixUser(base, tenant.tenantId, admin.accessToken, 'billing_manager');
+      for (const operation of authorizationMatrix) {
+        if (operation.sessionException) continue;
+        expect.soft(operation.allowedRoles).not.toContain('billing_manager');
+        await checkMatrixRequest(
+          base, database, tenant.tenantId, billing.userId, operation, billing.accessToken,
+          403, 'authorization_denied', [billing.accessToken, billing.password],
+        );
+      }
+    });
+  }, 90000);
+});
