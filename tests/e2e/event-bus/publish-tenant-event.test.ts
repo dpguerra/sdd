@@ -145,3 +145,145 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('event publication authorization thr
     });
   }, 90000);
 });
+
+function tenantCreatedEvent(tenantId: string, correlationId: string): Record<string, unknown> {
+  return {
+    event_id: randomUUID(),
+    aggregate_id: tenantId,
+    tenant_id: tenantId,
+    timestamp: new Date().toISOString(),
+    event_type: 'platform.TenantCreated',
+    schema_version: '1.0.0',
+    source_module: 'platform.tenant',
+    data: { tenant_id: tenantId, name: 'Event tenant' },
+    metadata: { correlation_id: correlationId },
+  };
+}
+
+async function publish(
+  base: string, tenantId: string, token: string, event: Record<string, unknown>,
+  correlationId: string, key: string,
+): Promise<Response> {
+  return fetch(`${base}/tenants/${tenantId}/events`, {
+    method: 'POST',
+    headers: { ...headers(token), 'x-correlation-id': correlationId, 'idempotency-key': key },
+    body: JSON.stringify(event),
+  });
+}
+
+async function outboxForEvent(database: Client, eventId: unknown): Promise<unknown[]> {
+  if (typeof eventId !== 'string') throw new TypeError('Event identifier is required.');
+  return (await database.query(
+    'SELECT event_id, tenant_id, publisher_module_id, payload FROM event_bus.outbox_entries WHERE event_id = $1',
+    [eventId],
+  )).rows;
+}
+
+describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance through HTTP', () => {
+  it('P1 accepts a registered event and stores its canonical envelope once', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+      expect.soft(response.status).toBe(202);
+      expect.soft(await response.json()).toMatchObject({
+        eventId: event.event_id, status: 'accepted', acceptedAt: expect.any(String),
+      });
+      expect.soft(await outboxForEvent(database, event.event_id)).toEqual([{
+        event_id: event.event_id, tenant_id: tenant.tenantId,
+        publisher_module_id: 'platform.tenant', payload: event,
+      }]);
+    });
+  }, 90000);
+
+  it.each([
+    { label: 'unregistered event type', changes: { event_type: 'platform.UnregisteredEvent' } },
+    { label: 'unregistered version', changes: { schema_version: '99.0.0' } },
+    { label: 'extra envelope property', changes: { unexpected: true } },
+  ])('P3 rejects $label without an outbox entry', async ({ changes }) => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const event: Record<string, unknown> = { ...tenantCreatedEvent(tenant.tenantId, correlationId), ...changes };
+      const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+      expect.soft(response.status).toBe(422);
+      expect.soft(await response.json()).toMatchObject({
+        status: 422, code: expect.any(String), correlationId,
+      });
+      expect.soft(await outboxForEvent(database, event.event_id)).toEqual([]);
+    });
+  }, 90000);
+
+  it('P4 rolls back acceptance when a real outbox constraint rejects the insert', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      if (typeof event.event_id !== 'string') throw new TypeError('Event identifier is required.');
+      const constraint = `reject_${randomUUID().replaceAll('-', '')}`;
+      await database.query(
+        `ALTER TABLE event_bus.outbox_entries ADD CONSTRAINT "${constraint}" CHECK (event_id <> '${event.event_id}')`,
+      );
+      try {
+        const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+        expect.soft(response.status).toBe(503);
+        expect.soft(await response.json()).toMatchObject({ code: 'dependency_unavailable', correlationId });
+        expect.soft(await outboxForEvent(database, event.event_id)).toEqual([]);
+      } finally {
+        await database.query(`ALTER TABLE event_bus.outbox_entries DROP CONSTRAINT "${constraint}"`);
+      }
+    });
+  }, 90000);
+
+  it('P5 replays the same request and conflicts on a changed body without another entry', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const key = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      const first = await publish(base, tenant.tenantId, tenant.token, event, correlationId, key);
+      const firstBody: unknown = await first.json();
+      const replay = await publish(base, tenant.tenantId, tenant.token, event, correlationId, key);
+      const replayBody: unknown = await replay.json();
+      const changed = await publish(base, tenant.tenantId, tenant.token, { ...event, aggregate_id: 'changed' }, correlationId, key);
+      expect.soft(first.status).toBe(202);
+      expect.soft(replay.status).toBe(202);
+      expect.soft(replayBody).toEqual(firstBody);
+      expect.soft(changed.status).toBe(409);
+      expect.soft(await changed.json()).toMatchObject({ status: 409, code: expect.any(String), correlationId });
+      expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
+    });
+  }, 90000);
+
+  it('P8 accepts a registered event with zero subscriptions', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const subscriptions = await database.query(
+        'SELECT id FROM event_bus.subscriptions WHERE tenant_id = $1', [tenant.tenantId],
+      );
+      expect(subscriptions.rows).toEqual([]);
+      const correlationId = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+      expect.soft(response.status).toBe(202);
+      expect.soft(await response.json()).toMatchObject({ eventId: event.event_id, status: 'accepted' });
+      expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
+    });
+  }, 90000);
+
+  it.each(['tenant_admin', 'developer'])('P9 allows %s to publish a registered event', async (role) => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const token = role === 'tenant_admin'
+        ? tenant.token
+        : await createRoleToken(base, tenant.tenantId, tenant.token, role);
+      const correlationId = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      const response = await publish(base, tenant.tenantId, token, event, correlationId, randomUUID());
+      expect.soft(response.status).toBe(202);
+      expect.soft(await response.json()).toMatchObject({ eventId: event.event_id, status: 'accepted' });
+      expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
+    });
+  }, 90000);
+});

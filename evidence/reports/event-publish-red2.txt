@@ -1,0 +1,1720 @@
+Run started: 2026-11-29T01:05:16.4561780-03:00
+
+> platform-core-foundation@0.1.0 test:postgres
+> powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1
+
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE SCHEMA
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+DO
+CREATE SCHEMA
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+DO
+CREATE FUNCTION
+psql:/tmp/migration.sql:12: NOTICE:  trigger "outbox_publisher_required" for relation "event_bus.outbox_entries" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DO
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Coding/sdd[39m
+
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrejects an out-of-order broker delivery without applying a partial effect[32m 47[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mpublishes to independent tenant-bound subscriber queues with manual acknowledgements[32m 90[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22maccepts a valid publication with no subscribers and creates no discovery dependency[32m 16[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mdeduplicates duplicate broker delivery in an inbox-style effect[32m 22[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrecovers a connection and retains published durable messages[32m 46[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mfails startup policy without a missing or invalid value[32m 1[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mapplies bounded exponential backoff and rejects an exhausted retry policy[32m 1[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mRabbitMqEventBusAdapter preserves tenant routing and excludes a second tenant marker[32m 84[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mroutes persistent failures to a subscriber dead-letter queue[32m 47[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrelays a committed outbox entry once and never publishes a rollback entry[32m 24[2mms[22m[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +362ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'missing token' without changing business state[33m 519[2mms[22m[39m
+[31m   → expected 404 to be 401 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { code: 'authentication_required' }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +271ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:36 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'invalid token' without changing business state[32m 277[2mms[22m[39m
+[31m   → expected 404 to be 401 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { code: 'authentication_required' }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +442ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'billing manager' without changing business state[33m 446[2mms[22m[39m
+[31m   → expected 404 to be 403 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { code: 'authorization_denied' }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +434ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'user' without changing business state[33m 434[2mms[22m[39m
+[31m   → expected 404 to be 403 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { code: 'authorization_denied' }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +443ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'governance officer' without changing business state[33m 449[2mms[22m[39m
+[31m   → expected 404 to be 403 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { code: 'authorization_denied' }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +247ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP1 accepts a registered event and stores its canonical envelope once[32m 247[2mms[22m[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { …(3) }
+(3 matching properties omitted from actual)[39m
+[31m   → expected [] to deeply equal [ { …(4) } ][39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +249ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:38 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'unregistered event type' without an outbox entry[32m 253[2mms[22m[39m
+[31m   → expected 404 to be 422 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +273ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'unregistered version' without an outbox entry[32m 251[2mms[22m[39m
+[31m   → expected 404 to be 422 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +271ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'extra envelope property' without an outbox entry[32m 288[2mms[22m[39m
+[31m   → expected 404 to be 422 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +265ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP4 rolls back acceptance when a real outbox constraint rejects the insert[32m 280[2mms[22m[39m
+[31m   → expected 404 to be 503 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { Object (code, correlationId) }
+(3 matching properties omitted from actual)[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +246ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP5 replays the same request and conflicts on a changed body without another entry[32m 247[2mms[22m[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected 404 to be 409 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)[39m
+[31m   → expected [] to have a length of 1 but got +0[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +256ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP8 accepts a registered event with zero subscriptions[32m 258[2mms[22m[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)[39m
+[31m   → expected [] to have a length of 1 but got +0[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +246ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 6596  - [39m29/11/2026, 01:05:40 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP9 allows tenant_admin to publish a registered event[32m 250[2mms[22m[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)[39m
+[31m   → expected [] to have a length of 1 but got +0[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP9 allows developer to publish a registered event[33m 418[2mms[22m[39m
+[31m   → expected 404 to be 202 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)[39m
+[31m   → expected [] to have a length of 1 but got +0[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mupgrades existing outbox rows and rejects blank publisher attribution[33m 313[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mupgrades an existing 001 audit database with 002 without losing records[32m 163[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mSC-015 rejects update and delete of an audit writer record[32m 71[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-001/002 tenant, identity, audit and configuration adapters stay in their owner schemas[32m 29[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-IDENTITY-001 production repository enforces uniqueness and fail-closed session status[32m 18[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-004 production child store replays exact identity and conflicts on changed fingerprint[32m 17[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-004 production outbox and inbox preserve commit, dedupe and tenant scope[32m 17[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mcoordinates Outbox and Inbox with duplicate-safe effects[32m 13[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mrejects cross-tenant routing and preserves pending obligations[32m 6[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mcreates no published outbox effect when the local transaction rolls back[32m 3[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22mrejects deployment-wide case-insensitive slug conflicts[32m 7[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22menforces tenant-qualified NFC and lowercase email uniqueness[32m 24[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22mproduces exactly one concurrent initial bootstrap result[32m 11[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22mallows exact replay, rejects changed fingerprint, and yields one terminal outcome[32m 21[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22mblocks cross-context schema access for least-privilege roles[32m 3[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts[2m > [22mPhase 3 PostgreSQL persistence evidence[2m > [22mretains one complete audit evidence row for delegation[32m 7[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/module-data-boundary-isolation.test.ts[2m > [22mUS15 shared physical infrastructure data-boundary isolation[2m > [22mallows separate owner roles to see only their own schemas[32m 7[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/module-data-boundary-isolation.test.ts[2m > [22mUS15 shared physical infrastructure data-boundary isolation[2m > [22mrejects cross-owner migration and shared-authoritative-table fixtures[32m 4[2mms[22m[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 40884  - [39m29/11/2026, 01:05:45 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22mrotates once, permits exact replay, and rejects reuse and revoked sessions[32m 106[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22mrolls back refresh and logout when the production audit writer fails[32m 80[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22maudits a malformed sign-in body without recording its contents[32m 228[2mms[22m[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +242ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC31 creates the requested user without exposing its password[33m 392[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +145ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:46 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC32 rejects case-only duplicates but permits the same email in another tenant[32m 154[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +142ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC34 denies non-admin and cross-tenant deactivation and preserves the active user[32m 147[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +142ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC38 retains the account and its existing audit history after deactivation[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +164ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC39 and C40 issue bounded tokens and reject them after expiry[32m 142[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +137ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC42 rejects a token with only its signature changed[32m 164[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +138ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC50 resolves the tenant before looking up an account[32m 140[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +135ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets[32m 138[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +146ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:47 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC56 rejects audit mutation using the application database role[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +137ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC48 replaces tenant roles, rejects unauthorized and invalid requests, and honors If-Match[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +143ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC49 rejects role assignment across tenants without changing the user[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +144ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC64 permits each catalog role and rejects a role outside the catalog[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +150ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +0ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC72 denies platform authority assignment to self and another tenant user[32m 152[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +144ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mrolls back role replacement when its audit write fails[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +144ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role policy through HTTP[2m > [22mC63 applies the contract role matrix and authentication exceptions[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +140ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37688  - [39m29/11/2026, 01:05:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role policy through HTTP[2m > [22mC69 denies the billing-only role every registered tenant operation except logout[32m 142[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+ [31m×[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mimplicit HEAD authorization through HTTP[2m > [22mapplies the GET authorization decisions to HEAD without a response body[32m 140[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +13ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +13ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +268ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +4ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mcreates users only for an active tenant administrator and preserves idempotency[33m 480[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +165ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22missues tenant-bound session tokens usable for user creation and replays a sign-in[32m 173[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +227ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mbootstraps one administrator atomically and replays its idempotent request[32m 231[2mms[22m[39m
+[31m   → expected [ 503, 503 ] to deeply equal [ 201, 409 ][39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +163ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mallows existing non-admins but denies bootstrap when an administrator already exists[32m 161[2mms[22m[39m
+[31m   → expected 503 to be 409 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +150ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +47ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrolls back bootstrap when its audit insert fails[32m 160[2mms[22m[39m
+[31m   → relation "identity.bootstrap_records" does not exist[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrejects sign-in without an explicit tenant[32m 50[2mms[22m[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +146ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22msigns in with an explicit tenant and denies an unknown tenant and wrong password[32m 146[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +144ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mkeeps accounts with the same email in different tenants separate[32m 145[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +145ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrotates a refresh cookie and issues a new access token[32m 151[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +144ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrevokes only the current session on logout[32m 144[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +137ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42092  - [39m29/11/2026, 01:05:52 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mdeactivation denies every issued token and new sign-in[32m 144[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+ [31m×[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22maudits login, refresh, logout and failed attempts without secrets[32m 143[2mms[22m[39m
+[31m   → expected 503 to be 201 // Object.is equality[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +8ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +10ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mfails startup when DATABASE_URL is missing[32m 2[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mfails startup when PLATFORM_JWT_SIGNING_KEY is missing[32m 0[2mms[22m[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +97ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mrejects an unauthenticated createTenant request without persistence effects[32m 250[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mprovisions a tenant using a signed operator token[32m 86[2mms[22m[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +81ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +106ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mpersists tenant creation with attributable audit[32m 98[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrolls back tenant and audit when the audit insert is rejected[32m 132[2mms[22m[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +119ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +53ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a invalid signature without persistence effects[32m 57[2mms[22m[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +50ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +54ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a expired token without persistence effects[32m 54[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a revoked session without persistence effects[32m 56[2mms[22m[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +55ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 22440  - [39m29/11/2026, 01:05:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a refresh token without persistence effects[32m 56[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a non-operator token without persistence effects[32m 60[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mlogout revokes only the current session and leaves others active[32m 2[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mdeactivation revokes every session for the user[32m 1[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mfails closed if status cannot be established and reactivation does not restore tokens[32m 2[2mms[22m[39m
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 42 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'missing token' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'invalid token' without changing business state
+AssertionError: expected 404 to be 401 // Object.is equality
+
+- Expected
++ Received
+
+- 401
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:141:36
+    139|         }),
+    140|       });
+    141|       expect.soft(response.status).toBe(status);
+       |                                    ^
+    142|       const body: unknown = await response.json();
+    143|       expect.soft(body).toMatchObject({ code });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'missing token' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'invalid token' without changing business state
+AssertionError: expected { …(3) } to match object { code: 'authentication_required' }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "authentication_required",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/21e70f77-07e9-409f-8fe2-1e683c00e611/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:143:25
+    141|       expect.soft(response.status).toBe(status);
+    142|       const body: unknown = await response.json();
+    143|       expect.soft(body).toMatchObject({ code });
+       |                         ^
+    144|       expect.soft(await businessState(database, tenant.tenantId)).toEq…
+    145|     });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'billing manager' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'user' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'governance officer' without changing business state
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:141:36
+    139|         }),
+    140|       });
+    141|       expect.soft(response.status).toBe(status);
+       |                                    ^
+    142|       const body: unknown = await response.json();
+    143|       expect.soft(body).toMatchObject({ code });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'billing manager' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'user' without changing business state
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication authorization through HTTP > P9 denies 'governance officer' without changing business state
+AssertionError: expected { …(3) } to match object { code: 'authorization_denied' }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "authorization_denied",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/799c293d-7807-404b-bcc2-57de53beb096/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:143:25
+    141|       expect.soft(response.status).toBe(status);
+    142|       const body: unknown = await response.json();
+    143|       expect.soft(body).toMatchObject({ code });
+       |                         ^
+    144|       expect.soft(await businessState(database, tenant.tenantId)).toEq…
+    145|     });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:123:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P1 accepts a registered event and stores its canonical envelope once
+AssertionError: expected 404 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:189:36
+    187|       const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+    188|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    189|       expect.soft(response.status).toBe(202);
+       |                                    ^
+    190|       expect.soft(await response.json()).toMatchObject({
+    191|         eventId: event.event_id, status: 'accepted', acceptedAt: expec…
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:184:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P1 accepts a registered event and stores its canonical envelope once
+AssertionError: expected { …(3) } to match object { …(3) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "acceptedAt": Any<String>,
+-   "eventId": "1b276870-2325-4df9-ada0-0bbfafca395d",
+-   "status": "accepted",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/c3b9d713-a55f-4803-a9bf-260931bba1ac/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:190:42
+    188|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    189|       expect.soft(response.status).toBe(202);
+    190|       expect.soft(await response.json()).toMatchObject({
+       |                                          ^
+    191|         eventId: event.event_id, status: 'accepted', acceptedAt: expec…
+    192|       });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:184:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P1 accepts a registered event and stores its canonical envelope once
+AssertionError: expected [] to deeply equal [ { …(4) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "event_id": "1b276870-2325-4df9-ada0-0bbfafca395d",
+-     "payload": {
+-       "aggregate_id": "c3b9d713-a55f-4803-a9bf-260931bba1ac",
+-       "data": {
+-         "name": "Event tenant",
+-         "tenant_id": "c3b9d713-a55f-4803-a9bf-260931bba1ac",
+-       },
+-       "event_id": "1b276870-2325-4df9-ada0-0bbfafca395d",
+-       "event_type": "platform.TenantCreated",
+-       "metadata": {
+-         "correlation_id": "6eacfd4d-0b02-4d96-b18c-1bbc27d98ef5",
+-       },
+-       "schema_version": "1.0.0",
+-       "source_module": "platform.tenant",
+-       "tenant_id": "c3b9d713-a55f-4803-a9bf-260931bba1ac",
+-       "timestamp": "2026-11-29T04:05:38.475Z",
+-     },
+-     "publisher_module_id": "platform.tenant",
+-     "tenant_id": "c3b9d713-a55f-4803-a9bf-260931bba1ac",
+-   },
+- ]
++ []
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:193:67
+    191|         eventId: event.event_id, status: 'accepted', acceptedAt: expec…
+    192|       });
+    193|       expect.soft(await outboxForEvent(database, event.event_id)).toEq…
+       |                                                                   ^
+    194|         event_id: event.event_id, tenant_id: tenant.tenantId,
+    195|         publisher_module_id: 'platform.tenant', payload: event,
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:184:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'unregistered event type' without an outbox entry
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'unregistered version' without an outbox entry
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'extra envelope property' without an outbox entry
+AssertionError: expected 404 to be 422 // Object.is equality
+
+- Expected
++ Received
+
+- 422
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:210:36
+    208|       const event: Record<string, unknown> = { ...tenantCreatedEvent(t…
+    209|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    210|       expect.soft(response.status).toBe(422);
+       |                                    ^
+    211|       expect.soft(await response.json()).toMatchObject({
+    212|         status: 422, code: expect.any(String), correlationId,
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:205:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'unregistered event type' without an outbox entry
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'unregistered version' without an outbox entry
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P3 rejects 'extra envelope property' without an outbox entry
+AssertionError: expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": Any<String>,
+-   "correlationId": "ef36b046-fa41-4088-937c-1ebb1dd7465c",
+-   "status": 422,
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/d6c49e4d-896d-4251-8ff8-ab6febc17b42/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:211:42
+    209|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    210|       expect.soft(response.status).toBe(422);
+    211|       expect.soft(await response.json()).toMatchObject({
+       |                                          ^
+    212|         status: 422, code: expect.any(String), correlationId,
+    213|       });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:205:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P4 rolls back acceptance when a real outbox constraint rejects the insert
+AssertionError: expected 404 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:230:38
+    228|       try {
+    229|         const response = await publish(base, tenant.tenantId, tenant.t…
+    230|         expect.soft(response.status).toBe(503);
+       |                                      ^
+    231|         expect.soft(await response.json()).toMatchObject({ code: 'depe…
+    232|         expect.soft(await outboxForEvent(database, event.event_id)).to…
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:219:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P4 rolls back acceptance when a real outbox constraint rejects the insert
+AssertionError: expected { …(3) } to match object { Object (code, correlationId) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "dependency_unavailable",
+-   "correlationId": "b30a1ce5-bc32-4685-9d36-831ff1c4d34a",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/62cd6179-ebe7-4b1e-bb86-20185dafd5f9/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:231:44
+    229|         const response = await publish(base, tenant.tenantId, tenant.t…
+    230|         expect.soft(response.status).toBe(503);
+    231|         expect.soft(await response.json()).toMatchObject({ code: 'depe…
+       |                                            ^
+    232|         expect.soft(await outboxForEvent(database, event.event_id)).to…
+    233|       } finally {
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:219:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P5 replays the same request and conflicts on a changed body without another entry
+AssertionError: expected 404 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:250:33
+    248|       const replayBody: unknown = await replay.json();
+    249|       const changed = await publish(base, tenant.tenantId, tenant.toke…
+    250|       expect.soft(first.status).toBe(202);
+       |                                 ^
+    251|       expect.soft(replay.status).toBe(202);
+    252|       expect.soft(replayBody).toEqual(firstBody);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:240:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P5 replays the same request and conflicts on a changed body without another entry
+AssertionError: expected 404 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:251:34
+    249|       const changed = await publish(base, tenant.tenantId, tenant.toke…
+    250|       expect.soft(first.status).toBe(202);
+    251|       expect.soft(replay.status).toBe(202);
+       |                                  ^
+    252|       expect.soft(replayBody).toEqual(firstBody);
+    253|       expect.soft(changed.status).toBe(409);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:240:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P5 replays the same request and conflicts on a changed body without another entry
+AssertionError: expected 404 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:253:35
+    251|       expect.soft(replay.status).toBe(202);
+    252|       expect.soft(replayBody).toEqual(firstBody);
+    253|       expect.soft(changed.status).toBe(409);
+       |                                   ^
+    254|       expect.soft(await changed.json()).toMatchObject({ status: 409, c…
+    255|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:240:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P5 replays the same request and conflicts on a changed body without another entry
+AssertionError: expected { …(3) } to match object { Object (status, code, ...) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": Any<String>,
+-   "correlationId": "107a6320-c89f-4086-80d2-637dbf973b1b",
+-   "status": 409,
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/a6028fbb-f985-4cb3-be61-1333f13750e9/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:254:41
+    252|       expect.soft(replayBody).toEqual(firstBody);
+    253|       expect.soft(changed.status).toBe(409);
+    254|       expect.soft(await changed.json()).toMatchObject({ status: 409, c…
+       |                                         ^
+    255|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+    256|     });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:240:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P5 replays the same request and conflicts on a changed body without another entry
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:255:67
+    253|       expect.soft(changed.status).toBe(409);
+    254|       expect.soft(await changed.json()).toMatchObject({ status: 409, c…
+    255|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+       |                                                                   ^
+    256|     });
+    257|   }, 90000);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:240:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P8 accepts a registered event with zero subscriptions
+AssertionError: expected 404 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:269:36
+    267|       const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+    268|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    269|       expect.soft(response.status).toBe(202);
+       |                                    ^
+    270|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+    271|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:260:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P8 accepts a registered event with zero subscriptions
+AssertionError: expected { …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "eventId": "a864c1fc-c83b-4779-a3d7-70e579881a04",
+-   "status": "accepted",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/9a10eca5-d2b7-4011-9dee-f66a93d91e67/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:270:42
+    268|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    269|       expect.soft(response.status).toBe(202);
+    270|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+       |                                          ^
+    271|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+    272|     });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:260:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P8 accepts a registered event with zero subscriptions
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:271:67
+    269|       expect.soft(response.status).toBe(202);
+    270|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+    271|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+       |                                                                   ^
+    272|     });
+    273|   }, 90000);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:260:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows tenant_admin to publish a registered event
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows developer to publish a registered event
+AssertionError: expected 404 to be 202 // Object.is equality
+
+- Expected
++ Received
+
+- 202
++ 404
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:284:36
+    282|       const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+    283|       const response = await publish(base, tenant.tenantId, token, eve…
+    284|       expect.soft(response.status).toBe(202);
+       |                                    ^
+    285|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+    286|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:276:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows tenant_admin to publish a registered event
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows developer to publish a registered event
+AssertionError: expected { …(3) } to match object { …(2) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "eventId": "3efe7692-9214-495d-a8be-123910543b01",
+-   "status": "accepted",
++   "error": "Not Found",
++   "message": "Cannot POST /v1/tenants/75328510-4108-46d1-8aec-54c631d33e9b/events",
++   "statusCode": 404,
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:285:42
+    283|       const response = await publish(base, tenant.tenantId, token, eve…
+    284|       expect.soft(response.status).toBe(202);
+    285|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+       |                                          ^
+    286|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+    287|     });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:276:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/63]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows tenant_admin to publish a registered event
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P9 allows developer to publish a registered event
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:286:67
+    284|       expect.soft(response.status).toBe(202);
+    285|       expect.soft(await response.json()).toMatchObject({ eventId: even…
+    286|       expect.soft(await outboxForEvent(database, event.event_id)).toHa…
+       |                                                                   ^
+    287|     });
+    288|   }, 90000);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:50:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:276:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C31 creates the requested user without exposing its password
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:120:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:119:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C32 rejects case-only duplicates but permits the same email in another tenant
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:144:21
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:143:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C34 denies non-admin and cross-tenant deactivation and preserves the active user
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:158:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:157:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C38 retains the account and its existing audit history after deactivation
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:188:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:187:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C39 and C40 issue bounded tokens and reject them after expiry
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:221:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:220:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C42 rejects a token with only its signature changed
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:255:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:254:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C50 resolves the tenant before looking up an account
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:268:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:267:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:285:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:284:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C56 rejects audit mutation using the application database role
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:343:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:341:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role replacement through HTTP > C48 replaces tenant roles, rejects unauthorized and invalid requests, and honors If-Match
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:382:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:381:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role replacement through HTTP > C49 rejects role assignment across tenants without changing the user
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:439:21
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:438:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role replacement through HTTP > C64 permits each catalog role and rejects a role outside the catalog
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:462:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:461:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role replacement through HTTP > C72 denies platform authority assignment to self and another tenant user
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:482:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:481:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role replacement through HTTP > rolls back role replacement when its audit write fails
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:506:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:505:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role policy through HTTP > C63 applies the contract role matrix and authentication exceptions
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:660:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:659:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant role policy through HTTP > C69 denies the billing-only role every registered tenant operation except logout
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:698:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:697:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > implicit HEAD authorization through HTTP > applies the GET authorization decisions to HEAD without a response body
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ tenantAndAdmin tests/e2e/identity/tenant-identity-clauses.test.ts:81:27
+     79|     body: JSON.stringify({ email, password, displayName: 'Administrato…
+     80|   });
+     81|   expect(response.status).toBe(201);
+       |                           ^
+     82|   return { tenantId: tenant.id, email, password };
+     83| }
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:716:22
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:715:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > creates users only for an active tenant administrator and preserves idempotency
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:151:37
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:150:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > issues tenant-bound session tokens usable for user creation and replays a sign-in
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:221:37
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > bootstraps one administrator atomically and replays its idempotent request
+AssertionError: expected [ 503, 503 ] to deeply equal [ 201, 409 ]
+
+- Expected
++ Received
+
+  [
+-   201,
+-   409,
++   503,
++   503,
+  ]
+
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:296:56
+    294|         fetch(url, { method: 'POST', headers: competingHeaders, body }…
+    295|       ]);
+    296|       expect([first.status, concurrent.status].sort()).toEqual([201, 4…
+       |                                                        ^
+    297|       const winner = first.status === 201 ? first : concurrent;
+    298|       const winnerHeaders = first.status === 201 ? requestHeaders : co…
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:271:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > allows existing non-admins but denies bootstrap when an administrator already exists
+AssertionError: expected 503 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 503
+
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:357:36
+    355|             }),
+    356|           });
+    357|           expect(duplicate.status).toBe(409);
+       |                                    ^
+    358|           expect(await duplicate.json()).toMatchObject({ code: 'confli…
+    359|         }
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:325:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[43/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > rolls back bootstrap when its audit insert fails
+error: relation "identity.bootstrap_records" does not exist
+ ❯ node_modules/pg/lib/client.js:545:17
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:402:25
+    400|         expect(response.status).toBe(503);
+    401|         expect(await response.json()).toMatchObject({ code: 'dependenc…
+    402|         const effects = await database.query<{ users: string; roles: s…
+       |                         ^
+    403|           `SELECT (SELECT count(*) FROM identity.users WHERE tenant_id…
+    404|                   (SELECT count(*) FROM identity.user_roles WHERE tena…
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:380:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { length: 126, severity: 'ERROR', code: '42P01', detail: undefined, hint: undefined, position: '209', internalPosition: undefined, internalQuery: undefined, where: undefined, schema: undefined, table: undefined, dataType: undefined, constraint: undefined, file: 'parse_relation.c', routine: 'parserOpenTable' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[44/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > signs in with an explicit tenant and denies an unknown tenant and wrong password
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:431:37
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:428:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[45/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > keeps accounts with the same email in different tenants separate
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:458:21
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:454:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[46/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > rotates a refresh cookie and issues a new access token
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:479:22
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:476:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[47/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > revokes only the current session on logout
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:499:22
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:496:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[48/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > deactivation denies every issued token and new sign-in
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:520:22
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:517:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[49/63]⎯
+
+ FAIL  tests/e2e/identity/tenant-sessions.test.ts > tenant sessions through the real application > audits login, refresh, logout and failed attempts without secrets
+AssertionError: expected 503 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 503
+
+ ❯ createTenantAndAdmin tests/e2e/identity/tenant-sessions.test.ts:97:32
+     95|     body: JSON.stringify({ email, password, displayName: 'Tenant admin…
+     96|   });
+     97|   expect(adminResponse.status).toBe(201);
+       |                                ^
+     98|   const admin = await adminResponse.json() as { id: string };
+     99|   return { tenantId: tenant.id, adminId: admin.id };
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:566:22
+ ❯ withApplication tests/e2e/identity/tenant-sessions.test.ts:60:5
+ ❯ tests/e2e/identity/tenant-sessions.test.ts:563:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[50/63]⎯
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (11)[39m
+[2m      Tests [22m [1m[31m42 failed[39m[22m[2m | [22m[1m[32m46 passed[39m[22m[90m (88)[39m
+[2m   Start at [22m 01:05:33
+[2m   Duration [22m 20.36s[2m (transform 395ms, setup 0ms, collect 4.64s, tests 12.90s, environment 2ms, prepare 1.18s)[22m
+
+Integration tests failed.
+No D:\Coding\sdd\scripts\run-postgres-tests.ps1:103 caractere:30
++   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Integration tests failed.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Integration tests failed.
+ 
+Run finished: 2026-11-29T01:05:55.4276038-03:00; exit code: 1
