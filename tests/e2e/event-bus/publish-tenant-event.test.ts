@@ -212,6 +212,20 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance throug
     });
   }, 90000);
 
+  it('P2 denies an event whose tenant differs from the authenticated tenant', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const event = tenantCreatedEvent(randomUUID(), correlationId);
+      const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+      expect.soft(response.status).toBe(403);
+      expect.soft(await response.json()).toMatchObject({
+        status: 403, code: 'tenant_context_mismatch', correlationId,
+      });
+      expect.soft(await outboxForEvent(database, event.event_id)).toEqual([]);
+    });
+  }, 90000);
+
   it.each([
     { label: 'unregistered event type', changes: { event_type: 'platform.UnregisteredEvent' } },
     { label: 'unregistered version', changes: { schema_version: '99.0.0' } },
@@ -237,17 +251,42 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance throug
       const event = tenantCreatedEvent(tenant.tenantId, correlationId);
       if (typeof event.event_id !== 'string') throw new TypeError('Event identifier is required.');
       const constraint = `reject_${randomUUID().replaceAll('-', '')}`;
+      const key = randomUUID();
       await database.query(
         `ALTER TABLE event_bus.outbox_entries ADD CONSTRAINT "${constraint}" CHECK (event_id <> '${event.event_id}')`,
       );
       try {
-        const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+        const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, key);
         expect.soft(response.status).toBe(503);
         expect.soft(await response.json()).toMatchObject({ code: 'dependency_unavailable', correlationId });
         expect.soft(await outboxForEvent(database, event.event_id)).toEqual([]);
+        const acceptances = await database.query(
+          'SELECT event_id FROM event_bus.publication_acceptances WHERE event_id = $1', [event.event_id],
+        );
+        expect.soft(acceptances.rows).toEqual([]);
       } finally {
         await database.query(`ALTER TABLE event_bus.outbox_entries DROP CONSTRAINT "${constraint}"`);
       }
+      const retried = await publish(base, tenant.tenantId, tenant.token, event, correlationId, key);
+      expect.soft(retried.status).toBe(202);
+      expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
+    });
+  }, 90000);
+
+  it('P5 accepts concurrent identical requests only once', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const correlationId = randomUUID();
+      const key = randomUUID();
+      const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+      const responses = await Promise.all([
+        publish(base, tenant.tenantId, tenant.token, event, correlationId, key),
+        publish(base, tenant.tenantId, tenant.token, event, correlationId, key),
+      ]);
+      expect.soft(responses.map((response) => response.status)).toEqual([202, 202]);
+      const bodies: unknown[] = await Promise.all(responses.map((response) => response.json()));
+      expect.soft(bodies[0]).toEqual(bodies[1]);
+      expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
     });
   }, 90000);
 

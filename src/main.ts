@@ -15,6 +15,7 @@ import { ValidationError } from './shared/application/errors/error-hierarchy';
 import { parseEventDeliveryPolicy } from './contexts/event-bus/application/delivery-policy';
 import { EventRegistry } from './contexts/event-bus/application/event-registry';
 import { defineEventContract } from './contexts/event-bus/domain/event-contract';
+import { PostgresEventPublication } from './contexts/event-bus/infrastructure/persistence/postgres-event-publication';
 import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgres-tenant-lifecycle';
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
@@ -28,6 +29,7 @@ import { registerTenantRoutes } from './channels/rest/tenant-routes';
 import { registerBootstrapAdministratorRoute } from './channels/rest/bootstrap-administrator-route';
 import { registerTenantUserRoutes } from './channels/rest/tenant-user-routes';
 import { registerTenantSessionRoutes } from './channels/rest/tenant-session-routes';
+import { registerPublishTenantEventRoute } from './channels/rest/publish-tenant-event-route';
 import { AuthenticationAuditEffects } from './contexts/identity-access/application/session-lifecycle';
 import { RoleReplacementAuditEffects } from './contexts/identity-access/application/ports/identity-repository';
 
@@ -204,6 +206,12 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       tokens: tenantTokens,
       fingerprintKey: settings.platformJwtSigningKey,
       roleAudit: roleAudit(prisma),
+    });
+    registerPublishTenantEventRoute(app, {
+      tokens: tenantTokens,
+      registry: eventRegistry,
+      unitOfWork: new PostgresEventPublication(prisma),
+      fingerprintKey: settings.platformJwtSigningKey,
     });
     registerTenantSessionRoutes(app, {
       tenantIsActive: async (tenantId) => {

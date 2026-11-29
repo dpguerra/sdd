@@ -64,6 +64,7 @@ try {
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/event-bus/003-outbox-publisher-required.sql',
+    'migrations/event-bus/004-publication-acceptances.sql',
     'migrations/roles.sql'
   )) {
     docker cp $migration "${containerName}:/tmp/migration.sql"
@@ -79,7 +80,7 @@ try {
   $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
 
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
-    tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/e2e/identity/tenant-identity-clauses.test.ts tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification tests/integration `
+    tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/e2e/identity/tenant-identity-clauses.test.ts tests/e2e/event-bus/publish-tenant-event.test.ts tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification tests/integration `
     --maxWorkers=1 `
     --coverage `
     --coverage.provider=v8 `

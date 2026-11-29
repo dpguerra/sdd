@@ -73,6 +73,7 @@ try {
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/event-bus/003-outbox-publisher-required.sql',
+    'migrations/event-bus/004-publication-acceptances.sql',
     'migrations/roles.sql'
   )) {
     docker cp $migration "${containerName}:/tmp/migration.sql"
@@ -91,6 +92,7 @@ try {
     tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts `
     tests/e2e/identity/tenant-sessions.test.ts `
     tests/e2e/identity/tenant-identity-clauses.test.ts `
+    tests/e2e/event-bus/publish-tenant-event.test.ts `
     tests/integration/tenant/phase3-postgres.test.ts `
     tests/integration/identity-access/session-lifecycle.test.ts `
     tests/integration/identity-access/session-rotation-atomic.test.ts `
