@@ -2,6 +2,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import {
   IdentityCreateResult,
   IdentityRepository,
+  UserCreationOptions,
 } from '../application/ports/identity-repository';
 import { RoleAssignment, TenantUser } from '../domain/user-role';
 
@@ -11,14 +12,47 @@ export class PostgresIdentityRepository implements IdentityRepository {
   async createTenantUser(
     tenantId: string,
     user: TenantUser,
+    options?: UserCreationOptions,
   ): Promise<IdentityCreateResult> {
-    try {
-      await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
         const tenant = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-          SELECT id FROM tenant.tenants WHERE id = ${tenantId} LIMIT 1
+          SELECT id FROM tenant.tenants WHERE id = ${tenantId} AND status = 'active' FOR UPDATE
         `);
-        if (tenant[0] === undefined) throw new TenantNotFoundError();
-        await tx.$executeRaw(Prisma.sql`
+        if (tenant[0] === undefined) return { outcome: 'tenant_not_found' } as const;
+        if (options !== undefined) {
+          const records = await tx.$queryRaw<Array<{
+            fingerprint: string;
+            user_id: string;
+            email: string;
+            email_comparison_key: string;
+            password_hash: string;
+            display_name: string;
+            created_at: Date;
+          }>>(Prisma.sql`
+            SELECT r.fingerprint, r.user_id, r.email, r.email_comparison_key,
+                   u.password_hash, r.display_name, r.created_at
+            FROM identity.user_creation_records r
+            JOIN identity.users u ON u.id = r.user_id AND u.tenant_id = r.tenant_id
+            WHERE r.tenant_id = ${tenantId}
+              AND r.principal_id = ${options.idempotency.principalId}
+              AND r.idempotency_key = ${options.idempotency.key}
+          `);
+          const record = records[0];
+          if (record !== undefined) {
+            if (record.fingerprint !== options.idempotency.fingerprint) {
+              return { outcome: 'idempotency_conflict' } as const;
+            }
+            const createdAt = record.created_at.toISOString();
+            return { outcome: 'created', user: Object.freeze({
+              id: record.user_id, tenantId, email: record.email,
+              emailComparisonKey: record.email_comparison_key,
+              passwordHash: record.password_hash, displayName: record.display_name,
+              status: 'active' as const, createdAt, updatedAt: createdAt,
+              lastLoginAt: null, deactivatedAt: null,
+            }) } as const;
+          }
+        }
+        const inserted = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
           INSERT INTO identity.users (
             id, tenant_id, email, email_comparison_key, password_hash,
             display_name, status, created_at, updated_at, last_login_at, deactivated_at
@@ -28,35 +62,31 @@ export class PostgresIdentityRepository implements IdentityRepository {
             ${user.createdAt}::timestamptz, ${user.updatedAt}::timestamptz,
             NULL, ${user.deactivatedAt}::timestamptz
           )
+          ON CONFLICT (tenant_id, email_comparison_key) DO NOTHING
+          RETURNING id
         `);
-      });
-      return { outcome: 'created', user };
-    } catch (error: unknown) {
-      if (error instanceof TenantNotFoundError) {
-        return { outcome: 'tenant_not_found' };
-      }
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        return { outcome: 'email_conflict' };
-      }
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2010'
-      ) {
-        const meta = error.meta;
-        if (
-          typeof meta === 'object' &&
-          meta !== null &&
-          'code' in meta &&
-          meta.code === '23505'
-        ) {
-          return { outcome: 'email_conflict' };
+        if (inserted.length === 0) return { outcome: 'email_conflict' } as const;
+        if (options !== undefined) {
+          for (const assignment of options.assignments) {
+            await tx.$executeRaw(Prisma.sql`
+              INSERT INTO identity.user_roles (user_id, role_id, tenant_id, assigned_at, assigned_by)
+              VALUES (${assignment.userId}, ${assignment.roleId}, ${tenantId},
+                      ${assignment.assignedAt}::timestamptz, ${assignment.assignedBy})
+            `);
+          }
+          await tx.$executeRaw(Prisma.sql`
+            INSERT INTO identity.user_creation_records (
+              tenant_id, principal_id, idempotency_key, fingerprint, user_id,
+              email, email_comparison_key, display_name, created_at
+            ) VALUES (
+              ${tenantId}, ${options.idempotency.principalId}, ${options.idempotency.key},
+              ${options.idempotency.fingerprint}, ${user.id}, ${user.email},
+              ${user.emailComparisonKey}, ${user.displayName}, ${user.createdAt}::timestamptz
+            )
+          `);
         }
-      }
-      throw error;
-    }
+        return { outcome: 'created', user } as const;
+      });
   }
 
   async findTenantUser(
@@ -212,5 +242,3 @@ export class PostgresIdentityRepository implements IdentityRepository {
     });
   }
 }
-
-class TenantNotFoundError extends Error {}

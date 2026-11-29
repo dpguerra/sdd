@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import { createServer } from 'node:net';
 import jwt from 'jsonwebtoken';
 import { Client } from 'pg';
@@ -146,6 +146,127 @@ async function readUser(base: string, login: Login): Promise<Response> {
 }
 
 describe.skipIf(!databaseUrl || !rabbitUrl)('tenant sessions through the real application', () => {
+  it('creates users only for an active tenant administrator and preserves idempotency', async () => {
+    await withApplication(async (base, database, operator) => {
+      const { tenantId, adminId } = await createTenantAndAdmin(
+        base, operator, `admin-${randomUUID()}@example.test`, `test-${randomUUID()}`,
+      );
+      const key = process.env.PLATFORM_JWT_SIGNING_KEY;
+      if (!key) throw new TypeError('Test signing key is required.');
+      const signingKey = createHmac('sha256', key).update('tenant-access-token-v1').digest('hex');
+      const sessionId = randomUUID();
+      await database.query(
+        "INSERT INTO identity.session_status (session_id, principal_id, status) VALUES ($1, $2, 'active')",
+        [sessionId, adminId],
+      );
+      const sign = (claims: object, expiresIn = 300): string =>
+        jwt.sign(claims, signingKey, { algorithm: 'HS256', expiresIn });
+      const claims = { sub: adminId, sessionId, tenant: tenantId, scope: 'tenant', tokenType: 'access' };
+      const token = sign(claims);
+      const requestHeaders = headers(token);
+      const email = `created-${randomUUID()}@example.test`;
+      const body = JSON.stringify({ email, password: `test-${randomUUID()}`, displayName: 'Created user', roles: ['user'] });
+      const url = `${base}/tenants/${tenantId}/users`;
+      const create = (authorization: string, requestBody = body, suppliedHeaders = requestHeaders): Promise<Response> =>
+        fetch(url, { method: 'POST', headers: { ...suppliedHeaders, authorization: `Bearer ${authorization}` }, body: requestBody });
+      const [first, replay] = await Promise.all([create(token), create(token)]);
+      expect(first.status).toBe(201);
+      expect(replay.status).toBe(201);
+      expect(first.headers.get('etag')).toBe('"1"');
+      const created = await first.json() as { id: string; roles: string[] };
+      expect(await replay.json()).toEqual(created);
+      expect(created.roles).toEqual(['user']);
+      expect(JSON.stringify(created)).not.toContain('password');
+      const duplicate = await create(token, JSON.stringify({
+        email: email.toUpperCase(), password: 'another-test-password', displayName: 'Duplicate', roles: ['user'],
+      }), headers(token));
+      expect(duplicate.status).toBe(409);
+      const conflictingReplay = await create(token, JSON.stringify({
+        email, password: 'another-test-password', displayName: 'Changed', roles: ['user'],
+      }));
+      expect(conflictingReplay.status).toBe(409);
+      expect((await create(sign({ ...claims, tenant: randomUUID() }))).status).toBe(401);
+      expect((await create(sign(claims, -1))).status).toBe(401);
+      expect((await create(operator)).status).toBe(401);
+      const crossTenant = await fetch(`${base}/tenants/${randomUUID()}/users`, {
+        method: 'POST', headers: requestHeaders, body,
+      });
+
+      expect(crossTenant.status).toBe(403);
+      await database.query("UPDATE identity.users SET status = 'deactivated' WHERE id = $1", [adminId]);
+      expect((await create(token)).status).toBe(401);
+      await database.query("UPDATE identity.users SET status = 'active' WHERE id = $1", [adminId]);
+      await database.query(
+        "DELETE FROM identity.user_roles WHERE tenant_id = $1 AND user_id = $2 AND role_id = 'tenant_admin'",
+        [tenantId, adminId],
+      );
+      expect((await create(token)).status).toBe(403);
+      await database.query("UPDATE identity.session_status SET status = 'revoked' WHERE session_id = $1", [sessionId]);
+      expect((await create(token)).status).toBe(401);
+      const roles = await database.query(
+        'SELECT role_id FROM identity.user_roles WHERE tenant_id = $1 AND user_id = $2',
+        [tenantId, created.id],
+      );
+      expect(roles.rows).toEqual([{ role_id: 'user' }]);
+      const stored = await database.query<{ password_hash: string }>(
+        'SELECT password_hash FROM identity.users WHERE id = $1', [created.id],
+      );
+      expect(stored.rows[0]?.password_hash).toMatch(/^\$2[aby]\$/);
+    });
+  });
+  it('issues tenant-bound session tokens usable for user creation and replays a sign-in', async () => {
+    await withApplication(async (base, database, operator) => {
+      const email = `admin-${randomUUID()}@example.test`;
+      const password = `test-${randomUUID()}`;
+      const { tenantId, adminId } = await createTenantAndAdmin(base, operator, email, password);
+      const requestHeaders = headers();
+      const body = JSON.stringify({ tenantId, email, password });
+      const login = (): Promise<Response> => fetch(`${base}/auth/sessions`, {
+        method: 'POST', headers: requestHeaders, body,
+      });
+      const [first, replay] = await Promise.all([login(), login()]);
+      expect(first.status).toBe(201);
+      expect(replay.status).toBe(201);
+      const result = await first.json() as { accessToken: string; userId: string; roles: string[] };
+      expect(await replay.json()).toEqual(result);
+      expect(replay.headers.get('set-cookie')).toBe(first.headers.get('set-cookie'));
+      expect(result.userId).toBe(adminId);
+      expect(result.roles).toEqual(['tenant_admin']);
+      const claims = jwt.decode(result.accessToken);
+      expect(claims).toMatchObject({ sub: adminId, tenant: tenantId, tokenType: 'access' });
+      if (claims === null || typeof claims === 'string' || typeof claims.exp !== 'number' || typeof claims.iat !== 'number') {
+        throw new TypeError('Access token claims are invalid.');
+      }
+      expect(claims.exp - claims.iat).toBe(900);
+      const cookie = first.headers.get('set-cookie');
+      expect(cookie).toMatch(/Path=\/v1\/auth\/tokens\/refresh/i);
+      const refreshJwt = cookie?.split(';')[0]?.split('=')[1];
+      if (!refreshJwt) throw new TypeError('Refresh token is missing.');
+      const refreshClaims = jwt.decode(refreshJwt);
+      if (refreshClaims === null || typeof refreshClaims === 'string' ||
+          typeof refreshClaims.exp !== 'number' || typeof refreshClaims.iat !== 'number') {
+        throw new TypeError('Refresh token claims are invalid.');
+      }
+      expect(refreshClaims.exp - refreshClaims.iat).toBe(604800);
+      const changed = await fetch(`${base}/auth/sessions`, {
+        method: 'POST', headers: requestHeaders,
+        body: JSON.stringify({ tenantId, email: email.toUpperCase(), password }),
+      });
+      expect(changed.status).toBe(409);
+      const created = await fetch(`${base}/tenants/${tenantId}/users`, {
+        method: 'POST', headers: headers(result.accessToken),
+        body: JSON.stringify({
+          email: `member-${randomUUID()}@example.test`, password,
+          displayName: 'Member', roles: ['user'],
+        }),
+      });
+      expect(created.status).toBe(201);
+      const sessions = await database.query(
+        'SELECT session_id FROM identity.session_status WHERE principal_id = $1', [adminId],
+      );
+      expect(sessions.rowCount).toBe(1);
+    });
+  });
   it('bootstraps one administrator atomically and replays its idempotent request', async () => {
     await withApplication(async (base, database, operator) => {
       const tenantResponse = await fetch(`${base}/tenants`, {

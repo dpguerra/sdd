@@ -17,10 +17,15 @@ import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgr
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
 import { PostgresIdentityBootstrap } from './contexts/identity-access/infrastructure/postgres-identity-bootstrap';
+import { PostgresIdentityRepository } from './contexts/identity-access/infrastructure/postgres-identity-repository';
+import { PostgresAuthenticationSession } from './contexts/identity-access/infrastructure/postgres-authentication-session';
 import { PlatformTokenVerifier } from './contexts/identity-access/infrastructure/platform-token-verifier';
+import { TenantTokenIssuer, TenantTokenVerifier, tenantSigningKey } from './contexts/identity-access/infrastructure/tenant-token-verifier';
 import { PostgresAuditWriter } from './contexts/audit/infrastructure/postgres-audit-writer';
 import { registerTenantRoutes } from './channels/rest/tenant-routes';
 import { registerBootstrapAdministratorRoute } from './channels/rest/bootstrap-administrator-route';
+import { registerTenantUserRoutes } from './channels/rest/tenant-user-routes';
+import { registerTenantSessionRoutes } from './channels/rest/tenant-session-routes';
 
 @Module({})
 class PlatformRootModule {}
@@ -63,6 +68,10 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   const repository = new PostgresTenantRepository(prisma);
   const sessions = new PostgresSessionStatus(prisma);
   const tokens = new PlatformTokenVerifier(settings.platformJwtSigningKey);
+  const identityRepository = new PostgresIdentityRepository(prisma);
+  const tenantTokens = new TenantTokenVerifier(tenantSigningKey(settings.platformJwtSigningKey), prisma);
+  const tenantTokenIssuer = new TenantTokenIssuer(tenantSigningKey(settings.platformJwtSigningKey));
+  const authenticationSessions = new PostgresAuthenticationSession(prisma);
   const identityBootstrap = new PostgresIdentityBootstrap(prisma, (transaction) => {
     const audit = new PostgresAuditWriter(transaction);
     return {
@@ -96,6 +105,10 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       { provide: PostgresSessionStatus, useValue: sessions },
       { provide: PlatformTokenVerifier, useValue: tokens },
       { provide: PostgresIdentityBootstrap, useValue: identityBootstrap },
+      { provide: PostgresIdentityRepository, useValue: identityRepository },
+      { provide: TenantTokenVerifier, useValue: tenantTokens },
+      { provide: TenantTokenIssuer, useValue: tenantTokenIssuer },
+      { provide: PostgresAuthenticationSession, useValue: authenticationSessions },
     ],
   })
   class IdentityContextModule {}
@@ -131,6 +144,22 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       repository: identityBootstrap,
       sessions,
       tokens,
+      fingerprintKey: settings.platformJwtSigningKey,
+    });
+    registerTenantUserRoutes(app, {
+      repository: identityRepository,
+      sessions,
+      tokens: tenantTokens,
+      fingerprintKey: settings.platformJwtSigningKey,
+    });
+    registerTenantSessionRoutes(app, {
+      tenantIsActive: async (tenantId) => {
+        const tenant = await repository.findInTenantScope({ kind: 'tenant', tenantId });
+        return tenant?.status === 'active';
+      },
+      repository: identityRepository,
+      sessions: authenticationSessions,
+      tokens: tenantTokenIssuer,
       fingerprintKey: settings.platformJwtSigningKey,
     });
     await app.listen(Number(rawPort), '0.0.0.0');

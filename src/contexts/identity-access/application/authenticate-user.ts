@@ -1,7 +1,6 @@
-import jwt from 'jsonwebtoken';
-import bcrypt from 'bcryptjs';
 import {
   AuthenticationError,
+  BusinessRuleError,
   ValidationError,
 } from '../../../shared/application/errors/error-hierarchy';
 import { IdentityRepository } from './ports/identity-repository';
@@ -16,13 +15,9 @@ export interface SignInContext {
 
 export function createSignInContext(input: SignInContext): SignInContext {
   if (
-    !input.principalId.trim() ||
-    !input.tenantId.trim() ||
-    !input.sessionId.trim() ||
-    !Number.isFinite(Date.parse(input.now))
-  ) {
-    throw new ValidationError('Explicit tenant sign-in context is required.');
-  }
+    !input.principalId.trim() || !input.tenantId.trim() ||
+    !input.sessionId.trim() || !Number.isFinite(Date.parse(input.now))
+  ) throw new ValidationError('Explicit tenant sign-in context is required.');
   return Object.freeze({ ...input });
 }
 
@@ -31,62 +26,81 @@ export interface AuthenticationSessionStore {
     readonly sessionId: string;
     readonly userId: string;
     readonly tenantId: string;
-    readonly status: 'active';
-  }): Promise<void>;
-  getStatus(
-    sessionId: string,
-  ): Promise<
-    | { readonly status: 'active'; readonly principalId: string }
-    | { readonly status: 'revoked' | 'expired' }
+    readonly passwordHash: string;
+    readonly issuedAt: number;
+    readonly idempotencyKey: string;
+    readonly fingerprint: string;
+  }): Promise<
+    | { readonly outcome: 'created'; readonly sessionId: string; readonly issuedAt: number; readonly roles: readonly string[] }
+    | { readonly outcome: 'invalid_credentials' }
+    | { readonly outcome: 'idempotency_conflict' }
   >;
-  revokeSession(sessionId: string): Promise<void>;
-  revokeAllForPrincipal(principalId: string): Promise<void>;
 }
 
-export interface TokenConfig {
-  readonly secret: string;
-  readonly accessMinutes: 15;
-  readonly refreshDays: 7;
+export interface TenantTokenIssuerPort {
+  issue(input: {
+    readonly userId: string;
+    readonly tenantId: string;
+    readonly sessionId: string;
+    readonly issuedAt: number;
+    readonly roles: readonly string[];
+  }): { readonly accessToken: string; readonly refreshToken: string };
 }
 
 export async function authenticateUser(
-  tenantId: string,
-  email: string,
-  password: string,
-  repository: IdentityRepository,
-  sessions: AuthenticationSessionStore,
-  tokenConfig: TokenConfig,
-  clock: { now(): Date },
-  sessionId: string,
-): Promise<{ readonly accessToken: string; readonly refreshToken: string }> {
-  if (!tenantId.trim()) {
-    throw new AuthenticationError('Explicit tenant is required.');
-  }
-  const user = await repository.findTenantUser(tenantId, normalizeEmail(email));
-  if (
-    user === null ||
-    user.status !== 'active' ||
-    !(await bcrypt.compare(password, user.passwordHash))
-  ) {
+  input: {
+    readonly tenantId: string;
+    readonly email: string;
+    readonly password: string;
+    readonly sessionId: string;
+    readonly idempotencyKey: string;
+    readonly fingerprint: string;
+  },
+  dependencies: {
+    readonly tenantIsActive: (tenantId: string) => Promise<boolean>;
+    readonly repository: IdentityRepository;
+    readonly sessions: AuthenticationSessionStore;
+    readonly verifyPassword: (password: string, hash: string) => Promise<boolean>;
+    readonly tokens: TenantTokenIssuerPort;
+    readonly clock: { now(): Date };
+  },
+): Promise<{
+  readonly accessToken: string;
+  readonly refreshToken: string;
+  readonly userId: string;
+  readonly roles: readonly string[];
+  readonly issuedAt: number;
+}> {
+  if (!input.tenantId.trim() || !(await dependencies.tenantIsActive(input.tenantId))) {
     throw new AuthenticationError('Sign-in credentials are invalid.');
   }
-  const now = clock.now();
-  await sessions.create({
-    sessionId,
+  const user = await dependencies.repository.findTenantUser(input.tenantId, normalizeEmail(input.email));
+  if (
+    user === null || user.status !== 'active' ||
+    !(await dependencies.verifyPassword(input.password, user.passwordHash))
+  ) throw new AuthenticationError('Sign-in credentials are invalid.');
+  const session = await dependencies.sessions.create({
+    sessionId: input.sessionId,
     userId: user.id,
-    tenantId,
-    status: 'active',
+    tenantId: input.tenantId,
+    passwordHash: user.passwordHash,
+    issuedAt: Math.floor(dependencies.clock.now().getTime() / 1000),
+    idempotencyKey: input.idempotencyKey,
+    fingerprint: input.fingerprint,
   });
-  const accessToken = jwt.sign(
-    { sub: user.id, tenant: tenantId, roles: [] },
-    tokenConfig.secret,
-    { algorithm: 'HS256', expiresIn: tokenConfig.accessMinutes * 60 },
-  );
-  const refreshToken = jwt.sign(
-    { sub: user.id, tenant: tenantId, tokenType: 'refresh', sessionId },
-    tokenConfig.secret,
-    { algorithm: 'HS256', expiresIn: tokenConfig.refreshDays * 24 * 60 * 60 },
-  );
-  void now;
-  return Object.freeze({ accessToken, refreshToken });
+  if (session.outcome === 'invalid_credentials') {
+    throw new AuthenticationError('Sign-in credentials are invalid.');
+  }
+  if (session.outcome === 'idempotency_conflict') {
+    throw new BusinessRuleError('Idempotency key was reused.', 'IDEMPOTENCY_CONFLICT');
+  }
+  return {
+    ...dependencies.tokens.issue({
+      userId: user.id, tenantId: input.tenantId, sessionId: session.sessionId,
+      issuedAt: session.issuedAt, roles: session.roles,
+    }),
+    userId: user.id,
+    roles: session.roles,
+    issuedAt: session.issuedAt,
+  };
 }

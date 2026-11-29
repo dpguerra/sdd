@@ -60,6 +60,8 @@ export async function createUser(
     email: string;
     displayName: string;
     password: string;
+    roles?: readonly string[];
+    idempotency?: { readonly key: string; readonly fingerprint: string };
   },
   dependencies: ManageTenantUsersDependencies,
 ): Promise<TenantUser> {
@@ -78,10 +80,24 @@ export async function createUser(
     passwordHash: await dependencies.passwordHasher.hash(input.password),
     now: dependencies.clock.now(),
   });
-  const result = await dependencies.repository.createTenantUser(
-    input.tenantId,
-    user,
-  );
+  const options = input.roles !== undefined && input.idempotency !== undefined
+    ? {
+        assignments: input.roles.map((roleId) => normalizeRoleAssignment({
+          userId: user.id,
+          roleId,
+          tenantId: input.tenantId,
+          assignedBy: context.principal.principalId,
+          roleScope: 'tenant',
+          roleTenantId: input.tenantId,
+          now: user.createdAt,
+        })),
+        idempotency: {
+          principalId: context.principal.principalId,
+          ...input.idempotency,
+        },
+      }
+    : undefined;
+  const result = await dependencies.repository.createTenantUser(input.tenantId, user, options);
   if (result.outcome === 'created') return result.user;
   throw new BusinessRuleError(
     'Tenant user creation was not permitted.',

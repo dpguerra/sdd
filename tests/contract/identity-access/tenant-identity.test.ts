@@ -6,6 +6,7 @@ import {
 import { normalizeEmail } from '../../../src/contexts/identity-access/domain/user-role';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { TenantTokenIssuer } from '../../../src/contexts/identity-access/infrastructure/tenant-token-verifier';
 import {
   requireIdentityContext,
   resolveIdentityOperation,
@@ -47,17 +48,17 @@ describe('Phase 4 identity contracts', () => {
   });
 
   it('issues tenant-bound access and refresh JWTs for an active session', async () => {
-    const now = new Date('2026-11-27T00:00:00Z');
-    const sessions = new Map<
-      string,
-      { status: 'active'; principalId: string }
-    >();
+    const now = new Date();
     const passwordHash = await bcrypt.hash('password', 4);
+    const secret = 'test-secret-with-at-least-32-characters';
     const result = await authenticateUser(
-      'tenant-a',
-      'admin@example.com',
-      'password',
       {
+        tenantId: 'tenant-a', email: 'admin@example.com', password: 'password',
+        sessionId: 'session-a', idempotencyKey: 'key-a', fingerprint: 'fingerprint-a',
+      },
+      {
+        tenantIsActive: async () => true,
+        repository: {
         findTenantUser: async () => ({
           id: 'user-a',
           tenantId: 'tenant-a',
@@ -76,30 +77,25 @@ describe('Phase 4 identity contracts', () => {
         replaceRoles: async () => 'conflict',
         saveUser: async () => 'conflict',
         assignRole: async () => 'conflict',
-      },
-      {
-        create: async (input) => {
-          sessions.set(input.sessionId, {
-            status: 'active',
-            principalId: input.userId,
-          });
         },
-        getStatus: async (sessionId) =>
-          sessions.get(sessionId) ?? { status: 'revoked' },
-        revokeSession: async () => undefined,
-        revokeAllForPrincipal: async () => undefined,
+        sessions: {
+          create: async (input) => ({
+            outcome: 'created', sessionId: input.sessionId,
+            issuedAt: input.issuedAt, roles: [],
+          }),
+        },
+        verifyPassword: (password, hash) => bcrypt.compare(password, hash),
+        tokens: new TenantTokenIssuer(secret),
+        clock: { now: () => now },
       },
-      { secret: 'test-secret', accessMinutes: 15, refreshDays: 7 },
-      { now: () => now },
-      'session-a',
     );
     const access = jwt.verify(
       result.accessToken,
-      'test-secret',
+      secret,
     ) as jwt.JwtPayload;
     const refresh = jwt.verify(
       result.refreshToken,
-      'test-secret',
+      secret,
     ) as jwt.JwtPayload;
     expect(access).toMatchObject({ sub: 'user-a', tenant: 'tenant-a' });
     expect(refresh).toMatchObject({
