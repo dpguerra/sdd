@@ -1,0 +1,718 @@
+Run date: 2026-11-28T23:29:16.1950873-03:00
+
+> platform-core-foundation@0.1.0 test:postgres
+> powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1
+
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE SCHEMA
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+DO
+CREATE SCHEMA
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+DO
+CREATE FUNCTION
+DROP TRIGGER
+psql:/tmp/migration.sql:12: NOTICE:  trigger "outbox_publisher_required" for relation "event_bus.outbox_entries" does not exist, skipping
+CREATE TRIGGER
+DO
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Coding/sdd[39m
+
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +662ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:35 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +572ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +450ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:36 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +405ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +229ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +53ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +345ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:37 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +556ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +353ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:38 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +403ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +548ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 37156  - [39m28/11/2026, 23:29:39 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 5161[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mcreates users only for an active tenant administrator and preserves idempotency [33m 827[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22missues tenant-bound session tokens usable for user creation and replays a sign-in [33m 558[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mbootstraps one administrator atomically and replays its idempotent request [33m 470[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mallows existing non-admins but denies bootstrap when an administrator already exists [33m 410[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22msigns in with an explicit tenant and denies an unknown tenant and wrong password [33m 336[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mkeeps accounts with the same email in different tenants separate [33m 572[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mrotates a refresh cookie and issues a new access token [33m 355[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mrevokes only the current session on logout [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mdeactivation denies every issued token and new sign-in [33m 552[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22maudits login, refresh, logout and failed attempts without secrets [33m 382[2mms[22m[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +503ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:41 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +739ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:42 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +656ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +436ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +247ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:43 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +242ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +505ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +189ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:44 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +310ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 28820  - [39m28/11/2026, 23:29:45 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m❯[39m tests/e2e/identity/tenant-identity-clauses.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 4278[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC31 creates the requested user without exposing its password [33m 659[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC32 rejects case-only duplicates but permits the same email in another tenant [33m 759[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC34 denies non-admin and cross-tenant deactivation and preserves the active user [33m 666[2mms[22m[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC38 retains the account and its existing audit history after deactivation[39m[33m 438[2mms[22m[39m
+[31m     → column "event_id" does not exist[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC39 and C40 issue bounded tokens and reject them after expiry[32m 252[2mms[22m[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC42 rejects a token with only its signature changed[32m 243[2mms[22m[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC49 rejects assigning a user to a second tenant[39m[33m 509[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC50 resolves the tenant before looking up an account[32m 187[2mms[22m[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets[39m[33m 314[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC56 rejects audit mutation using the application audit role[39m[32m 248[2mms[22m[39m
+[31m     → column "event_id" does not exist[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38124  - [39m28/11/2026, 23:29:46 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 830[2mms[22m[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +8ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +8ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +97ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +81ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +105ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +107ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +52ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +51ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +54ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +55ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 5428  - [39m28/11/2026, 23:29:49 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 836[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 592[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 381[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/module-data-boundary-isolation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 347[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 311[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C38 retains the account and its existing audit history after deactivation
+error: column "event_id" does not exist
+ ❯ node_modules/pg/lib/client.js:545:17
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:199:22
+    197|         'SELECT * FROM audit.audit_records WHERE actor_id = $1 OR targ…
+    198|       );
+    199|       const before = await query();
+       |                      ^
+    200|       expect(before.rowCount).toBeGreaterThan(0);
+    201|       const response = await fetch(`${base}/tenants/${tenant.tenantId}…
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:185:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C49 rejects assigning a user to a second tenant
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:279:30
+    277|       });
+    278|       const allowed = await request(first.tenantId, admin.accessToken);
+    279|       expect(allowed.status).toBe(200);
+       |                              ^
+    280|       await expectProblem(await request(second.tenantId, otherAdmin.ac…
+    281|     });
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:265:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:340:27
+    338|           'SELECT * FROM audit.audit_records WHERE correlation_id = $1…
+    339|         );
+    340|         expect(rows.rows).toHaveLength(1);
+       |                           ^
+    341|         expect(rows.rows[0]?.action).toBe(action);
+    342|         const content = JSON.stringify(rows.rows);
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:302:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C56 rejects audit mutation using the application audit role
+error: column "event_id" does not exist
+ ❯ node_modules/pg/lib/client.js:545:17
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:355:20
+    353|       const correlation = randomUUID();
+    354|       await signIn(base, tenant.tenantId, tenant.email, tenant.passwor…
+    355|       const rows = await database.query<{ event_id: string }>(
+       |                    ^
+    356|         'SELECT event_id FROM audit.audit_records WHERE correlation_id…
+    357|       );
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:351:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m63 passed[39m[22m[90m (67)[39m
+[2m   Start at [22m 23:29:33
+[2m   Duration [22m 19.36s[2m (transform 371ms, setup 0ms, collect 3.96s, tests 12.80s, environment 2ms, prepare 1.07s)[22m
+
+Integration tests failed.
+No D:\Coding\sdd\scripts\run-postgres-tests.ps1:102 caractere:30
++   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Integration tests failed.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Integration tests failed.
+ 
+
+Corrected test fixture run date: 2026-11-28T23:30:42.2945796-03:00
+
+> platform-core-foundation@0.1.0 test:postgres
+> powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1
+
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE SCHEMA
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+DO
+CREATE SCHEMA
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+DO
+CREATE FUNCTION
+psql:/tmp/migration.sql:12: NOTICE:  trigger "outbox_publisher_required" for relation "event_bus.outbox_entries" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+DO
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Coding/sdd[39m
+
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:30:59 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +570ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:00 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +729ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +676ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:01 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +448ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +256ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +250ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +516ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +182ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +391ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 32796  - [39m28/11/2026, 23:31:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [31m❯[39m tests/e2e/identity/tenant-identity-clauses.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 4449[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC31 creates the requested user without exposing its password [33m 722[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC32 rejects case-only duplicates but permits the same email in another tenant [33m 737[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC34 denies non-admin and cross-tenant deactivation and preserves the active user [33m 684[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant identity clause evidence through HTTP[2m > [22mC38 retains the account and its existing audit history after deactivation [33m 450[2mms[22m[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC39 and C40 issue bounded tokens and reject them after expiry[32m 262[2mms[22m[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC42 rejects a token with only its signature changed[32m 250[2mms[22m[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC49 rejects assigning a user to a second tenant[39m[33m 522[2mms[22m[39m
+[31m     → expected 404 to be 200 // Object.is equality[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC50 resolves the tenant before looking up an account[32m 183[2mms[22m[39m
+[31m   [31m×[31m tenant identity clause evidence through HTTP[2m > [22mC28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets[39m[33m 395[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+   [32m✓[39m tenant identity clause evidence through HTTP[2m > [22mC56 rejects audit mutation using the application audit role[32m 241[2mms[22m[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +607ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:05 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +485ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +386ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +327ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:06 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +175ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +46ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +341ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:07 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +504ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +258ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +369ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +532ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 38716  - [39m28/11/2026, 23:31:09 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 4569[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mcreates users only for an active tenant administrator and preserves idempotency [33m 756[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22missues tenant-bound session tokens usable for user creation and replays a sign-in [33m 493[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mbootstraps one administrator atomically and replays its idempotent request [33m 390[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mallows existing non-admins but denies bootstrap when an administrator already exists [33m 330[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22msigns in with an explicit tenant and denies an unknown tenant and wrong password [33m 340[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mkeeps accounts with the same email in different tenants separate [33m 510[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mrevokes only the current session on logout [33m 374[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22mdeactivation denies every issued token and new sign-in [33m 534[2mms[22m[39m
+   [33m[2m✓[22m[39m tenant sessions through the real application[2m > [22maudits login, refresh, logout and failed attempts without secrets [33m 354[2mms[22m[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +8ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +95ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +81ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:10 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +103ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +110ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +51ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +51ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +52ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +54ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 3396  - [39m28/11/2026, 23:31:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 839[2mms[22m[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 16436  - [39m28/11/2026, 23:31:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 855[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 585[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 388[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/module-data-boundary-isolation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 313[2mms[22m[39m
+ [32m✓[39m tests/integration/tenant/phase3-postgres.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 330[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C49 rejects assigning a user to a second tenant
+AssertionError: expected 404 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 404
+
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:279:30
+    277|       });
+    278|       const allowed = await request(first.tenantId, admin.accessToken);
+    279|       expect(allowed.status).toBe(200);
+       |                              ^
+    280|       await expectProblem(await request(second.tenantId, otherAdmin.ac…
+    281|     });
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:265:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/e2e/identity/tenant-identity-clauses.test.ts > tenant identity clause evidence through HTTP > C28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:348:27
+    346|           'SELECT * FROM audit.audit_records WHERE correlation_id = $1…
+    347|         );
+    348|         expect(rows.rows).toHaveLength(1);
+       |                           ^
+    349|         expect(rows.rows[0]?.action).toBe(action);
+    350|         const content = JSON.stringify(rows.rows);
+ ❯ withApplication tests/e2e/identity/tenant-identity-clauses.test.ts:57:5
+ ❯ tests/e2e/identity/tenant-identity-clauses.test.ts:302:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m65 passed[39m[22m[90m (67)[39m
+[2m   Start at [22m 23:30:58
+[2m   Duration [22m 18.92s[2m (transform 356ms, setup 0ms, collect 4.04s, tests 12.39s, environment 2ms, prepare 1.02s)[22m
+
+Integration tests failed.
+No D:\Coding\sdd\scripts\run-postgres-tests.ps1:102 caractere:30
++   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Integration tests failed.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Integration tests failed.
+ 

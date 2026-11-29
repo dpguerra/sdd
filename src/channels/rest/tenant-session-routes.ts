@@ -331,7 +331,9 @@ export function registerTenantSessionRoutes(
           let code: string;
           if (
             error instanceof AuthenticationError ||
-            error instanceof ValidationError
+            error instanceof ValidationError ||
+            (error instanceof BusinessRuleError &&
+              error.code === 'IDEMPOTENCY_CONFLICT')
           ) {
             try {
               await dependencies.audit.recordAuthentication({
@@ -365,17 +367,16 @@ export function registerTenantSessionRoutes(
                 correlationId,
               });
             }
-            status = error instanceof AuthenticationError ? 401 : 422;
-            code =
-              error instanceof AuthenticationError
-                ? 'invalid_credentials'
-                : 'validation_failed';
-          } else if (
-            error instanceof BusinessRuleError &&
-            error.code === 'IDEMPOTENCY_CONFLICT'
-          ) {
-            status = 409;
-            code = 'idempotency_key_reused';
+            if (error instanceof BusinessRuleError) {
+              status = 409;
+              code = 'idempotency_key_reused';
+            } else {
+              status = error instanceof AuthenticationError ? 401 : 422;
+              code =
+                error instanceof AuthenticationError
+                  ? 'invalid_credentials'
+                  : 'validation_failed';
+            }
           } else {
             status = 503;
             code = 'dependency_unavailable';

@@ -72,11 +72,14 @@ try {
   }
 
   $env:PHASE3_DATABASE_URL = "postgres://postgres:${password}@127.0.0.1:${port}/${database}"
+  $env:DATABASE_URL = $env:PHASE3_DATABASE_URL
   $env:RABBITMQ_URL = 'amqp://phase3:phase3test@127.0.0.1:56729'
+  $env:PLATFORM_JWT_SIGNING_KEY = & $node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
+  if ($LASTEXITCODE -ne 0 -or -not $env:PLATFORM_JWT_SIGNING_KEY) { throw 'Test signing-key generation failed.' }
   $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
 
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
-    tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification tests/integration `
+    tests/unit tests/contract tests/security tests/governance tests/architecture tests/e2e tests/e2e/identity/tenant-identity-clauses.test.ts tests/accessibility tests/tenant-isolation tests/authorization tests/notification tests/module-certification tests/integration `
     --maxWorkers=1 `
     --coverage `
     --coverage.provider=v8 `
