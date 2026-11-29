@@ -46,7 +46,7 @@ export async function deliverIntegrationEvent(
 export async function relayCommittedOutbox(
   outbox: OutboxPort,
   bus: EventBusPort,
-  publishedAt: string,
+  publishedAt: string | (() => string),
 ): Promise<'published' | 'empty'> {
   const entry = await outbox.claimNextPending();
   if (entry === null) return 'empty';
@@ -55,6 +55,9 @@ export async function relayCommittedOutbox(
     throw new ValidationError('Outbox entry payload is missing.');
   }
   await bus.publish(entry.payload);
-  await outbox.markPublished(entry.id, publishedAt);
+  await outbox.markPublished(
+    entry.id,
+    typeof publishedAt === 'string' ? publishedAt : publishedAt(),
+  );
   return 'published';
 }

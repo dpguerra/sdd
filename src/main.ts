@@ -16,6 +16,9 @@ import { parseEventDeliveryPolicy } from './contexts/event-bus/application/deliv
 import { EventRegistry } from './contexts/event-bus/application/event-registry';
 import { defineEventContract } from './contexts/event-bus/domain/event-contract';
 import { PostgresEventPublication } from './contexts/event-bus/infrastructure/persistence/postgres-event-publication';
+import { PostgresOutboxAdapter } from './contexts/event-bus/infrastructure/persistence/outbox-inbox-adapters';
+import { OutboxRelay } from './contexts/event-bus/infrastructure/adapters/outbox-relay';
+import { RabbitMqEventBusAdapter, integrationEventExchange, integrationEventDeadLetterExchange } from './contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
 import { PostgresTenantLifecycle } from './contexts/tenant/infrastructure/postgres-tenant-lifecycle';
 import { PostgresTenantRepository } from './contexts/tenant/infrastructure/postgres-tenant-repository';
 import { PostgresSessionStatus } from './contexts/identity-access/infrastructure/postgres-session-status';
@@ -38,7 +41,9 @@ class PlatformRootModule {}
 
 export async function bootstrap(): Promise<NestFastifyApplication> {
   const settings = resolveRuntimeSettings(process.env);
-  parseEventDeliveryPolicy(process.env.EVENT_DELIVERY_POLICY);
+  const deliveryPolicy = parseEventDeliveryPolicy(process.env.EVENT_DELIVERY_POLICY);
+  const rabbitUrl = process.env.RABBITMQ_URL;
+  if (!rabbitUrl?.trim()) throw new ValidationError('RABBITMQ_URL is required.');
   const eventRegistry = new EventRegistry();
   eventRegistry.register(
     defineEventContract('platform.TenantCreated', '1.0.0', 'platform.tenant'),
@@ -58,6 +63,15 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     datasources: { db: { url: settings.databaseUrl } },
   });
   await prisma.$connect();
+  const relay = new OutboxRelay(
+    new PostgresOutboxAdapter(prisma),
+    new RabbitMqEventBusAdapter(rabbitUrl, {
+      exchange: integrationEventExchange,
+      deadLetterExchange: integrationEventDeadLetterExchange,
+      subscribers: [],
+    }, deliveryPolicy),
+    deliveryPolicy,
+  );
   const lifecycle = new PostgresTenantLifecycle(prisma, (transaction) => {
     const audit = new PostgresAuditWriter(transaction);
     return {
@@ -161,14 +175,17 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   class IdentityContextModule {}
 
   @Module({
-    providers: [{ provide: EventRegistry, useValue: eventRegistry }],
+    providers: [
+      { provide: EventRegistry, useValue: eventRegistry },
+      { provide: OutboxRelay, useValue: relay },
+    ],
   })
   class EventBusContextModule {}
 
   @Module({
     providers: [{
       provide: 'PRISMA_SHUTDOWN',
-      useValue: { onModuleDestroy: () => prisma.$disconnect() },
+      useValue: { async onModuleDestroy() { await relay.stop(); await prisma.$disconnect(); } },
     }],
   })
   class DatabaseLifecycleModule {}
@@ -228,7 +245,9 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       audit: authenticationAudit(prisma),
       fingerprintKey: settings.platformJwtSigningKey,
     });
+    app.enableShutdownHooks();
     await app.listen(Number(rawPort), '0.0.0.0');
+    relay.start();
     return app;
   } catch (error: unknown) {
     await prisma.$disconnect();

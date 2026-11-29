@@ -1,0 +1,698 @@
+2026-11-29T02:14:30.3248129-03:00
+
+> platform-core-foundation@0.1.0 test:postgres
+> powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-postgres-tests.ps1
+
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+ALTER TABLE
+CREATE SCHEMA
+CREATE TABLE
+ALTER TABLE
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+DO
+CREATE SCHEMA
+CREATE TABLE
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+DO
+CREATE FUNCTION
+psql:/tmp/migration.sql:12: NOTICE:  trigger "outbox_publisher_required" for relation "event_bus.outbox_entries" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+DO
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+GRANT
+GRANT
+REVOKE
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/Coding/sdd[39m
+
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +9ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:48 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC31 creates the requested user without exposing its password[33m 750[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +579ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:49 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC32 rejects case-only duplicates but permits the same email in another tenant[33m 793[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +788ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC34 denies non-admin and cross-tenant deactivation and preserves the active user[33m 720[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +713ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:50 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC38 retains the account and its existing audit history after deactivation[33m 463[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +459ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC39 and C40 issue bounded tokens and reject them after expiry[32m 260[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +257ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC42 rejects a token with only its signature changed[32m 256[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +258ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +194ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:51 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC50 resolves the tenant before looking up an account[32m 202[2mms[22m[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC28 C29 C61 and C62 audit successful and rejected refresh and logout without secrets[33m 408[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +409ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant identity clause evidence through HTTP[2m > [22mC56 rejects audit mutation using the application database role[32m 268[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +263ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:52 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC48 replaces tenant roles, rejects unauthorized and invalid requests, and honors If-Match[33m 640[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +639ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC49 rejects role assignment across tenants without changing the user[33m 625[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +619ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:53 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC64 permits each catalog role and rejects a role outside the catalog[33m 450[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +447ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mC72 denies platform authority assignment to self and another tenant user[33m 372[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +368ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:54 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role replacement through HTTP[2m > [22mrolls back role replacement when its audit write fails[33m 377[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +377ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:55 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role policy through HTTP[2m > [22mC63 applies the contract role matrix and authentication exceptions[33m 1704[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +1699ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:56 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mtenant role policy through HTTP[2m > [22mC69 denies the billing-only role every registered tenant operation except logout[33m 504[2mms[22m[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +501ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21788  - [39m29/11/2026, 02:14:57 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD no token: GET 401, HEAD 401, body length 0
+
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD invalid token: GET 401, HEAD 401, body length 0
+
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD billing manager: GET 403, HEAD 403, body length 0
+
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD other tenant admin: GET 403, HEAD 403, body length 0
+
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD own user: GET 200, HEAD 200, body length 0
+
+[90mstdout[2m | tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22m[2mimplicit HEAD authorization through HTTP[2m > [22m[2mapplies the GET authorization decisions to HEAD without a response body
+[22m[39mHEAD same tenant admin: GET 200, HEAD 200, body length 0
+
+ [32m✓[39m tests/e2e/identity/tenant-identity-clauses.test.ts[2m > [22mimplicit HEAD authorization through HTTP[2m > [22mapplies the GET authorization decisions to HEAD without a response body[33m 862[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +11ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +77ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mregisters only the platform event contract at application startup[32m 241[2mms[22m[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'missing token' without changing business state[33m 337[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +331ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:14:59 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'invalid token' without changing business state[32m 270[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +268ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'billing manager' without changing business state[33m 466[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +461ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:00 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'user' without changing business state[33m 450[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +447ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication authorization through HTTP[2m > [22mP9 denies 'governance officer' without changing business state[33m 446[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +443ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP1 accepts a registered event and stores its canonical envelope once[32m 266[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +261ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:01 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +285ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [31m×[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP2 denies an event whose tenant differs from the authenticated tenant[32m 284[2mms[22m[39m
+[31m   → expected 202 to be 403 // Object.is equality[39m
+[31m   → expected { …(3) } to match object { status: 403, …(2) }
+(2 matching properties omitted from actual)[39m
+[31m   → expected [ { …(4) } ] to deeply equal [][39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'unregistered event type' without an outbox entry[32m 268[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +264ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'unregistered version' without an outbox entry[32m 274[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +268ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP3 rejects 'extra envelope property' without an outbox entry[32m 254[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +252ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:02 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP4 rolls back acceptance when a real outbox constraint rejects the insert[33m 304[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +304ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP5 accepts concurrent identical requests only once[32m 290[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +285ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP5 replays the same request and conflicts on a changed body without another entry[32m 278[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +277ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:03 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP6 relays the canonical envelope only to the matching tenant after broker confirmation[33m 462[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +461ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +0ms[39m
+stderr | tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P7 republishes a pending entry once after application restart
+RabbitMQ connection error: Error
+
+stderr | tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P7 republishes a pending entry once after application restart
+Outbox relay failed: Error
+
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +288ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP7 republishes a pending entry once after application restart[33m 474[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +206ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP8 accepts a registered event with zero subscriptions[33m 304[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +274ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:04 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP9 allows tenant_admin to publish a registered event[32m 278[2mms[22m[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +292ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 24584  - [39m29/11/2026, 02:15:05 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/event-bus/publish-tenant-event.test.ts[2m > [22mevent publication acceptance through HTTP[2m > [22mP9 allows developer to publish a registered event[33m 468[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +13ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:06 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +10ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mcreates users only for an active tenant administrator and preserves idempotency[33m 833[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +650ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:07 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22missues tenant-bound session tokens usable for user creation and replays a sign-in[33m 535[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +524ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mbootstraps one administrator atomically and replays its idempotent request[33m 410[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +407ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mallows existing non-admins but denies bootstrap when an administrator already exists[33m 356[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +353ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:08 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +184ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrolls back bootstrap when its audit insert fails[32m 188[2mms[22m[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrejects sign-in without an explicit tenant[32m 54[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +53ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22msigns in with an explicit tenant and denies an unknown tenant and wrong password[33m 334[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +333ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mkeeps accounts with the same email in different tenants separate[33m 534[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +531ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:09 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrotates a refresh cookie and issues a new access token[32m 276[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +270ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mrevokes only the current session on logout[33m 390[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +387ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:10 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22mdeactivation denies every issued token and new sign-in[33m 563[2mms[22m[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +564ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 20116  - [39m29/11/2026, 02:15:11 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/identity/tenant-sessions.test.ts[2m > [22mtenant sessions through the real application[2m > [22maudits login, refresh, logout and failed attempts without secrets[33m 364[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +10ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mfails startup when DATABASE_URL is missing[32m 3[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mfails startup when PLATFORM_JWT_SIGNING_KEY is missing[32m 0[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +122ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +3ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22mtenant provisioning through the real application[2m > [22mrejects an unauthenticated createTenant request without persistence effects[32m 286[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mprovisions a tenant using a signed operator token[32m 99[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +92ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:12 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mpersists tenant creation with attributable audit[32m 114[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +119ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrolls back tenant and audit when the audit insert is rejected[32m 133[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +125ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a invalid signature without persistence effects[32m 71[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +62ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +63ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +61ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +2ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a expired token without persistence effects[32m 62[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a revoked session without persistence effects[32m 65[2mms[22m[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m[38;5;3m +68ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +2ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 42528  - [39m29/11/2026, 02:15:13 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +1ms[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a refresh token without persistence effects[32m 68[2mms[22m[39m
+ [32m✓[39m tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts[2m > [22msigned platform authority through the real application[2m > [22mrejects a non-operator token without persistence effects[32m 70[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22mrotates once, permits exact replay, and rejects reuse and revoked sessions[32m 87[2mms[22m[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mPlatformRootModule dependencies initialized[39m[38;5;3m +10ms[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mTenantContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mIdentityContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mEventBusContextModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDatabaseLifecycleModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 21080  - [39m29/11/2026, 02:15:15 [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +9ms[39m
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22mrolls back refresh and logout when the production audit writer fails[32m 71[2mms[22m[39m
+stderr | tests/integration/identity-access/session-rotation-atomic.test.ts > atomic tenant session lifecycle > audits a malformed sign-in body without recording its contents
+Outbox relay failed: PrismaClientKnownRequestError
+
+ [32m✓[39m tests/integration/identity-access/session-rotation-atomic.test.ts[2m > [22matomic tenant session lifecycle[2m > [22maudits a malformed sign-in body without recording its contents[32m 244[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mupgrades existing outbox rows and rejects blank publisher attribution[32m 204[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mupgrades an existing 001 audit database with 002 without losing records[32m 154[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mSC-015 rejects update and delete of an audit writer record[32m 73[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-001/002 tenant, identity, audit and configuration adapters stay in their owner schemas[32m 29[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-IDENTITY-001 production repository enforces uniqueness and fail-closed session status[32m 18[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-004 production child store replays exact identity and conflicts on changed fingerprint[32m 19[2mms[22m[39m
+ [32m✓[39m tests/integration/governance/production-adapters.test.ts[2m > [22mproduction PostgreSQL adapter gate evidence[2m > [22mG-PERSIST-004 production outbox and inbox preserve commit, dedupe and tenant scope[32m 20[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrejects an out-of-order broker delivery without applying a partial effect[32m 47[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mpublishes to independent tenant-bound subscriber queues with manual acknowledgements[32m 87[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22maccepts a valid publication with no subscribers and creates no discovery dependency[32m 15[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mdeduplicates duplicate broker delivery in an inbox-style effect[32m 23[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrecovers a connection and retains published durable messages[32m 46[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mfails startup policy without a missing or invalid value[32m 1[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mapplies bounded exponential backoff and rejects an exhausted retry policy[32m 1[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mRabbitMqEventBusAdapter preserves tenant routing and excludes a second tenant marker[32m 97[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mroutes persistent failures to a subscriber dead-letter queue[32m 46[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/rabbitmq.test.ts[2m > [22mreal RabbitMQ Event Bus evidence[2m > [22mrelays a committed outbox entry once and never publishes a rollback entry[32m 26[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mcoordinates Outbox and Inbox with duplicate-safe effects[32m 13[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mrejects cross-tenant routing and preserves pending obligations[32m 7[2mms[22m[39m
+ [32m✓[39m tests/integration/event-bus/delivery.test.ts[2m > [22mEvent Bus PostgreSQL delivery evidence[2m > [22mcreates no published outbox effect when the local transaction rolls back[32m 3[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mlogout revokes only the current session and leaves others active[32m 4[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mdeactivation revokes every session for the user[32m 2[2mms[22m[39m
+ [32m✓[39m tests/integration/identity-access/session-lifecycle.test.ts[2m > [22mauthentication session lifecycle[2m > [22mfails closed if status cannot be established and reactivation does not restore tokens[32m 3[2mms[22m[39m
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P2 denies an event whose tenant differs from the authenticated tenant
+AssertionError: expected 202 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 202
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:312:36
+    310|       const event = tenantCreatedEvent(randomUUID(), correlationId);
+    311|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    312|       expect.soft(response.status).toBe(403);
+       |                                    ^
+    313|       expect.soft(await response.json()).toMatchObject({
+    314|         status: 403, code: 'tenant_context_mismatch', correlationId,
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:67:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:307:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P2 denies an event whose tenant differs from the authenticated tenant
+AssertionError: expected { …(3) } to match object { status: 403, …(2) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "tenant_context_mismatch",
+-   "correlationId": "fe82f00c-fece-4a0c-aee4-e8c40213b0af",
+-   "status": 403,
++   "status": "accepted",
+  }
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:313:42
+    311|       const response = await publish(base, tenant.tenantId, tenant.tok…
+    312|       expect.soft(response.status).toBe(403);
+    313|       expect.soft(await response.json()).toMatchObject({
+       |                                          ^
+    314|         status: 403, code: 'tenant_context_mismatch', correlationId,
+    315|       });
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:67:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:307:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/e2e/event-bus/publish-tenant-event.test.ts > event publication acceptance through HTTP > P2 denies an event whose tenant differs from the authenticated tenant
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "event_id": "af6b4ac2-e45b-4277-ab09-fed3b7cd82c6",
++     "payload": {
++       "aggregate_id": "c7d413e1-9b7e-4d7c-a13f-539481f6206b",
++       "data": {
++         "name": "Event tenant",
++         "tenant_id": "c7d413e1-9b7e-4d7c-a13f-539481f6206b",
++       },
++       "event_id": "af6b4ac2-e45b-4277-ab09-fed3b7cd82c6",
++       "event_type": "platform.TenantCreated",
++       "metadata": {
++         "correlation_id": "fe82f00c-fece-4a0c-aee4-e8c40213b0af",
++       },
++       "schema_version": "1.0.0",
++       "source_module": "platform.tenant",
++       "tenant_id": "c7d413e1-9b7e-4d7c-a13f-539481f6206b",
++       "timestamp": "2026-11-29T05:15:01.973Z",
++     },
++     "publisher_module_id": "platform.tenant",
++     "tenant_id": "b087f0b9-202c-4605-8c93-5306e6fd9d51",
++   },
++ ]
+
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:316:67
+    314|         status: 403, code: 'tenant_context_mismatch', correlationId,
+    315|       });
+    316|       expect.soft(await outboxForEvent(database, event.event_id)).toEq…
+       |                                                                   ^
+    317|     });
+    318|   }, 90000);
+ ❯ withApplication tests/e2e/event-bus/publish-tenant-event.test.ts:67:5
+ ❯ tests/e2e/event-bus/publish-tenant-event.test.ts:307:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m84 passed[39m[22m[90m (85)[39m
+[2m   Start at [22m 02:14:46
+[2m   Duration [22m 31.00s[2m (transform 439ms, setup 0ms, collect 4.83s, tests 23.80s, environment 2ms, prepare 987ms)[22m
+
+Integration tests failed.
+No D:\Coding\sdd\scripts\run-postgres-tests.ps1:102 caractere:30
++   if ($LASTEXITCODE -ne 0) { throw 'Integration tests failed.' }
++                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Integration tests failed.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Integration tests failed.
+ 
+M1 exit code: 1

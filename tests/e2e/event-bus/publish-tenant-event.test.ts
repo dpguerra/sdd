@@ -1,10 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { createServer } from 'node:net';
+import { createConnection, createServer, Socket } from 'node:net';
+import amqp, { GetMessage } from 'amqplib';
 import jwt from 'jsonwebtoken';
 import { Client } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { bootstrap } from '../../../src/main';
 import { EventRegistry } from '../../../src/contexts/event-bus/application/event-registry';
+import { OutboxRelay } from '../../../src/contexts/event-bus/infrastructure/adapters/outbox-relay';
+import {
+  integrationEventExchange,
+  tenantEventRoutingKey,
+} from '../../../src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
 
 const databaseUrl = process.env.PHASE3_DATABASE_URL;
 const rabbitUrl = process.env.RABBITMQ_URL;
@@ -19,7 +25,10 @@ function headers(token?: string): Record<string, string> {
 }
 
 async function withApplication(
-  run: (base: string, database: Client, operator: string, app: Awaited<ReturnType<typeof bootstrap>>) => Promise<void>,
+  run: (
+    base: string, database: Client, operator: string, app: Awaited<ReturnType<typeof bootstrap>>,
+    restart: () => Promise<Awaited<ReturnType<typeof bootstrap>>>,
+  ) => Promise<void>,
 ): Promise<void> {
   const key = process.env.PLATFORM_JWT_SIGNING_KEY;
   if (!databaseUrl || !rabbitUrl || !key) throw new TypeError('Disposable services and signing key are required.');
@@ -48,7 +57,14 @@ async function withApplication(
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     process.env.PORT = String(address.port);
     app = await bootstrap();
-    await run(`http://127.0.0.1:${address.port}/v1`, database, operator, app);
+    const restart = async (): Promise<Awaited<ReturnType<typeof bootstrap>>> => {
+      if (app === undefined) throw new TypeError('Application is not running.');
+      await app.close();
+      app = undefined;
+      app = await bootstrap();
+      return app;
+    };
+    await run(`http://127.0.0.1:${address.port}/v1`, database, operator, app, restart);
   } finally {
     if (app !== undefined) await app.close();
     if (oldPort === undefined) delete process.env.PORT;
@@ -194,6 +210,81 @@ async function outboxForEvent(database: Client, eventId: unknown): Promise<unkno
   )).rows;
 }
 
+async function waitFor(
+  predicate: () => Promise<boolean> | boolean, description: string,
+): Promise<void> {
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    if (await predicate()) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new TypeError(`Timed out waiting for ${description}.`);
+}
+
+async function confirmProxy(url: string): Promise<{
+  url: string;
+  hold: () => void;
+  release: () => void;
+  heldCount: () => number;
+  close: () => Promise<void>;
+}> {
+  const target = new URL(url);
+  const remoteHost = target.hostname;
+  const remotePort = Number(target.port || '5672');
+  const sockets = new Set<Socket>();
+  const held: Array<{ socket: Socket; frame: Buffer }> = [];
+  let holding = false;
+  const proxy = createServer((client) => {
+    const remote = createConnection({ host: remoteHost, port: remotePort });
+    sockets.add(client);
+    sockets.add(remote);
+    client.on('close', () => sockets.delete(client));
+    remote.on('close', () => sockets.delete(remote));
+    client.on('error', (error) => console.error('Test proxy client failed:', error.message));
+    remote.on('error', (error) => console.error('Test proxy broker failed:', error.message));
+    client.pipe(remote);
+    let buffer = Buffer.alloc(0);
+    remote.on('data', (chunk: Buffer) => {
+      buffer = Buffer.concat([buffer, chunk]);
+      while (buffer.length >= 7) {
+        const length = buffer.readUInt32BE(3) + 8;
+        if (buffer.length < length) break;
+        const frame = buffer.subarray(0, length);
+        buffer = buffer.subarray(length);
+        if (holding && frame[0] === 1 && length >= 12 &&
+            frame.readUInt16BE(7) === 60 && frame.readUInt16BE(9) === 80) {
+          held.push({ socket: client, frame: Buffer.from(frame) });
+        } else {
+          client.write(frame);
+        }
+      }
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    proxy.once('error', reject);
+    proxy.listen(0, '127.0.0.1', resolve);
+  });
+  const address = proxy.address();
+  if (address === null || typeof address === 'string') throw new TypeError('Proxy port unavailable.');
+  target.hostname = '127.0.0.1';
+  target.port = String(address.port);
+  const release = (): void => {
+    holding = false;
+    for (const item of held.splice(0)) item.socket.write(item.frame);
+  };
+  return {
+    url: target.toString(),
+    hold: () => { holding = true; },
+    release,
+    heldCount: () => held.length,
+    close: async () => {
+      release();
+      for (const socket of sockets) socket.destroy();
+      await new Promise<void>((resolve, reject) => proxy.close((error) => error ? reject(error) : resolve()));
+    },
+  };
+}
+
 describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance through HTTP', () => {
   it('P1 accepts a registered event and stores its canonical envelope once', async () => {
     await withApplication(async (base, database, operator) => {
@@ -308,6 +399,133 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance throug
       expect.soft(await changed.json()).toMatchObject({ status: 409, code: expect.any(String), correlationId });
       expect.soft(await outboxForEvent(database, event.event_id)).toHaveLength(1);
     });
+  }, 90000);
+
+  it('P6 relays the canonical envelope only to the matching tenant after broker confirmation', async () => {
+    if (!rabbitUrl) throw new TypeError('RabbitMQ URL is required.');
+    const proxy = await confirmProxy(rabbitUrl);
+    const priorUrl = process.env.RABBITMQ_URL;
+    process.env.RABBITMQ_URL = proxy.url;
+    try {
+      await withApplication(async (base, database, operator) => {
+        const tenant = await createTenantAndAdmin(base, operator);
+        const connection = await amqp.connect(rabbitUrl);
+        const channel = await connection.createChannel();
+        try {
+          await channel.assertExchange(integrationEventExchange, 'topic', { durable: true });
+          const own = await channel.assertQueue('', { exclusive: true, autoDelete: true });
+          const other = await channel.assertQueue('', { exclusive: true, autoDelete: true });
+          await channel.bindQueue(own.queue, integrationEventExchange, tenantEventRoutingKey(tenant.tenantId, 'platform.TenantCreated'));
+          await channel.bindQueue(other.queue, integrationEventExchange, tenantEventRoutingKey(randomUUID(), 'platform.TenantCreated'));
+          await waitFor(async () => {
+            const result = await database.query<{ pending: string }>(
+              "SELECT count(*)::text AS pending FROM event_bus.outbox_entries WHERE status = 'pending'",
+            );
+            return result.rows[0]?.pending === '0';
+          }, 'prior outbox entries to drain');
+          proxy.hold();
+          const correlationId = randomUUID();
+          const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+          const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+          expect(response.status).toBe(202);
+          const messages: GetMessage[] = [];
+          await waitFor(async () => {
+            const message = await channel.get(own.queue, { noAck: true });
+            if (message !== false) messages.push(message);
+            return messages.length > 0 && proxy.heldCount() > 0;
+          }, 'broker delivery and withheld publisher confirmation');
+          const message = messages[0];
+          if (message === undefined) throw new TypeError('Broker message is missing.');
+          expect.soft(messages).toHaveLength(1);
+          expect.soft(JSON.parse(message.content.toString())).toEqual(event);
+          const beforeConfirmation = await database.query<{ status: string; published_at: Date | null }>(
+            'SELECT status, published_at FROM event_bus.outbox_entries WHERE event_id = $1', [event.event_id],
+          );
+          expect.soft(beforeConfirmation.rows).toEqual([{ status: 'pending', published_at: null }]);
+          expect.soft(await channel.get(other.queue, { noAck: true })).toBe(false);
+          const confirmationReleasedAt = new Date();
+          proxy.release();
+          await waitFor(async () => {
+            const result = await database.query<{ status: string; published_at: Date | null }>(
+              'SELECT status, published_at FROM event_bus.outbox_entries WHERE event_id = $1', [event.event_id],
+            );
+            const row = result.rows[0];
+            return row?.status === 'published' && row.published_at !== null &&
+              row.published_at.getTime() >= confirmationReleasedAt.getTime();
+          }, 'outbox publication after confirmation');
+          await new Promise((resolve) => setTimeout(resolve, 100));
+          expect.soft(await channel.get(own.queue, { noAck: true })).toBe(false);
+          expect.soft(await channel.get(other.queue, { noAck: true })).toBe(false);
+        } finally {
+          proxy.release();
+          await channel.close();
+          await connection.close();
+        }
+      });
+    } finally {
+      if (priorUrl === undefined) delete process.env.RABBITMQ_URL;
+      else process.env.RABBITMQ_URL = priorUrl;
+      await proxy.close();
+    }
+  }, 90000);
+
+  it('P7 republishes a pending entry once after application restart', async () => {
+    if (!rabbitUrl) throw new TypeError('RabbitMQ URL is required.');
+    const proxy = await confirmProxy(rabbitUrl);
+    const priorUrl = process.env.RABBITMQ_URL;
+    let proxyClosed = false;
+    process.env.RABBITMQ_URL = proxy.url;
+    try {
+      await withApplication(async (base, database, operator, app, restart) => {
+      const tenant = await createTenantAndAdmin(base, operator);
+      const connection = await amqp.connect(rabbitUrl);
+      const channel = await connection.createChannel();
+      try {
+        await channel.assertExchange(integrationEventExchange, 'topic', { durable: true });
+        const queue = await channel.assertQueue('', { exclusive: true, autoDelete: true });
+        await channel.bindQueue(queue.queue, integrationEventExchange, tenantEventRoutingKey(tenant.tenantId, 'platform.TenantCreated'));
+        await proxy.close();
+        proxyClosed = true;
+        const correlationId = randomUUID();
+        const event = tenantCreatedEvent(tenant.tenantId, correlationId);
+        const response = await publish(base, tenant.tenantId, tenant.token, event, correlationId, randomUUID());
+        expect(response.status).toBe(202);
+        const pending = await database.query<{ status: string }>(
+          'SELECT status FROM event_bus.outbox_entries WHERE event_id = $1', [event.event_id],
+        );
+        expect(pending.rows).toEqual([{ status: 'pending' }]);
+        expect(await channel.get(queue.queue, { noAck: true })).toBe(false);
+        await app.get(OutboxRelay).stop();
+        process.env.RABBITMQ_URL = rabbitUrl;
+        await restart();
+        const messages: GetMessage[] = [];
+        await waitFor(async () => {
+          const message = await channel.get(queue.queue, { noAck: true });
+          if (message !== false) messages.push(message);
+          return messages.length > 0;
+        }, 'recovered broker delivery');
+        const message = messages[0];
+        if (message === undefined) throw new TypeError('Recovered broker message is missing.');
+        expect.soft(messages).toHaveLength(1);
+        expect.soft(JSON.parse(message.content.toString())).toEqual(event);
+        await waitFor(async () => {
+          const result = await database.query<{ status: string }>(
+            'SELECT status FROM event_bus.outbox_entries WHERE event_id = $1', [event.event_id],
+          );
+          return result.rows[0]?.status === 'published';
+        }, 'recovered outbox publication');
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect.soft(await channel.get(queue.queue, { noAck: true })).toBe(false);
+      } finally {
+        await channel.close();
+        await connection.close();
+      }
+      });
+    } finally {
+      if (priorUrl === undefined) delete process.env.RABBITMQ_URL;
+      else process.env.RABBITMQ_URL = priorUrl;
+      if (!proxyClosed) await proxy.close();
+    }
   }, 90000);
 
   it('P8 accepts a registered event with zero subscriptions', async () => {

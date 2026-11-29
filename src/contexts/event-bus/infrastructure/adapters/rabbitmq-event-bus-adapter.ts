@@ -1,4 +1,5 @@
 import amqp, { ConfirmChannel, ChannelModel } from 'amqplib';
+import { createHash } from 'node:crypto';
 import { ValidationError } from '../../../../shared/application/errors/error-hierarchy';
 import {
   EventBusPort,
@@ -6,6 +7,14 @@ import {
   PublishResult,
 } from '../../application/ports/event-bus';
 import { EventDeliveryPolicy } from '../../application/delivery-policy';
+
+export const integrationEventExchange = 'platform.integration-events';
+export const integrationEventDeadLetterExchange = 'platform.integration-events.dead-letter';
+
+export function tenantEventRoutingKey(tenantId: string, eventType: string): string {
+  const tenantKey = createHash('sha256').update(tenantId).digest('hex');
+  return `tenant.${tenantKey}.${eventType}`;
+}
 
 export interface RabbitMqTopology {
   readonly exchange: string;
@@ -48,7 +57,24 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
         ? lastError
         : new ValidationError('RabbitMQ connection retry exhausted.');
     }
-    this.channel = await this.connection.createConfirmChannel();
+    const connection = this.connection;
+    connection.on('error', (error: Error) => {
+      console.error('RabbitMQ connection error:', error.name);
+    });
+    connection.on('close', () => {
+      if (this.connection === connection) {
+        this.connection = null;
+        this.channel = null;
+      }
+    });
+    this.channel = await connection.createConfirmChannel();
+    const channel = this.channel;
+    channel.on('error', (error: Error) => {
+      console.error('RabbitMQ channel error:', error.name);
+    });
+    channel.on('close', () => {
+      if (this.channel === channel) this.channel = null;
+    });
     await this.channel.assertExchange(this.topology.exchange, 'topic', {
       durable: true,
     });
@@ -72,6 +98,11 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
         this.topology.exchange,
         subscription.eventType,
       );
+      await this.channel.bindQueue(
+        queue,
+        this.topology.exchange,
+        tenantEventRoutingKey(subscription.tenantId, subscription.eventType),
+      );
       await this.channel.assertQueue(deadLetterQueue, {
         durable: true,
         expires: this.policy.deadLetterRetentionMs,
@@ -85,6 +116,28 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
   }
 
   async publish(event: unknown): Promise<PublishResult> {
+    if (
+      typeof event === 'object' &&
+      event !== null &&
+      'event_type' in event && typeof event.event_type === 'string' &&
+      'tenant_id' in event && typeof event.tenant_id === 'string' && event.tenant_id.trim() &&
+      'event_id' in event && typeof event.event_id === 'string' &&
+      'metadata' in event && typeof event.metadata === 'object' && event.metadata !== null &&
+      'correlation_id' in event.metadata && typeof event.metadata.correlation_id === 'string'
+    ) {
+      if (!this.channel) throw new ValidationError('RabbitMQ is not connected.');
+      const eventId = event.event_id;
+      const tenantId = event.tenant_id;
+      const correlationId = event.metadata.correlation_id;
+      this.channel.publish(
+        this.topology.exchange,
+        tenantEventRoutingKey(tenantId, event.event_type),
+        Buffer.from(JSON.stringify(event)),
+        { persistent: true, correlationId, headers: { tenantId } },
+      );
+      await this.channel.waitForConfirms();
+      return { outcome: 'accepted', eventId, tenantId, correlationId };
+    }
     if (
       typeof event !== 'object' ||
       event === null ||
@@ -126,6 +179,11 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
       this.topology.exchange,
       subscription.eventType,
     );
+    await this.channel.bindQueue(
+      queue,
+      this.topology.exchange,
+      tenantEventRoutingKey(subscription.tenantId, subscription.eventType),
+    );
     return 'registered';
   }
 
@@ -137,7 +195,18 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
   }
 
   async close(): Promise<void> {
-    await this.channel?.close();
-    await this.connection?.close();
+    const channel = this.channel;
+    const connection = this.connection;
+    this.channel = null;
+    this.connection = null;
+    try {
+      await channel?.close();
+    } finally {
+      await connection?.close();
+    }
+  }
+
+  isConnected(): boolean {
+    return this.connection !== null && this.channel !== null;
   }
 }
