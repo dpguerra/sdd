@@ -66,6 +66,7 @@ try {
     'migrations/identity/002-bootstrap-records.sql',
     'migrations/identity/003-user-creation-records.sql',
     'migrations/identity/004-session-creation-records.sql',
+    'migrations/identity/005-session-lifecycle.sql',
     'migrations/audit/001-audit-boundary.sql',
     'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',
@@ -91,6 +92,7 @@ try {
     tests/e2e/identity/tenant-sessions.test.ts `
     tests/integration/tenant/phase3-postgres.test.ts `
     tests/integration/identity-access/session-lifecycle.test.ts `
+    tests/integration/identity-access/session-rotation-atomic.test.ts `
     tests/integration/event-bus/delivery.test.ts `
     tests/integration/governance/module-data-boundary-isolation.test.ts `
     tests/integration/governance/production-adapters.test.ts `

@@ -30,6 +30,7 @@ export interface AuthenticationSessionStore {
     readonly issuedAt: number;
     readonly idempotencyKey: string;
     readonly fingerprint: string;
+    readonly correlationId?: string;
   }): Promise<
     | { readonly outcome: 'created'; readonly sessionId: string; readonly issuedAt: number; readonly roles: readonly string[] }
     | { readonly outcome: 'invalid_credentials' }
@@ -44,6 +45,7 @@ export interface TenantTokenIssuerPort {
     readonly sessionId: string;
     readonly issuedAt: number;
     readonly roles: readonly string[];
+    readonly generation?: number;
   }): { readonly accessToken: string; readonly refreshToken: string };
 }
 
@@ -55,6 +57,7 @@ export async function authenticateUser(
     readonly sessionId: string;
     readonly idempotencyKey: string;
     readonly fingerprint: string;
+    readonly correlationId?: string;
   },
   dependencies: {
     readonly tenantIsActive: (tenantId: string) => Promise<boolean>;
@@ -87,6 +90,7 @@ export async function authenticateUser(
     issuedAt: Math.floor(dependencies.clock.now().getTime() / 1000),
     idempotencyKey: input.idempotencyKey,
     fingerprint: input.fingerprint,
+    ...(input.correlationId === undefined ? {} : { correlationId: input.correlationId }),
   });
   if (session.outcome === 'invalid_credentials') {
     throw new AuthenticationError('Sign-in credentials are invalid.');

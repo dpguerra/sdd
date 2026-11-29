@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Module, Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import {
   FastifyAdapter,
   NestFastifyApplication,
@@ -26,6 +26,7 @@ import { registerTenantRoutes } from './channels/rest/tenant-routes';
 import { registerBootstrapAdministratorRoute } from './channels/rest/bootstrap-administrator-route';
 import { registerTenantUserRoutes } from './channels/rest/tenant-user-routes';
 import { registerTenantSessionRoutes } from './channels/rest/tenant-session-routes';
+import { AuthenticationAuditEffects } from './contexts/identity-access/application/session-lifecycle';
 
 @Module({})
 class PlatformRootModule {}
@@ -66,12 +67,30 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     };
   });
   const repository = new PostgresTenantRepository(prisma);
-  const sessions = new PostgresSessionStatus(prisma);
+  const authenticationAudit = (connection: PrismaClient | Prisma.TransactionClient): AuthenticationAuditEffects => {
+    const audit = new PostgresAuditWriter(connection);
+    return {
+      async recordAuthentication(event) {
+        await audit.append({
+          eventId: randomUUID(), occurredAt: event.occurredAt,
+          actorType: event.principalId === null ? 'anonymous' : 'user',
+          actorId: event.principalId ?? 'anonymous',
+          action: `authentication.${event.action}.${event.outcome}`,
+          targetType: 'session', targetId: event.sessionId ?? 'unknown',
+          correlationId: event.correlationId,
+          scope: event.tenantId === null ? { kind: 'platform' } : { kind: 'tenant', tenantId: event.tenantId },
+          outcome: event.outcome,
+          reason: event.outcome === 'denied' ? 'authentication_denied' : null,
+        });
+      },
+    };
+  };
+  const sessions = new PostgresSessionStatus(prisma, authenticationAudit);
   const tokens = new PlatformTokenVerifier(settings.platformJwtSigningKey);
   const identityRepository = new PostgresIdentityRepository(prisma);
   const tenantTokens = new TenantTokenVerifier(tenantSigningKey(settings.platformJwtSigningKey), prisma);
   const tenantTokenIssuer = new TenantTokenIssuer(tenantSigningKey(settings.platformJwtSigningKey));
-  const authenticationSessions = new PostgresAuthenticationSession(prisma);
+  const authenticationSessions = new PostgresAuthenticationSession(prisma, authenticationAudit);
   const identityBootstrap = new PostgresIdentityBootstrap(prisma, (transaction) => {
     const audit = new PostgresAuditWriter(transaction);
     return {
@@ -148,6 +167,7 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
     });
     registerTenantUserRoutes(app, {
       repository: identityRepository,
+      lifecycle: identityRepository,
       sessions,
       tokens: tenantTokens,
       fingerprintKey: settings.platformJwtSigningKey,
@@ -160,6 +180,11 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       repository: identityRepository,
       sessions: authenticationSessions,
       tokens: tenantTokenIssuer,
+      refreshVerifier: tenantTokens,
+      refreshSessions: authenticationSessions,
+      accessVerifier: tenantTokens,
+      revoker: sessions,
+      audit: authenticationAudit(prisma),
       fingerprintKey: settings.platformJwtSigningKey,
     });
     await app.listen(Number(rawPort), '0.0.0.0');

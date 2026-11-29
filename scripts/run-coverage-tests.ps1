@@ -57,6 +57,7 @@ try {
     'migrations/identity/002-bootstrap-records.sql',
     'migrations/identity/003-user-creation-records.sql',
     'migrations/identity/004-session-creation-records.sql',
+    'migrations/identity/005-session-lifecycle.sql',
     'migrations/audit/001-audit-boundary.sql',
     'migrations/audit/002-audit-retention.sql',
     'migrations/configuration/001-configuration-boundary.sql',

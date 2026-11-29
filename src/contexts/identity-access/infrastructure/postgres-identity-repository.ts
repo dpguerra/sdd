@@ -5,9 +5,68 @@ import {
   UserCreationOptions,
 } from '../application/ports/identity-repository';
 import { RoleAssignment, TenantUser } from '../domain/user-role';
+import { TenantUserLifecyclePort, TenantUserView } from '../application/ports/tenant-user-lifecycle';
 
-export class PostgresIdentityRepository implements IdentityRepository {
+export class PostgresIdentityRepository implements IdentityRepository, TenantUserLifecyclePort {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async read(tenantId: string, userId: string): Promise<TenantUserView | null> {
+    const rows = await this.prisma.$queryRaw<Array<{
+      id: string; tenant_id: string; email: string; display_name: string;
+      status: 'active' | 'deactivated'; created_at: Date; last_login_at: Date | null;
+      version: number; roles: string[];
+    }>>(Prisma.sql`
+      SELECT u.id, u.tenant_id, u.email, u.display_name, u.status, u.created_at,
+             u.last_login_at, u.version,
+             ARRAY(SELECT r.role_id FROM identity.user_roles r
+                   WHERE r.tenant_id = u.tenant_id AND r.user_id = u.id ORDER BY r.role_id) AS roles
+      FROM identity.users u WHERE u.tenant_id = ${tenantId} AND u.id = ${userId}
+    `);
+    const row = rows[0];
+    if (row === undefined) return null;
+    return {
+      id: row.id, tenantId: row.tenant_id, email: row.email,
+      displayName: row.display_name, roles: row.roles, status: row.status,
+      createdAt: row.created_at.toISOString(), lastLoginAt: row.last_login_at?.toISOString() ?? null,
+      version: row.version,
+    };
+  }
+
+  async deactivate(input: Parameters<TenantUserLifecyclePort['deactivate']>[0]): ReturnType<TenantUserLifecyclePort['deactivate']> {
+    return this.prisma.$transaction(async (tx) => {
+      const users = await tx.$queryRaw<Array<{
+        id: string; tenant_id: string; email: string; display_name: string;
+        created_at: Date; last_login_at: Date | null; version: number;
+      }>>(Prisma.sql`
+        SELECT u.id, u.tenant_id, u.email, u.display_name, u.created_at, u.last_login_at, u.version
+        FROM tenant.tenants t JOIN identity.users u ON u.tenant_id = t.id
+        WHERE t.id = ${input.tenantId} AND u.id = ${input.userId}
+        FOR UPDATE OF t, u
+      `);
+      const user = users[0];
+      if (user === undefined) return { outcome: 'not_found' } as const;
+      if (user.version !== input.expectedVersion) return { outcome: 'precondition_failed' } as const;
+      await tx.$executeRaw(Prisma.sql`
+        UPDATE identity.users SET status = 'deactivated', deactivated_at = ${input.now}::timestamptz,
+          updated_at = ${input.now}::timestamptz, version = version + 1
+        WHERE tenant_id = ${input.tenantId} AND id = ${input.userId}
+      `);
+      await tx.$executeRaw(Prisma.sql`
+        UPDATE identity.session_status SET status = 'revoked'
+        WHERE principal_id = ${input.userId} AND status = 'active'
+      `);
+      const roleRows = await tx.$queryRaw<Array<{ role_id: string }>>(Prisma.sql`
+        SELECT role_id FROM identity.user_roles
+        WHERE tenant_id = ${input.tenantId} AND user_id = ${input.userId} ORDER BY role_id
+      `);
+      return { outcome: 'updated', user: {
+        id: user.id, tenantId: user.tenant_id, email: user.email,
+        displayName: user.display_name, status: 'deactivated',
+        roles: roleRows.map((row) => row.role_id), createdAt: user.created_at.toISOString(),
+        lastLoginAt: user.last_login_at?.toISOString() ?? null, version: user.version + 1,
+      } } as const;
+    });
+  }
 
   async createTenantUser(
     tenantId: string,

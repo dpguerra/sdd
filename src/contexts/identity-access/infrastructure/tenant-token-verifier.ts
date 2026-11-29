@@ -7,6 +7,7 @@ import {
 } from '../../../shared/application/errors/error-hierarchy';
 import { TenantTokenPrincipal, TenantTokenVerifierPort } from '../application/ports/tenant-token-verifier';
 import { TenantTokenIssuerPort } from '../application/authenticate-user';
+import { RefreshClaims, RefreshTokenVerifierPort } from '../application/session-lifecycle';
 
 export function tenantSigningKey(platformKey: string): string {
   if (platformKey.length < 32) throw new ValidationError('Token signing key is invalid.');
@@ -21,7 +22,7 @@ export class TenantTokenIssuer implements TenantTokenIssuerPort {
   issue(input: Parameters<TenantTokenIssuerPort['issue']>[0]): ReturnType<TenantTokenIssuerPort['issue']> {
     const claims = {
       sub: input.userId, tenant: input.tenantId, sessionId: input.sessionId,
-      scope: 'tenant', iat: input.issuedAt,
+      scope: 'tenant', iat: input.issuedAt, generation: input.generation ?? 0,
     };
     return {
       accessToken: jwt.sign(
@@ -36,12 +37,35 @@ export class TenantTokenIssuer implements TenantTokenIssuerPort {
   }
 }
 
-export class TenantTokenVerifier implements TenantTokenVerifierPort {
+export class TenantTokenVerifier implements TenantTokenVerifierPort, RefreshTokenVerifierPort {
   constructor(
     private readonly signingKey: string,
     private readonly prisma: PrismaClient,
   ) {
     if (signingKey.length < 32) throw new ValidationError('Tenant token verification key is invalid.');
+  }
+
+  verifyRefresh(token: string): RefreshClaims {
+    let claims: jwt.JwtPayload | string;
+    try {
+      claims = jwt.verify(token, this.signingKey, { algorithms: ['HS256'] });
+    } catch (error: unknown) {
+      if (error instanceof jwt.JsonWebTokenError) throw new AuthenticationError('The refresh token is invalid.');
+      throw error;
+    }
+    if (
+      typeof claims === 'string' || typeof claims.exp !== 'number' ||
+      typeof claims.sub !== 'string' || !claims.sub.trim() ||
+      typeof claims.sessionId !== 'string' || !claims.sessionId.trim() ||
+      typeof claims.tenant !== 'string' || !claims.tenant.trim() ||
+      claims.scope !== 'tenant' || claims.tokenType !== 'refresh' ||
+      (claims.generation !== undefined &&
+        (!Number.isSafeInteger(claims.generation) || claims.generation < 0))
+    ) throw new AuthenticationError('The refresh token is invalid.');
+    return {
+      principalId: claims.sub, tenantId: claims.tenant,
+      sessionId: claims.sessionId, generation: claims.generation ?? 0,
+    };
   }
 
   async verify(authorization: string | undefined): Promise<TenantTokenPrincipal> {
