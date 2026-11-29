@@ -27,6 +27,7 @@ import { registerBootstrapAdministratorRoute } from './channels/rest/bootstrap-a
 import { registerTenantUserRoutes } from './channels/rest/tenant-user-routes';
 import { registerTenantSessionRoutes } from './channels/rest/tenant-session-routes';
 import { AuthenticationAuditEffects } from './contexts/identity-access/application/session-lifecycle';
+import { RoleReplacementAuditEffects } from './contexts/identity-access/application/ports/identity-repository';
 
 @Module({})
 class PlatformRootModule {}
@@ -87,7 +88,24 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
   };
   const sessions = new PostgresSessionStatus(prisma, authenticationAudit);
   const tokens = new PlatformTokenVerifier(settings.platformJwtSigningKey);
-  const identityRepository = new PostgresIdentityRepository(prisma);
+  const roleAudit = (connection: PrismaClient | Prisma.TransactionClient): RoleReplacementAuditEffects => {
+    const audit = new PostgresAuditWriter(connection);
+    return {
+      async recordRoleReplacement(event) {
+        await audit.append({
+          eventId: randomUUID(), occurredAt: event.occurredAt,
+          actorType: event.actorId === null ? 'anonymous' : 'user',
+          actorId: event.actorId ?? 'anonymous',
+          action: `identity.role.replace.${event.outcome}`,
+          targetType: 'user', targetId: event.targetId,
+          correlationId: event.correlationId,
+          scope: event.tenantId === null ? { kind: 'platform' } : { kind: 'tenant', tenantId: event.tenantId },
+          outcome: event.outcome, reason: event.reason,
+        });
+      },
+    };
+  };
+  const identityRepository = new PostgresIdentityRepository(prisma, roleAudit);
   const tenantTokens = new TenantTokenVerifier(tenantSigningKey(settings.platformJwtSigningKey), prisma);
   const tenantTokenIssuer = new TenantTokenIssuer(tenantSigningKey(settings.platformJwtSigningKey));
   const authenticationSessions = new PostgresAuthenticationSession(prisma, authenticationAudit);
@@ -171,6 +189,7 @@ export async function bootstrap(): Promise<NestFastifyApplication> {
       sessions,
       tokens: tenantTokens,
       fingerprintKey: settings.platformJwtSigningKey,
+      roleAudit: roleAudit(prisma),
     });
     registerTenantSessionRoutes(app, {
       tenantIsActive: async (tenantId) => {

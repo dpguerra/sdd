@@ -2,13 +2,20 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import {
   IdentityCreateResult,
   IdentityRepository,
+  RoleReplacementAuditEffects,
+  RoleReplacementOptions,
+  RoleReplacementResult,
   UserCreationOptions,
 } from '../application/ports/identity-repository';
 import { RoleAssignment, TenantUser } from '../domain/user-role';
 import { TenantUserLifecyclePort, TenantUserView } from '../application/ports/tenant-user-lifecycle';
+import { InfrastructureError } from '../../../shared/application/errors/error-hierarchy';
 
 export class PostgresIdentityRepository implements IdentityRepository, TenantUserLifecyclePort {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly roleAuditForTransaction?: (tx: Prisma.TransactionClient) => RoleReplacementAuditEffects,
+  ) {}
 
   async read(tenantId: string, userId: string): Promise<TenantUserView | null> {
     const rows = await this.prisma.$queryRaw<Array<{
@@ -209,28 +216,61 @@ export class PostgresIdentityRepository implements IdentityRepository, TenantUse
     tenantId: string,
     userId: string,
     assignments: readonly RoleAssignment[],
-  ): Promise<'updated' | 'conflict'> {
-    try {
-      await this.prisma.$transaction(async (tx) => {
+    options: RoleReplacementOptions,
+  ): Promise<RoleReplacementResult> {
+    if (this.roleAuditForTransaction === undefined) {
+      throw new InfrastructureError('Role replacement audit is not configured.');
+    }
+    const auditForTransaction = this.roleAuditForTransaction;
+    return this.prisma.$transaction(async (tx) => {
+      const tenants = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
+        SELECT status FROM tenant.tenants WHERE id = ${tenantId} FOR UPDATE
+      `);
+      if (tenants[0]?.status !== 'active') return 'authorization_denied';
+      const users = await tx.$queryRaw<Array<{ id: string; status: string; version: number }>>(Prisma.sql`
+        SELECT id, status, version FROM identity.users
+        WHERE tenant_id = ${tenantId} AND id IN (${userId}, ${options.actorId})
+        ORDER BY id FOR UPDATE
+      `);
+      const actor = users.find((user) => user.id === options.actorId);
+      const sessions = await tx.$queryRaw<Array<{ status: string }>>(Prisma.sql`
+        SELECT status FROM identity.session_status
+        WHERE session_id = ${options.sessionId} AND principal_id = ${options.actorId} FOR UPDATE
+      `);
+      const adminRoles = await tx.$queryRaw<Array<{ role_id: string }>>(Prisma.sql`
+        SELECT role_id FROM identity.user_roles
+        WHERE tenant_id = ${tenantId} AND user_id = ${options.actorId} AND role_id = 'tenant_admin'
+      `);
+      if (actor?.status !== 'active' || sessions[0]?.status !== 'active' || adminRoles.length === 0) {
+        return 'authorization_denied';
+      }
+      const target = users.find((user) => user.id === userId);
+      if (target === undefined) return 'not_found';
+      if (target.version !== options.expectedVersion) return 'precondition_failed';
+      if (assignments.some((assignment) =>
+        assignment.tenantId !== tenantId || assignment.userId !== userId || assignment.assignedBy !== options.actorId
+      )) return 'conflict';
+      await tx.$executeRaw(Prisma.sql`
+        DELETE FROM identity.user_roles WHERE tenant_id = ${tenantId} AND user_id = ${userId}
+      `);
+      for (const assignment of assignments) {
         await tx.$executeRaw(Prisma.sql`
-          DELETE FROM identity.user_roles
-          WHERE tenant_id = ${tenantId} AND user_id = ${userId}
+          INSERT INTO identity.user_roles (user_id, role_id, tenant_id, assigned_at, assigned_by)
+          VALUES (${assignment.userId}, ${assignment.roleId}, ${assignment.tenantId},
+                  ${assignment.assignedAt}::timestamptz, ${assignment.assignedBy})
         `);
-        for (const assignment of assignments) {
-          await tx.$executeRaw(Prisma.sql`
-            INSERT INTO identity.user_roles (
-              user_id, role_id, tenant_id, assigned_at, assigned_by
-            ) VALUES (
-              ${assignment.userId}, ${assignment.roleId}, ${assignment.tenantId},
-              ${assignment.assignedAt}::timestamptz, ${assignment.assignedBy}
-            )
-          `);
-        }
+      }
+      await tx.$executeRaw(Prisma.sql`
+        UPDATE identity.users SET version = version + 1, updated_at = ${options.occurredAt}::timestamptz
+        WHERE tenant_id = ${tenantId} AND id = ${userId}
+      `);
+      await auditForTransaction(tx).recordRoleReplacement({
+        tenantId, actorId: options.actorId, targetId: userId,
+        correlationId: options.correlationId, occurredAt: options.occurredAt,
+        outcome: 'accepted', reason: null,
       });
       return 'updated';
-    } catch {
-      return 'conflict';
-    }
+    });
   }
 
   async saveUser(

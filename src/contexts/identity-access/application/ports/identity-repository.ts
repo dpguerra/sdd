@@ -13,6 +13,35 @@ export interface UserCreationOptions {
   };
 }
 
+export interface RoleReplacementOptions {
+  readonly expectedVersion: number;
+  readonly actorId: string;
+  readonly sessionId: string;
+  readonly correlationId: string;
+  readonly occurredAt: string;
+}
+
+export interface RoleReplacementAuditEvent {
+  readonly tenantId: string | null;
+  readonly actorId: string | null;
+  readonly targetId: string;
+  readonly correlationId: string;
+  readonly occurredAt: string;
+  readonly outcome: 'accepted' | 'denied';
+  readonly reason: string | null;
+}
+
+export interface RoleReplacementAuditEffects {
+  recordRoleReplacement(event: RoleReplacementAuditEvent): Promise<void>;
+}
+
+export type RoleReplacementResult =
+  | 'updated'
+  | 'conflict'
+  | 'not_found'
+  | 'precondition_failed'
+  | 'authorization_denied';
+
 export interface IdentityRepository {
   createTenantUser(
     tenantId: string,
@@ -28,7 +57,8 @@ export interface IdentityRepository {
     tenantId: string,
     userId: string,
     assignments: readonly RoleAssignment[],
-  ): Promise<'updated' | 'conflict'>;
+    options: RoleReplacementOptions,
+  ): Promise<RoleReplacementResult>;
   saveUser(tenantId: string, user: TenantUser): Promise<'updated' | 'conflict'>;
   assignRole(
     tenantId: string,

@@ -8,6 +8,14 @@ export class IdentityRuleError extends DomainError {
 
 export type UserStatus = 'active' | 'deactivated';
 
+export const tenantRoles: readonly string[] = Object.freeze([
+  'tenant_admin',
+  'user',
+  'billing_manager',
+  'developer',
+  'governance_officer',
+]);
+
 export interface TenantUser {
   readonly id: string;
   readonly tenantId: string;

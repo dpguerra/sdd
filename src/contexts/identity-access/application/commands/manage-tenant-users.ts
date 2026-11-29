@@ -1,6 +1,7 @@
 import {
   AuthorizationError,
   BusinessRuleError,
+  ValidationError,
 } from '../../../../shared/application/errors/error-hierarchy';
 import {
   AuthorizationPort,
@@ -11,7 +12,7 @@ import {
   requireActiveSession,
   SessionStatusPort,
 } from '../ports/session-status';
-import { IdentityRepository } from '../ports/identity-repository';
+import { IdentityRepository, RoleReplacementResult } from '../ports/identity-repository';
 import {
   assignRole,
   createTenantUser,
@@ -19,6 +20,7 @@ import {
   normalizeRoleAssignment,
   reactivateUser,
   RoleAssignment,
+  tenantRoles,
   TenantUser,
 } from '../../domain/user-role';
 
@@ -110,12 +112,20 @@ export async function replaceRoles(
   tenantId: string,
   userId: string,
   roles: readonly string[],
+  expectedVersion: number,
   dependencies: ManageTenantUsersDependencies,
-): Promise<readonly RoleAssignment[]> {
+): Promise<RoleReplacementResult> {
   await requireTenantAdmin(context, 'replaceTenantUserRoles', dependencies);
   if (context.scope.kind !== 'tenant' || tenantId !== context.scope.tenantId) {
     throw new AuthorizationError('Cross-tenant role assignment is denied.');
   }
+  if (
+    roles.some((role) => !tenantRoles.includes(role)) ||
+    new Set(roles).size !== roles.length
+  ) {
+    throw new ValidationError('Invalid tenant role catalog selection.');
+  }
+  const now = dependencies.clock.now();
   const assignments = roles.map((roleId) =>
     normalizeRoleAssignment({
       userId,
@@ -124,21 +134,28 @@ export async function replaceRoles(
       assignedBy: context.principal.principalId,
       roleScope: 'tenant',
       roleTenantId: tenantId,
-      now: dependencies.clock.now(),
+      now,
     }),
   );
   const result = await dependencies.repository.replaceRoles(
     tenantId,
     userId,
     assignments,
+    {
+      expectedVersion,
+      actorId: context.principal.principalId,
+      sessionId: context.principal.sessionId,
+      correlationId: context.correlationId,
+      occurredAt: now,
+    },
   );
-  if (result !== 'updated') {
+  if (result === 'conflict') {
     throw new BusinessRuleError(
       'Role replacement was not permitted.',
       'ROLE_CONFLICT',
     );
   }
-  return Object.freeze(assignments);
+  return result;
 }
 
 export async function assignTenantRole(

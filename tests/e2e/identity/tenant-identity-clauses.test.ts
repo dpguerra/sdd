@@ -366,3 +366,160 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('tenant identity clause evidence thr
     });
   });
 });
+
+describe.skipIf(!databaseUrl || !rabbitUrl)('tenant role replacement through HTTP', () => {
+  const replace = (
+    base: string, tenantId: string, userId: string, token: string,
+    etag: string, roles: readonly string[], correlationId = randomUUID(),
+  ): Promise<Response> => fetch(`${base}/tenants/${tenantId}/users/${userId}/roles`, {
+    method: 'PUT',
+    headers: { ...headers(token, correlationId), 'if-match': etag },
+    body: JSON.stringify({ roles }),
+  });
+
+  it('C48 replaces tenant roles, rejects unauthorized and invalid requests, and honors If-Match', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const email = `roles-${randomUUID()}@example.test`;
+      const password = `password-${randomUUID()}`;
+      const created = await createUser(base, tenant.tenantId, admin.accessToken, email, password);
+      expect(created.status).toBe(201);
+      const user = await created.json() as { id: string };
+      const etag = created.headers.get('etag');
+      if (!etag) throw new TypeError('ETag missing.');
+      const member = await signIn(base, tenant.tenantId, email, password);
+      const deniedCorrelation = randomUUID();
+      await expectProblem(await replace(base, tenant.tenantId, user.id, member.accessToken, etag, ['developer'], deniedCorrelation), 403, 'authorization_denied');
+      const invalidCorrelation = randomUUID();
+      await expectProblem(await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, ['not_a_role'], invalidCorrelation), 422, 'validation_failed');
+      const acceptedCorrelation = randomUUID();
+      const accepted = await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, ['developer', 'user'], acceptedCorrelation);
+      expect(accepted.status).toBe(200);
+      expect(await accepted.json()).toMatchObject({ id: user.id, tenantId: tenant.tenantId, roles: ['developer', 'user'] });
+      expect(accepted.headers.get('etag')).not.toBe(etag);
+      const stored = await database.query<{ role_id: string }>(
+        'SELECT role_id FROM identity.user_roles WHERE tenant_id = $1 AND user_id = $2 ORDER BY role_id',
+        [tenant.tenantId, user.id],
+      );
+      expect(stored.rows).toEqual([{ role_id: 'developer' }, { role_id: 'user' }]);
+      await expectProblem(await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, ['billing_manager']), 412, 'precondition_failed');
+      expect((await database.query(
+        'SELECT role_id FROM identity.user_roles WHERE tenant_id = $1 AND user_id = $2 ORDER BY role_id',
+        [tenant.tenantId, user.id],
+      )).rows).toEqual(stored.rows);
+      for (const [correlation, actorId, denied] of [
+        [acceptedCorrelation, admin.userId, false],
+        [deniedCorrelation, member.userId, true],
+        [invalidCorrelation, admin.userId, true],
+      ] as const) {
+        const audit = await database.query<{ tenant_id: string; actor_id: string; action: string; target_id: string; reason: string | null }>(
+          'SELECT tenant_id, actor_id, action, target_id, reason FROM audit.audit_records WHERE correlation_id = $1',
+          [correlation],
+        );
+        expect(audit.rows).toHaveLength(1);
+        expect(audit.rows[0]).toMatchObject({ tenant_id: tenant.tenantId, actor_id: actorId, target_id: user.id });
+        expect(audit.rows[0]?.action).toMatch(/role/i);
+        if (denied) expect(audit.rows[0]?.reason).toBeTruthy();
+      }
+      const currentEtag = accepted.headers.get('etag');
+      if (!currentEtag) throw new TypeError('ETag missing.');
+      const promoted = await replace(base, tenant.tenantId, user.id, admin.accessToken, currentEtag, ['tenant_admin']);
+      expect(promoted.status).toBe(200);
+      expect((await createUser(base, tenant.tenantId, member.accessToken, `promoted-${randomUUID()}@example.test`, password)).status).toBe(201);
+      const promotedEtag = promoted.headers.get('etag');
+      if (!promotedEtag) throw new TypeError('ETag missing.');
+      expect((await replace(base, tenant.tenantId, user.id, admin.accessToken, promotedEtag, ['user'])).status).toBe(200);
+      await expectProblem(await createUser(base, tenant.tenantId, member.accessToken, `revoked-${randomUUID()}@example.test`, password), 403, 'authorization_denied');
+    });
+  });
+
+  it('C49 rejects role assignment across tenants without changing the user', async () => {
+    await withApplication(async (base, database, operator) => {
+      const first = await tenantAndAdmin(base, operator);
+      const second = await tenantAndAdmin(base, operator);
+      const firstAdmin = await signIn(base, first.tenantId, first.email, first.password);
+      const secondAdmin = await signIn(base, second.tenantId, second.email, second.password);
+      const created = await createUser(base, first.tenantId, firstAdmin.accessToken, `roles-${randomUUID()}@example.test`, `password-${randomUUID()}`);
+      expect(created.status).toBe(201);
+      const user = await created.json() as { id: string };
+      const etag = created.headers.get('etag');
+      if (!etag) throw new TypeError('ETag missing.');
+      const query = () => database.query(
+        'SELECT u.tenant_id, u.version, r.role_id, r.tenant_id AS role_tenant FROM identity.users u LEFT JOIN identity.user_roles r ON r.user_id = u.id WHERE u.id = $1 ORDER BY r.role_id',
+        [user.id],
+      );
+      const before = (await query()).rows;
+      expect(before).toMatchObject([{ tenant_id: first.tenantId, role_id: 'user', role_tenant: first.tenantId }]);
+      await expectProblem(await replace(base, second.tenantId, user.id, secondAdmin.accessToken, etag, ['developer']), 404, 'resource_not_found');
+      await expectProblem(await replace(base, second.tenantId, user.id, firstAdmin.accessToken, etag, ['developer']), 403, 'authorization_denied');
+      expect((await query()).rows).toEqual(before);
+    });
+  });
+
+  it('C64 permits each catalog role and rejects a role outside the catalog', async () => {
+    await withApplication(async (base, _database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const created = await createUser(base, tenant.tenantId, admin.accessToken, `roles-${randomUUID()}@example.test`, `password-${randomUUID()}`);
+      expect(created.status).toBe(201);
+      const user = await created.json() as { id: string };
+      let etag = created.headers.get('etag');
+      if (!etag) throw new TypeError('ETag missing.');
+      for (const role of ['tenant_admin', 'user', 'billing_manager', 'developer', 'governance_officer']) {
+        const response = await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, [role]);
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ id: user.id, roles: [role] });
+        etag = response.headers.get('etag');
+        if (!etag) throw new TypeError('ETag missing.');
+      }
+      await expectProblem(await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, ['not_a_role']), 422, 'validation_failed');
+    });
+  });
+
+  it('C72 denies platform authority assignment to self and another tenant user', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const created = await createUser(base, tenant.tenantId, admin.accessToken, `roles-${randomUUID()}@example.test`, `password-${randomUUID()}`);
+      expect(created.status).toBe(201);
+      const user = await created.json() as { id: string };
+      const memberEtag = created.headers.get('etag');
+      if (!memberEtag) throw new TypeError('ETag missing.');
+      const self = await fetch(`${base}/tenants/${tenant.tenantId}/users/${admin.userId}`, { headers: headers(admin.accessToken) });
+      expect(self.status).toBe(200);
+      const selfEtag = self.headers.get('etag');
+      if (!selfEtag) throw new TypeError('ETag missing.');
+      const query = () => database.query(
+        'SELECT user_id, tenant_id, role_id FROM identity.user_roles WHERE user_id = ANY($1::text[]) ORDER BY user_id, role_id',
+        [[admin.userId, user.id]],
+      );
+      const before = (await query()).rows;
+      await expectProblem(await replace(base, tenant.tenantId, admin.userId, admin.accessToken, selfEtag, ['platform_operator']), 422, 'validation_failed');
+      await expectProblem(await replace(base, tenant.tenantId, user.id, admin.accessToken, memberEtag, ['platform_operator']), 422, 'validation_failed');
+      expect((await query()).rows).toEqual(before);
+    });
+  });
+
+  it('rolls back role replacement when its audit write fails', async () => {
+    await withApplication(async (base, database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const created = await createUser(base, tenant.tenantId, admin.accessToken, `roles-${randomUUID()}@example.test`, `password-${randomUUID()}`);
+      expect(created.status).toBe(201);
+      const user = await created.json() as { id: string };
+      const etag = created.headers.get('etag');
+      if (!etag) throw new TypeError('ETag missing.');
+      await database.query('ALTER TABLE audit.audit_records RENAME TO audit_records_unavailable');
+      try {
+        await expectProblem(await replace(base, tenant.tenantId, user.id, admin.accessToken, etag, ['developer']), 503, 'dependency_unavailable');
+      } finally {
+        await database.query('ALTER TABLE audit.audit_records_unavailable RENAME TO audit_records');
+      }
+      const current = await fetch(`${base}/tenants/${tenant.tenantId}/users/${user.id}`, { headers: headers(admin.accessToken) });
+      expect(current.status).toBe(200);
+      expect(current.headers.get('etag')).toBe(etag);
+      expect(await current.json()).toMatchObject({ roles: ['user'] });
+    });
+  });
+});

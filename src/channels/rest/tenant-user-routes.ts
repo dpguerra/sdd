@@ -1,25 +1,19 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import bcrypt from 'bcryptjs';
-import { createUser } from '../../contexts/identity-access/application/commands/manage-tenant-users';
-import { IdentityRepository } from '../../contexts/identity-access/application/ports/identity-repository';
+import { createUser, replaceRoles } from '../../contexts/identity-access/application/commands/manage-tenant-users';
+import { IdentityRepository, RoleReplacementAuditEffects } from '../../contexts/identity-access/application/ports/identity-repository';
 import { TenantUserLifecyclePort } from '../../contexts/identity-access/application/ports/tenant-user-lifecycle';
 import { SessionStatusPort } from '../../contexts/identity-access/application/ports/session-status';
-import { TenantTokenVerifierPort } from '../../contexts/identity-access/application/ports/tenant-token-verifier';
+import { TenantTokenPrincipal, TenantTokenVerifierPort } from '../../contexts/identity-access/application/ports/tenant-token-verifier';
+import { tenantRoles } from '../../contexts/identity-access/domain/user-role';
 import {
   AuthenticationError,
   AuthorizationError,
   BusinessRuleError,
+  InfrastructureError,
   ValidationError,
 } from '../../shared/application/errors/error-hierarchy';
-
-const tenantRoles = [
-  'tenant_admin',
-  'user',
-  'billing_manager',
-  'developer',
-  'governance_officer',
-];
 
 export function registerTenantUserRoutes(
   app: NestFastifyApplication,
@@ -29,6 +23,7 @@ export function registerTenantUserRoutes(
     readonly sessions: SessionStatusPort;
     readonly tokens: TenantTokenVerifierPort;
     readonly fingerprintKey: string;
+    readonly roleAudit: RoleReplacementAuditEffects;
   },
 ): void {
   const server = app.getHttpAdapter().getInstance();
@@ -216,6 +211,122 @@ export function registerTenantUserRoutes(
             status,
             code,
             correlationId,
+          });
+        }
+      },
+    );
+  app
+    .getHttpAdapter()
+    .getInstance()
+    .put<{ Params: { tenantId: string; userId: string } }>(
+      '/v1/tenants/:tenantId/users/:userId/roles',
+      async (request, reply) => {
+        const suppliedCorrelationId = request.headers['x-correlation-id'];
+        const correlationId =
+          typeof suppliedCorrelationId === 'string' &&
+          suppliedCorrelationId.length > 0 &&
+          suppliedCorrelationId.length <= 128 &&
+          /^[\x21-\x7e]+$/.test(suppliedCorrelationId)
+            ? suppliedCorrelationId
+            : randomUUID();
+        reply.header('X-Correlation-Id', correlationId);
+        let principal: TenantTokenPrincipal | undefined;
+        try {
+          principal = await dependencies.tokens.verify(request.headers.authorization);
+          if (principal.tenantId !== request.params.tenantId || !principal.roles.includes('tenant_admin')) {
+            throw new AuthorizationError('Tenant administrator authority is required.');
+          }
+          if (suppliedCorrelationId !== undefined && suppliedCorrelationId !== correlationId) {
+            throw new ValidationError('Invalid correlation identifier.');
+          }
+          const body: unknown = request.body;
+          if (
+            typeof body !== 'object' || body === null || Array.isArray(body) ||
+            !('roles' in body) || !Array.isArray(body.roles) ||
+            body.roles.some((role: unknown) => typeof role !== 'string' || !tenantRoles.includes(role)) ||
+            new Set(body.roles).size !== body.roles.length ||
+            Object.keys(body).some((key) => key !== 'roles')
+          ) throw new ValidationError('Invalid tenant role catalog selection.');
+          const ifMatch = request.headers['if-match'];
+          if (ifMatch === undefined) {
+            throw new BusinessRuleError('If-Match is required.', 'PRECONDITION_REQUIRED');
+          }
+          const match = typeof ifMatch === 'string' ? /^"([1-9]\d*)"$/.exec(ifMatch) : null;
+          if (!match?.[1] || !Number.isSafeInteger(Number(match[1]))) {
+            throw new ValidationError('A strong user ETag is required.');
+          }
+          const caller = principal;
+          const result = await replaceRoles(
+            { principal: caller, scope: { kind: 'tenant', tenantId: caller.tenantId }, correlationId },
+            request.params.tenantId, request.params.userId, body.roles, Number(match[1]),
+            {
+              sessions: dependencies.sessions,
+              authorization: {
+                async authorize(context, action) {
+                  return context.principal.principalId === caller.principalId &&
+                    context.principal.sessionId === caller.sessionId &&
+                    context.scope.kind === 'tenant' && context.scope.tenantId === caller.tenantId &&
+                    action === 'replaceTenantUserRoles' && caller.roles.includes('tenant_admin')
+                    ? { allowed: true }
+                    : { allowed: false, reason: 'Tenant administrator authority is required.' };
+                },
+              },
+              repository: dependencies.repository,
+              clock: { now: () => new Date().toISOString() },
+              passwordHasher: {
+                async hash(password) { return bcrypt.hash(password, await bcrypt.genSalt()); },
+                async verify(password, hash) { return bcrypt.compare(password, hash); },
+              },
+              identity: { newUserId: randomUUID },
+            },
+          );
+          if (result === 'not_found') throw new BusinessRuleError('User not found.', 'USER_NOT_FOUND');
+          if (result === 'precondition_failed') throw new BusinessRuleError('User version is stale.', 'PRECONDITION_FAILED');
+          if (result === 'authorization_denied') throw new AuthorizationError('Tenant administrator authority is required.');
+          const user = await dependencies.lifecycle.read(caller.tenantId, request.params.userId);
+          if (user === null) throw new InfrastructureError('User not found after replacement.');
+          reply.header('ETag', `"${user.version}"`);
+          return reply.status(200).send(user);
+        } catch (error: unknown) {
+          let status: number;
+          let code: string;
+          if (error instanceof AuthenticationError) {
+            status = 401; code = 'authentication_required';
+          } else if (error instanceof AuthorizationError) {
+            status = 403; code = 'authorization_denied';
+          } else if (error instanceof ValidationError) {
+            status = 422; code = 'validation_failed';
+          } else if (error instanceof BusinessRuleError) {
+            if (error.code === 'USER_NOT_FOUND') { status = 404; code = 'resource_not_found'; }
+            else if (error.code === 'PRECONDITION_REQUIRED') { status = 428; code = 'precondition_required'; }
+            else if (error.code === 'PRECONDITION_FAILED') { status = 412; code = 'precondition_failed'; }
+            else { status = 409; code = 'conflict'; }
+          } else {
+            status = 503; code = 'dependency_unavailable';
+            app.getHttpAdapter().getInstance().log.error({
+              correlationId, errorType: error instanceof Error ? error.name : 'UnknownFailure',
+            }, 'Tenant role replacement failed');
+          }
+          if (status !== 503) {
+            try {
+              await dependencies.roleAudit.recordRoleReplacement({
+                tenantId: principal?.tenantId ?? null,
+                actorId: principal?.principalId ?? null,
+                targetId: request.params.userId,
+                correlationId,
+                occurredAt: new Date().toISOString(),
+                outcome: 'denied',
+                reason: code,
+              });
+            } catch (auditError: unknown) {
+              app.getHttpAdapter().getInstance().log.error({
+                correlationId, errorType: auditError instanceof Error ? auditError.name : 'UnknownFailure',
+              }, 'Failed to audit tenant role replacement denial');
+              status = 503; code = 'dependency_unavailable';
+            }
+          }
+          return reply.status(status).type('application/problem+json').send({
+            type: 'about:blank', title: code, status, code, correlationId,
           });
         }
       },
