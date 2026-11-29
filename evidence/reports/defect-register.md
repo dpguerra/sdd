@@ -614,6 +614,17 @@ evidence. Platform operator authentication remains outside tenant slice 2A.
 | C60 | SC-015 | "applicable authentication and configuration events" (platform authentication) | MISSING: platform authentication event evidence | Slice 2 — platform operator sessions (slice 2B; MISSING_SOURCE: operator account source not defined) |
 | C61 | FR-011 | "failed attempts" (refresh and logout) | MISSING: `tests/e2e/identity/tenant-sessions.test.ts:562` does not exercise or assert audit for denied refresh or logout | Slice 2 — tenant identity and sessions (slice 2A) |
 | C62 | SC-015 | "applicable authentication and configuration events" (tenant refresh and logout emission) | MISSING: `tests/e2e/identity/tenant-sessions.test.ts:562` asserts successful refresh and logout audit but does not exercise matching denied operations | Slice 2 — tenant identity and sessions (slice 2A) |
+| C63 | FR-007 | "System MUST enforce deny-by-default role-based access control" | MISSING: no real-entry test establishes deny-by-default across the role policy | Slice 2 — US2 identity and sessions |
+| C64 | FR-007 | "roles Tenant Admin, User, Billing Manager, Developer, and Governance Officer" | MISSING: no real-entry test establishes all five roles and a relevant negative | Slice 2 — US2 identity and sessions |
+| C65 | FR-007 | "Tenant Admin manages authorized tenant-scoped capabilities" | MISSING: `tests/e2e/identity/tenant-sessions.test.ts:149` covers user creation but not the complete tenant-scoped capability policy | Slice 2 — US2 identity and sessions |
+| C66 | FR-007 | "Developer uses documentation, scaffolding, event tooling, partner submissions, and their own API credentials" | MISSING: real-entry positive and negative evidence across these Developer capabilities | Slice 2 — US2 identity and sessions |
+| C67 | FR-007 | "Governance Officer inspects tenant compliance and audit" | MISSING: real-entry positive and negative evidence for both capabilities | Slice 2 — US2 identity and sessions |
+| C68 | FR-007 | "User reads their own profile and tenant settings" | MISSING: real-entry positive and negative evidence for both capabilities | Slice 2 — US2 identity and sessions |
+| C69 | FR-007 | "Billing Manager has no billing privileges until a billing module exists." | MISSING: real-entry evidence denying billing privileges before a billing module exists | Slice 2 — US2 identity and sessions |
+| C70 | FR-007 | "The Platform Operator has separate platform-global authority as specified in FR-001 and FR-004" | MISSING: real-entry operator and tenant-role evidence for the full FR-001 and FR-004 authority boundaries | Slice 2 — US2 identity and sessions |
+| C71 | FR-007 | "tenant-scoped roles MUST NOT acquire that authority implicitly." | MISSING: real-entry denial for each tenant-scoped role and platform-global capability | Slice 2 — US2 identity and sessions |
+| C72 | FR-007 | "A Tenant Admin MUST NOT grant platform-global authority to itself or another tenant role." | MISSING: real-entry denial for both attempted grants | Slice 2 — US2 identity and sessions |
+| C73 | FR-007 | "Organization Administrator is a persona mapped in v1 to Platform Operator for tenant provisioning, suspension/reactivation, and initial Tenant Admin bootstrap, not a separate authoritative role." | MISSING: real-entry evidence for the persona mapping and all listed capabilities | Slice 2 — US2 identity and sessions |
 
 The Event Bus slice must additionally verify that a second tenant's marker
 never reaches the first tenant's subscriber through the broker, using the
