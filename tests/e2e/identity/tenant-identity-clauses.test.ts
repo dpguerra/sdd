@@ -709,3 +709,41 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('tenant role policy through HTTP', (
     });
   }, 90000);
 });
+
+describe.skipIf(!databaseUrl || !rabbitUrl)('implicit HEAD authorization through HTTP', () => {
+  it('applies the GET authorization decisions to HEAD without a response body', async () => {
+    await withApplication(async (base, _database, operator) => {
+      const tenant = await tenantAndAdmin(base, operator);
+      const otherTenant = await tenantAndAdmin(base, operator);
+      const admin = await signIn(base, tenant.tenantId, tenant.email, tenant.password);
+      const otherAdmin = await signIn(base, otherTenant.tenantId, otherTenant.email, otherTenant.password);
+      const user = await matrixUser(base, tenant.tenantId, admin.accessToken, 'user');
+      const billing = await matrixUser(base, tenant.tenantId, admin.accessToken, 'billing_manager');
+      const cases = [
+        { label: 'no token', token: undefined, userId: user.userId, status: 401, code: 'authentication_required' },
+        { label: 'invalid token', token: 'invalid-token', userId: user.userId, status: 401, code: 'authentication_required' },
+        { label: 'billing manager', token: billing.accessToken, userId: billing.userId, status: 403, code: 'authorization_denied' },
+        { label: 'other tenant admin', token: otherAdmin.accessToken, userId: user.userId, status: 403, code: 'authorization_denied' },
+        { label: 'own user', token: user.accessToken, userId: user.userId, status: 200 },
+        { label: 'same tenant admin', token: admin.accessToken, userId: user.userId, status: 200 },
+      ];
+      for (const testCase of cases) {
+        const url = `${base}/tenants/${tenant.tenantId}/users/${testCase.userId}`;
+        const get = await fetch(url, { method: 'GET', headers: headers(testCase.token) });
+        expect.soft(get.status, `${testCase.label} GET`).toBe(testCase.status);
+        const getBody: unknown = await get.json();
+        if (testCase.code !== undefined) {
+          expect.soft(getBody, `${testCase.label} GET reason`).toMatchObject({ code: testCase.code });
+        } else {
+          expect.soft(getBody, `${testCase.label} GET user`).toMatchObject({ id: testCase.userId });
+        }
+        const head = await fetch(url, { method: 'HEAD', headers: headers(testCase.token) });
+        const body = await head.text();
+        expect.soft(head.status, `${testCase.label} HEAD`).toBe(testCase.status);
+        expect.soft(head.status, `${testCase.label} HEAD versus GET`).toBe(get.status);
+        expect.soft(body, `${testCase.label} HEAD body`).toBe('');
+        console.info(`HEAD ${testCase.label}: GET ${get.status}, HEAD ${head.status}, body length ${body.length}`);
+      }
+    });
+  }, 90000);
+});

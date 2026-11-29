@@ -676,11 +676,32 @@ treating a test-supplied operator identity as authoritative proof.
 
 - **OBSERVATION — no reclassification:** Fastify exposes an implicit HEAD
   route for `GET /v1/tenants/:tenantId/users/:userId` without a corresponding
-  contract operationId. Rules deciding whether unmanaged routes are a defect
-  were not read in this round: MISSING_SOURCE. See
+  contract operationId. See
   `src/channels/rest/tenant-user-routes.ts:337`,
   `node_modules/fastify/lib/route.js:249`, and
-  `specs/001-platform-core-foundation/contracts/openapi.yaml:913`.
+  `specs/001-platform-core-foundation/contracts/openapi.yaml:913`. The test
+  "applies the GET authorization decisions to HEAD without a response body"
+  passed: missing and invalid tokens returned 401; billing manager and a
+  different tenant's admin returned 403; the own user and same-tenant admin
+  returned 200; all six HEAD bodies were empty. Results are in
+  `evidence/reports/slice-2a-head-authorization.txt:180`.
+  Relevant source quotations:
+  - FR-075, `spec.md:739`: "Modules MUST NOT expose unmanaged external business routes."
+  - FR-088, `spec.md:755`: "Validation MUST reject unmanaged routes"
+  - FR-090, `spec.md:757`: "Contract and architecture tests MUST validate, where applicable, OpenAPI validity; route-to-contract correspondence;" and "unmanaged-route rejection"
+  - SC-041, `spec.md:926`: "Module certification accepts zero unmanaged external business routes; modules with no external synchronous capability can be certified with zero artificial public APIs (FR-074–FR-075, FR-088)."
+  Whether these rules apply to this implicit route and require a change is
+  the owner's decision.
+
+- **OBSERVATION — no reclassification:** The `getTenantUser` and
+  `updateTenantUser` role checks occur in the REST route at
+  `src/channels/rest/tenant-user-routes.ts:362` and `:442`; the subsequent
+  lifecycle port calls receive no caller or role context
+  (`src/contexts/identity-access/application/ports/tenant-user-lifecycle.ts:14`).
+  FR-077, `spec.md:741`, says: "The authoritative application capability MUST
+  revalidate operation-specific identity, tenant, authorization, and policy
+  context and MUST fail closed when required context is missing or invalid."
+  Whether this requires a change is the owner's decision.
 
 - **FR-009 — additional evidence, no classification change proposed:**
   `specs/001-platform-core-foundation/contracts/openapi.yaml:440` specifies
