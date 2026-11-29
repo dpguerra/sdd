@@ -20,3 +20,10 @@ export interface OutboxPort {
   markPublished(entryId: string, publishedAt: string): Promise<void>;
   markFailure(entryId: string): Promise<void>;
 }
+
+export interface RelayOutboxPort extends OutboxPort {
+  recordFailure(entryId: string, maxAttempts: number): Promise<{
+    readonly status: 'pending' | 'failed';
+    readonly attemptCount: number;
+  }>;
+}

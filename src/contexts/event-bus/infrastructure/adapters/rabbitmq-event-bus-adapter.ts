@@ -25,6 +25,8 @@ export interface RabbitMqTopology {
 export class RabbitMqEventBusAdapter implements EventBusPort {
   private connection: ChannelModel | null = null;
   private channel: ConfirmChannel | null = null;
+  private connectionAbort: AbortController | null = null;
+  private abortedClose: Promise<void> | null = null;
 
   constructor(
     private readonly url: string,
@@ -36,13 +38,16 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
     if (!this.url.trim()) {
       throw new ValidationError('RabbitMQ URL is required.');
     }
+    const controller = new AbortController();
+    this.connectionAbort = controller;
     let lastError: unknown;
     for (let attempt = 1; attempt <= this.policy.maxAttempts; attempt++) {
       try {
-        this.connection = await amqp.connect(this.url);
+        this.connection = await amqp.connect(this.url, { signal: controller.signal });
         break;
       } catch (error) {
         lastError = error;
+        if (controller.signal.aborted) throw error;
         if (attempt < this.policy.maxAttempts) {
           const delay = Math.min(
             this.policy.initialBackoffMs * 2 ** (attempt - 1),
@@ -59,6 +64,7 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
     }
     const connection = this.connection;
     connection.on('error', (error: Error) => {
+      if (controller.signal.aborted && error.name === 'AbortError') return;
       console.error('RabbitMQ connection error:', error.name);
     });
     connection.on('close', () => {
@@ -197,13 +203,29 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
   async close(): Promise<void> {
     const channel = this.channel;
     const connection = this.connection;
+    const abortedClose = this.abortedClose;
     this.channel = null;
     this.connection = null;
+    this.connectionAbort = null;
+    this.abortedClose = null;
+    if (abortedClose !== null) {
+      await abortedClose;
+      return;
+    }
     try {
       await channel?.close();
     } finally {
       await connection?.close();
     }
+  }
+
+  abort(): void {
+    if (this.connectionAbort === null || this.connectionAbort.signal.aborted) return;
+    if (this.connection !== null) {
+      const connection = this.connection;
+      this.abortedClose = new Promise<void>((resolve) => connection.once('close', resolve));
+    }
+    this.connectionAbort.abort();
   }
 
   isConnected(): boolean {

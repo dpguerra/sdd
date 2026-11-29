@@ -96,6 +96,7 @@ try {
     tests/integration/identity-access/session-lifecycle.test.ts `
     tests/integration/identity-access/session-rotation-atomic.test.ts `
     tests/integration/event-bus/delivery.test.ts `
+    tests/integration/event-bus/outbox-relay.test.ts `
     tests/integration/governance/production-adapters.test.ts `
     tests/integration/event-bus/rabbitmq.test.ts `
     --maxWorkers=1 --sequence.shuffle=false --reporter=verbose

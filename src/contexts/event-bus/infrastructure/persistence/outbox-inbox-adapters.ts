@@ -1,9 +1,9 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { NewOutboxEntry, OutboxEntry, OutboxPort } from '../../application/ports/outbox';
+import { NewOutboxEntry, OutboxEntry, RelayOutboxPort } from '../../application/ports/outbox';
 import { InboxPort, ProcessedEvent } from '../../application/ports/inbox';
-import { ValidationError } from '../../../../shared/application/errors/error-hierarchy';
+import { InfrastructureError, ValidationError } from '../../../../shared/application/errors/error-hierarchy';
 
-export class PostgresOutboxAdapter implements OutboxPort {
+export class PostgresOutboxAdapter implements RelayOutboxPort {
   constructor(private readonly prisma: PrismaClient | Prisma.TransactionClient) {}
 
   async append(entry: NewOutboxEntry): Promise<void> {
@@ -38,17 +38,13 @@ export class PostgresOutboxAdapter implements OutboxPort {
         payload: Record<string, unknown> | null;
       }>
     >(Prisma.sql`
-      UPDATE event_bus.outbox_entries
-      SET attempt_count = attempt_count + 1
-      WHERE id = (
-        SELECT id FROM event_bus.outbox_entries
-        WHERE status = 'pending'
-        ORDER BY created_at
-        FOR UPDATE SKIP LOCKED
-        LIMIT 1
-      )
-      RETURNING id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload,
-                publisher_module_id
+      SELECT id, event_id, tenant_id, created_at, status, attempt_count, published_at, payload,
+             publisher_module_id
+      FROM event_bus.outbox_entries
+      WHERE status = 'pending'
+      ORDER BY created_at
+      FOR UPDATE SKIP LOCKED
+      LIMIT 1
     `);
     const row = rows[0];
     return row
@@ -79,6 +75,24 @@ export class PostgresOutboxAdapter implements OutboxPort {
       UPDATE event_bus.outbox_entries SET status = 'failed'
       WHERE id = ${entryId}
     `);
+  }
+
+  async recordFailure(entryId: string, maxAttempts: number): Promise<{
+    status: 'pending' | 'failed';
+    attemptCount: number;
+  }> {
+    const rows = await this.prisma.$queryRaw<Array<{ status: 'pending' | 'failed'; attempt_count: number }>>(Prisma.sql`
+      UPDATE event_bus.outbox_entries
+      SET attempt_count = attempt_count + 1,
+          status = CASE WHEN attempt_count + 1 >= ${maxAttempts} THEN 'failed' ELSE 'pending' END
+      WHERE id = ${entryId} AND status = 'pending'
+      RETURNING status, attempt_count
+    `);
+    const row = rows[0];
+    if (row === undefined) {
+      throw new InfrastructureError('Pending outbox entry could not be updated.', 'OUTBOX_FAILURE_UPDATE_FAILED');
+    }
+    return { status: row.status, attemptCount: row.attempt_count };
   }
 }
 
