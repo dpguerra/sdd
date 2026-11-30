@@ -760,6 +760,61 @@ until then, the listed downstream technology-dependent work remains blocked.
    defined by P3. Numeric production values are not selected. Tests use explicit values.
    **CLOSED (implementation authorized and evidenced):** FR-014 delivery policy.
 
+### Outbox claim lease direction (D1)
+
+- **Approved design direction:** Use a persisted claim/lease for the Event Bus
+  Outbox. This is a design decision only; implementation remains unauthorized.
+  Add the nullable `claim_token`, `claimed_by`, and `lease_expires_at` columns in
+  the Event Bus-owned `migrations/event-bus/005-outbox-claim-lease.sql`, after
+  the existing `004` migration. Do not change the event envelope or add a
+  `claimed` status: claim state is derived from `pending` plus an active lease.
+- **Approved design invariants:** A claim atomically consumes one attempt;
+  `publishes <= claims <= maxAttempts`. A pre-publish crash consumes its claim.
+  Expired claims are reclaimable while budget remains. An expired lease with
+  `attempt_count >= maxAttempts` is atomically promoted to retained terminal
+  `failed`, never left pending and ineligible. Terminal failure records exactly
+  one of `publish_failure`, `lease_expired_budget_exhausted`, or `invalid_payload`
+  in redacted failure metadata and is never deleted. Invalid payload is terminalized
+  immediately with a fenced transition. Redrive is an authorized operational
+  action outside this design. Delivery remains at least once; no exactly-once
+  effect is claimed.
+- **Claim ownership and completion:** Each claim carries a fresh random token
+  and the relay instance identity. `claimNextPending(policy)` returns the entry
+  and token; `markPublished`, `recordFailure`, and
+  `markTerminalFailure(entryId, claim_token, reason)` receive the token. Every
+  completion or failure transition is conditioned on the entry id, current
+  token, and `status = 'pending'`; zero affected rows means the lease was lost
+  and causes no state change. `markTerminalFailure` accepts
+  `invalid_payload`; the complete terminal reason set is `publish_failure`,
+  `lease_expired_budget_exhausted`, and `invalid_payload`. Lease expiry uses the
+  database clock (`now()` in SQL).
+- **Lease and confirmation-timeout configuration:** Lease duration and broker
+  confirmation timeout are explicit deployment configuration, both without
+  production defaults. Startup validates that lease duration exceeds the
+  confirmation timeout plus a configured margin. The current relay has no
+  bounded confirmation timeout: `waitForConfirms()` is awaited without a
+  timeout (`src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts:144,168`),
+  and the relay's publish race is against cancellation only
+  (`src/contexts/event-bus/application/deliver-integration-event.ts:64-74`).
+  T051 owns the delivery-policy decision and relationship; T053 owns the
+  policy-dependent configuration/implementation in
+  `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts`,
+  after the applicable G-EVENT-001 gate. No timeout value or production default
+  is selected here.
+- **Ordering and evidence:** Eligible claims order by `created_at`; there is no
+  global ordering guarantee unless required by the specification. Future
+  deterministic tests must cover overlapping claims, claim-token fencing,
+  expiry/reclaim, crash before publish, exhausted-budget promotion, and
+  publish-success-before-mark crash. Use a controlled publisher/fake with
+  PostgreSQL concurrency; do not make the S2 regression depend on an AMQP
+  handshake.
+- **Ownership and scope:** P1 remains authoritative: the Event Bus owns and
+  runs its migrations. G-PERSIST-001 and G-PERSIST-004 remain `CLOSED`; this
+  design does not reopen either gate. `005` is additive and follows `004`; it
+  must not renumber or alter prior migrations. The public Integration Event
+  envelope remains unchanged. No implementation, source, migration, contract,
+  or test change is authorized by this design record.
+
 ## Platform Notification delivery
 
 - **Decision**: Provide Notification as a first-class, provider-neutral Application

@@ -59,6 +59,16 @@ private persistence model, accepted G-PERSIST decision evidence, then Infrastruc
 adapters and owner-controlled migrations; Prisma remains Infrastructure-only. The
 database-versus-schema/topology decision is gated before provisioning. Unprocessed
 delivery obligations are never discarded by retention or uninstall.
+The approved Event Bus Outbox design uses a persisted claim lease owned by the Event
+Bus, with attempts consumed atomically at claim, token-fenced completion, database-clock
+expiry, and retained terminal failures (`publish_failure`,
+`lease_expired_budget_exhausted`, or `invalid_payload`). Every completion/failure
+transition is fenced by the current claim token. The lease migration is Event Bus-owned
+and follows the existing migration sequence; this design decision does not authorize its
+implementation. Lease duration and broker confirmation timeout are explicit
+deployment-configured values with no production defaults; startup validates that the
+lease exceeds the timeout plus margin. The current broker adapter has no bounded
+confirmation timeout, which remains a future implementation dependency.
 
 **Testing**: Unit, real-adapter integration, OpenAPI/JSON Schema contract, architecture,
 cross-channel security, concurrency, recovery, accessibility, performance, and end-to-end
@@ -332,9 +342,14 @@ before treating the stated thresholds as verified.
    access under the child tenant context, and retain parent actor/grant attribution in
    audit. Do not infer access from ancestry or make grants transitive.
 5. Persist business changes and outbox records atomically. Use RabbitMQ behind a port
-   and stable event identities for idempotent subscribers. A new subscription receives
-   no historical events, while already-assigned delivery obligations remain subject to
-   governed retry/replay and survive archive or module drain.
+   and stable event identities for idempotent subscribers. The Event Bus Outbox uses
+   the approved persisted claim lease: claims atomically consume attempts, completion
+   is fenced by the current claim token, and expired exhausted claims become retained
+   terminal failures. Delivery remains at least once, without exactly-once claims. A
+   new subscription receives no historical events, while already-assigned delivery
+   obligations remain subject to governed retry/replay and survive archive or module
+   drain. Eligible claims order by `created_at`; no global order is guaranteed unless
+   the specification requires it.
 6. Accept authenticated partner release submissions without core-repository access;
    compute and retain the exact artifact digest. Record review and approval as distinct
    attributable decisions; at approval, enforce the deployment's reviewer/approver
@@ -521,6 +536,10 @@ before treating the stated thresholds as verified.
 - Verify event outbox crash recovery, duplicate and concurrent deliveries, tenant-scoped
   subscriptions, no historical backfill to new subscriptions, dead-letter recovery,
   retained delivery obligations and uninstall drain.
+  Exercise claim-token fencing, lease expiry/reclaim, exhausted-budget promotion, and
+  crash windows with PostgreSQL concurrency and a controlled publisher; the S2 regression
+  must not depend on an AMQP handshake. Startup must reject lease settings that do not
+  exceed the explicit broker confirmation timeout plus margin.
 - Verify Notification's authorized intent acceptance, tenant/scope and logical-recipient
   resolution, classification, templates/action links, idempotency equivalence, normalized
   provider-neutral outcomes, bounded observable and attributable retries, terminal
