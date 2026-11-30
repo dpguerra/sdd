@@ -649,8 +649,7 @@ returning the row to `pending`).
 
 **Implementation status:** IMPLEMENTED (design v1.1 + C0) in commit
 `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`; independent review D10 FAIL formal
-reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Reported
-test executions are not reproduced by the reviewer.
+reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Test results are reported by the developer on commit `ae8c216e93f2e8871421e6236cd23f6bdf6389a5` and were not reproduced by the reviewer.
 
 Broker publication is not treated as an atomic exactly-once effect. Delivery
 remains at least once, and consumers must keep local effects idempotent.

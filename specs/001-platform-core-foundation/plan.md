@@ -69,8 +69,7 @@ commit `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`; independent review D10 FAIL f
 reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Lease duration and
 broker confirmation timeout are explicit deployment-configured values with no production
 defaults; startup validates that the lease exceeds the timeout plus margin. The committed
-broker adapter returns `RABBITMQ_CONFIRMATION_TIMEOUT` after the configured wait. Reported
-test executions are not reproduced by the reviewer.
+broker adapter returns `RABBITMQ_CONFIRMATION_TIMEOUT` after the configured wait. Test results are reported by the developer on commit `ae8c216e93f2e8871421e6236cd23f6bdf6389a5` and were not reproduced by the reviewer.
 
 **Testing**: Unit, real-adapter integration, OpenAPI/JSON Schema contract, architecture,
 cross-channel security, concurrency, recovery, accessibility, performance, and end-to-end
