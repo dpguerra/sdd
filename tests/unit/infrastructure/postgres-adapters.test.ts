@@ -199,7 +199,7 @@ describe('T137 production infrastructure adapters', () => {
       publishedAt: null,
       publisherModuleId: 'platform.tenant',
     });
-    expect(await outbox.claimNextPending()).toMatchObject({ eventId: 'event-a' });
+    expect(await outbox.claimNextPending({ leaseDurationMs: 60000, maxAttempts: 3 })).toMatchObject({ entry: { eventId: 'event-a' } });
     expect(await inbox.hasProcessed('subscription-a', 'event-a', 'tenant-a')).toBe(true);
   });
 });

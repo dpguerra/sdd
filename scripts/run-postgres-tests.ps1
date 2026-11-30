@@ -74,6 +74,7 @@ try {
     'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/event-bus/003-outbox-publisher-required.sql',
     'migrations/event-bus/004-publication-acceptances.sql',
+    'migrations/event-bus/005-outbox-claim-lease.sql',
     'migrations/roles.sql'
   )) {
     docker cp $migration "${containerName}:/tmp/migration.sql"
@@ -86,7 +87,7 @@ try {
   $env:RABBITMQ_URL = "amqp://phase3:phase3test@127.0.0.1:${rabbitPort}"
   $env:PLATFORM_JWT_SIGNING_KEY = & $node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url'))"
   if ($LASTEXITCODE -ne 0 -or -not $env:PLATFORM_JWT_SIGNING_KEY) { throw 'Test signing-key generation failed.' }
-  $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
+  $env:EVENT_DELIVERY_POLICY = '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"leaseDurationMs":60000,"confirmationTimeoutMs":5000,"leaseMarginMs":5000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}'
   $env:PATH = (Split-Path $node) + ';' + $env:PATH
   & $node (Resolve-Path '.\node_modules\vitest\vitest.mjs') run `
     tests/e2e/walking-skeleton/tenant-provisioning-flow.test.ts `
@@ -97,6 +98,8 @@ try {
     tests/integration/identity-access/session-rotation-atomic.test.ts `
     tests/integration/event-bus/delivery.test.ts `
     tests/integration/event-bus/outbox-relay.test.ts `
+    tests/integration/event-bus/outbox-claim-lease.test.ts `
+    tests/integration/event-bus/outbox-confirm-timeout.test.ts `
     tests/integration/governance/production-adapters.test.ts `
     tests/integration/event-bus/rabbitmq.test.ts `
     --maxWorkers=1 --sequence.shuffle=false --reporter=verbose

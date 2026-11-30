@@ -236,7 +236,7 @@ describe('real RabbitMQ Event Bus evidence', () => {
 
   it('applies bounded exponential backoff and rejects an exhausted retry policy', () => {
     const policy = parseEventDeliveryPolicy(
-      '{"maxAttempts":4,"initialBackoffMs":10,"maxBackoffMs":40,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
+      '{"maxAttempts":4,"initialBackoffMs":10,"maxBackoffMs":40,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"leaseDurationMs":60000,"confirmationTimeoutMs":5000,"leaseMarginMs":5000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
     );
     expect(nextExponentialBackoff(policy, 1)).toBe(10);
     expect(nextExponentialBackoff(policy, 2)).toBe(20);
@@ -247,7 +247,7 @@ describe('real RabbitMQ Event Bus evidence', () => {
 
   it('RabbitMqEventBusAdapter preserves tenant routing and excludes a second tenant marker', async () => {
     const policy = parseEventDeliveryPolicy(
-      '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
+      '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"leaseDurationMs":60000,"confirmationTimeoutMs":5000,"leaseMarginMs":5000,"subscriberDeadLetterDestinations":{"module-a":"dlq-a"}}',
     );
     const suffix = randomUUID();
     const exchange = `tenant-routing-${suffix}`;
@@ -362,7 +362,7 @@ describe('real RabbitMQ Event Bus evidence', () => {
   it('relays a committed outbox entry once and never publishes a rollback entry', async () => {
     const policy = parseEventDeliveryPolicy(
       process.env.EVENT_DELIVERY_POLICY ??
-        '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"dlq"}}',
+        '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"leaseDurationMs":60000,"confirmationTimeoutMs":5000,"leaseMarginMs":5000,"subscriberDeadLetterDestinations":{"module-placeholder":"dlq"}}',
     );
     const adapter = new RabbitMqEventBusAdapter(
       url,
@@ -379,7 +379,7 @@ describe('real RabbitMQ Event Bus evidence', () => {
       append: async () => undefined,
       claimNextPending: async () =>
         claimed
-          ? {
+          ? { entry: {
               id: 'outbox-a',
               eventId: 'event-a',
               tenantId: 'tenant-a',
@@ -394,17 +394,17 @@ describe('real RabbitMQ Event Bus evidence', () => {
                 tenantId: 'tenant-a',
                 correlationId: 'correlation-a',
               },
-            }
+            }, claimToken: 'fake-token' }
           : null,
       markPublished: async () => undefined,
-      markFailure: async () => undefined,
+      markTerminalFailure: async () => undefined,
     };
     expect(
-      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:01Z'),
+      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:01Z', policy),
     ).toBe('published');
     claimed = false;
     expect(
-      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:02Z'),
+      await relayCommittedOutbox(outbox, adapter, '2026-11-27T00:00:02Z', policy),
     ).toBe('empty');
     await adapter.close();
   });

@@ -3,7 +3,7 @@ import { createConnection, createServer, Socket } from 'node:net';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { expect, it, vi } from 'vitest';
 import { EventDeliveryPolicy } from '../../../src/contexts/event-bus/application/delivery-policy';
-import { OutboxEntry, OutboxPort } from '../../../src/contexts/event-bus/application/ports/outbox';
+import { OutboxClaim, OutboxEntry, OutboxPort } from '../../../src/contexts/event-bus/application/ports/outbox';
 import { PublishResult } from '../../../src/contexts/event-bus/application/ports/event-bus';
 import { OutboxRelay } from '../../../src/contexts/event-bus/infrastructure/adapters/outbox-relay';
 import { RabbitMqEventBusAdapter } from '../../../src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter';
@@ -16,6 +16,9 @@ const policy: EventDeliveryPolicy = {
   reconciliationWindowMs: 1,
   deadLetterRetentionMs: 1,
   subscriberDeadLetterDestinations: { test: 'test.dead-letter' },
+  leaseDurationMs: 60000,
+  confirmationTimeoutMs: 5000,
+  leaseMarginMs: 5000,
 };
 
 const accepted: PublishResult = {
@@ -34,20 +37,20 @@ class FakeOutbox implements OutboxPort {
     throw new TypeError('Unexpected append.');
   }
 
-  async claimNextPending(): Promise<OutboxEntry | null> {
-    return this.entry.status === 'pending' ? this.entry : null;
+  async claimNextPending(): Promise<OutboxClaim | null> {
+    return this.entry.status === 'pending' ? { entry: this.entry, claimToken: 'fake-token' } : null;
   }
 
-  async markPublished(_id: string, publishedAt: string): Promise<void> {
+  async markPublished(_id: string, _token: string, publishedAt: string): Promise<void> {
     this.published++;
     this.entry = { ...this.entry, status: 'published', publishedAt };
   }
 
-  async markFailure(): Promise<void> {
+  async markTerminalFailure(): Promise<void> {
     this.entry = { ...this.entry, status: 'failed' };
   }
 
-  async recordFailure(_id: string, maxAttempts: number): Promise<{
+  async recordFailure(_id: string, _token: string, maxAttempts: number): Promise<{
     status: 'pending' | 'failed'; attemptCount: number;
   }> {
     const attemptCount = this.entry.attemptCount + 1;
@@ -145,11 +148,15 @@ it.skipIf(!process.env.PHASE3_DATABASE_URL)('persists and bounds failures per ou
   try {
     await outbox.append({
       id, eventId: randomUUID(), tenantId: randomUUID(),
-      createdAt: new Date().toISOString(), status: 'pending', attemptCount: 0,
+      createdAt: '2000-01-01T00:00:00.000Z', status: 'pending', attemptCount: 0,
       publishedAt: null, publisherModuleId: 'platform.tenant', payload: {},
     });
-    expect(await outbox.recordFailure(id, 2)).toEqual({ status: 'pending', attemptCount: 1 });
-    expect(await outbox.recordFailure(id, 2)).toEqual({ status: 'failed', attemptCount: 2 });
+    const firstClaim = await outbox.claimNextPending({ leaseDurationMs: 60000, maxAttempts: 2 });
+    expect(firstClaim).not.toBeNull();
+    expect(await outbox.recordFailure(id, firstClaim!.claimToken, 2)).toEqual({ status: 'pending', attemptCount: 1 });
+    const secondClaim = await outbox.claimNextPending({ leaseDurationMs: 60000, maxAttempts: 2 });
+    expect(secondClaim).not.toBeNull();
+    expect(await outbox.recordFailure(id, secondClaim!.claimToken, 2)).toEqual({ status: 'failed', attemptCount: 2 });
     const rows = await prisma.$queryRaw<Array<{ status: string; attempt_count: number; published_at: Date | null }>>(Prisma.sql`
       SELECT status, attempt_count, published_at FROM event_bus.outbox_entries WHERE id = ${id}
     `);

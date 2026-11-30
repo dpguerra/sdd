@@ -20,6 +20,9 @@ beforeAll(async () => {
   await pool.query(
     readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'),
   );
+  await pool.query(
+    readFileSync('migrations/event-bus/005-outbox-claim-lease.sql', 'utf8'),
+  );
 });
 
 afterAll(async () => {

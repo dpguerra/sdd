@@ -7,7 +7,7 @@ const originalPort = process.env.PORT;
 const originalPolicy = process.env.EVENT_DELIVERY_POLICY;
 beforeEach(() => {
   process.env.EVENT_DELIVERY_POLICY =
-    '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}';
+    '{"maxAttempts":3,"initialBackoffMs":10,"maxBackoffMs":100,"reconciliationWindowMs":300000,"deadLetterRetentionMs":300000,"leaseDurationMs":60000,"confirmationTimeoutMs":5000,"leaseMarginMs":5000,"subscriberDeadLetterDestinations":{"module-placeholder":"events.module-placeholder.dead-letter"}}';
 });
 
 afterEach(() => {

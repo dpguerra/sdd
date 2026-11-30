@@ -1,6 +1,7 @@
 import { ValidationError } from '../../../shared/application/errors/error-hierarchy';
 import { InboxPort } from './ports/inbox';
-import { OutboxEntry, OutboxPort } from './ports/outbox';
+import { OutboxClaim, OutboxPort } from './ports/outbox';
+import { EventDeliveryPolicy } from './delivery-policy';
 import { EventBusPort } from './ports/event-bus';
 import {
   EventDelivery,
@@ -47,16 +48,18 @@ export async function relayCommittedOutbox(
   outbox: OutboxPort,
   bus: EventBusPort,
   publishedAt: string | (() => string),
+  policy: Pick<EventDeliveryPolicy, 'leaseDurationMs' | 'maxAttempts'>,
   options?: {
     readonly signal: AbortSignal;
-    readonly onPublishFailure: (entry: OutboxEntry, error: unknown) => Promise<void>;
+    readonly onPublishFailure: (claim: OutboxClaim, error: unknown) => Promise<void>;
   },
 ): Promise<'published' | 'empty' | 'cancelled'> {
-  const entry = await outbox.claimNextPending();
-  if (entry === null) return 'empty';
+  const claim = await outbox.claimNextPending(policy);
+  if (claim === null) return 'empty';
+  const { entry } = claim;
   if (options?.signal.aborted) return 'cancelled';
   if (entry.payload === undefined || typeof entry.payload !== 'object') {
-    await outbox.markFailure(entry.id);
+    await outbox.markTerminalFailure(entry.id, claim.claimToken, 'invalid_payload');
     throw new ValidationError('Outbox entry payload is missing.');
   }
   let removeAbortListener: (() => void) | undefined;
@@ -74,13 +77,14 @@ export async function relayCommittedOutbox(
     if (result === 'cancelled' || options?.signal.aborted) return 'cancelled';
   } catch (error: unknown) {
     if (options?.signal.aborted) return 'cancelled';
-    await options?.onPublishFailure(entry, error);
+    await options?.onPublishFailure(claim, error);
     throw error;
   } finally {
     removeAbortListener?.();
   }
   await outbox.markPublished(
     entry.id,
+    claim.claimToken,
     typeof publishedAt === 'string' ? publishedAt : publishedAt(),
   );
   return 'published';

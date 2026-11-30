@@ -7,6 +7,9 @@ export interface EventDeliveryPolicy {
   readonly reconciliationWindowMs: number;
   readonly deadLetterRetentionMs: number;
   readonly subscriberDeadLetterDestinations: Readonly<Record<string, string>>;
+  readonly leaseDurationMs: number;
+  readonly confirmationTimeoutMs: number;
+  readonly leaseMarginMs: number;
 }
 
 export function parseEventDeliveryPolicy(
@@ -31,6 +34,9 @@ export function parseEventDeliveryPolicy(
   const reconciliationWindowMs = policy.reconciliationWindowMs;
   const deadLetterRetentionMs = policy.deadLetterRetentionMs;
   const destinations = policy.subscriberDeadLetterDestinations;
+  const leaseDurationMs = policy.leaseDurationMs;
+  const confirmationTimeoutMs = policy.confirmationTimeoutMs;
+  const leaseMarginMs = policy.leaseMarginMs;
   if (
     typeof maxAttempts !== 'number' ||
     !Number.isInteger(maxAttempts) ||
@@ -47,6 +53,17 @@ export function parseEventDeliveryPolicy(
     typeof deadLetterRetentionMs !== 'number' ||
     !Number.isFinite(deadLetterRetentionMs) ||
     deadLetterRetentionMs < reconciliationWindowMs ||
+    typeof leaseDurationMs !== 'number' ||
+    !Number.isSafeInteger(leaseDurationMs) ||
+    leaseDurationMs <= 0 ||
+    typeof confirmationTimeoutMs !== 'number' ||
+    !Number.isSafeInteger(confirmationTimeoutMs) ||
+    confirmationTimeoutMs <= 0 ||
+    typeof leaseMarginMs !== 'number' ||
+    !Number.isSafeInteger(leaseMarginMs) ||
+    leaseMarginMs <= 0 ||
+    !Number.isSafeInteger(confirmationTimeoutMs + leaseMarginMs) ||
+    leaseDurationMs <= confirmationTimeoutMs + leaseMarginMs ||
     typeof destinations !== 'object' ||
     destinations === null ||
     Array.isArray(destinations)
@@ -76,6 +93,9 @@ export function parseEventDeliveryPolicy(
     subscriberDeadLetterDestinations: Object.freeze({
       ...destinations,
     }),
+    leaseDurationMs,
+    confirmationTimeoutMs,
+    leaseMarginMs,
   });
 }
 

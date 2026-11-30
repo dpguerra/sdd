@@ -59,10 +59,11 @@ export class OutboxRelay implements OutboxRelayPort {
           await this.broker.connect();
         }
         if (!this.running) break;
-        await relayCommittedOutbox(this.outbox, this.broker, () => new Date().toISOString(), {
+        await relayCommittedOutbox(this.outbox, this.broker, () => new Date().toISOString(), this.policy, {
           signal,
-          onPublishFailure: async (entry) => {
-            const result = await this.outbox.recordFailure(entry.id, this.policy.maxAttempts);
+          onPublishFailure: async ({ entry, claimToken }) => {
+            const result = await this.outbox.recordFailure(entry.id, claimToken, this.policy.maxAttempts);
+            if (result === null) return;
             failedAttempt = result.attemptCount;
             if (result.status === 'failed') {
               console.error('Outbox entry failed permanently:', entry.id, 'attempts:', result.attemptCount);

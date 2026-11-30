@@ -23,6 +23,7 @@ beforeAll(async () => {
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/event-bus/003-outbox-publisher-required.sql',
+    'migrations/event-bus/005-outbox-claim-lease.sql',
     'migrations/roles.sql',
   ]) {
     await pool.query(readFileSync(file, 'utf8'));

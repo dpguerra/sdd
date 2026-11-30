@@ -1,6 +1,6 @@
 import amqp, { ConfirmChannel, ChannelModel } from 'amqplib';
 import { createHash } from 'node:crypto';
-import { ValidationError } from '../../../../shared/application/errors/error-hierarchy';
+import { InfrastructureError, ValidationError } from '../../../../shared/application/errors/error-hierarchy';
 import {
   EventBusPort,
   EventSubscription,
@@ -131,17 +131,18 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
       'metadata' in event && typeof event.metadata === 'object' && event.metadata !== null &&
       'correlation_id' in event.metadata && typeof event.metadata.correlation_id === 'string'
     ) {
-      if (!this.channel) throw new ValidationError('RabbitMQ is not connected.');
+      const channel = this.channel;
+      if (!channel) throw new ValidationError('RabbitMQ is not connected.');
       const eventId = event.event_id;
       const tenantId = event.tenant_id;
       const correlationId = event.metadata.correlation_id;
-      this.channel.publish(
+      channel.publish(
         this.topology.exchange,
         tenantEventRoutingKey(tenantId, event.event_type),
         Buffer.from(JSON.stringify(event)),
         { persistent: true, correlationId, headers: { tenantId } },
       );
-      await this.channel.waitForConfirms();
+      await this.waitForConfirmation(channel);
       return { outcome: 'accepted', eventId, tenantId, correlationId };
     }
     if (
@@ -157,15 +158,16 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
     if (String(event.tenantId).trim().length === 0) {
       throw new ValidationError('Integration Event tenant is required.');
     }
-    if (!this.channel) throw new ValidationError('RabbitMQ is not connected.');
+    const channel = this.channel;
+    if (!channel) throw new ValidationError('RabbitMQ is not connected.');
     const routingKey = String(event.eventType);
     const body = Buffer.from(JSON.stringify(event));
-    await this.channel.publish(this.topology.exchange, routingKey, body, {
+    await channel.publish(this.topology.exchange, routingKey, body, {
       persistent: true,
       correlationId: String(event.correlationId),
       headers: { tenantId: String(event.tenantId) },
     });
-    await this.channel.waitForConfirms();
+    await this.waitForConfirmation(channel);
     return {
       outcome: 'accepted',
       eventId: String(event.eventId),
@@ -191,6 +193,23 @@ export class RabbitMqEventBusAdapter implements EventBusPort {
       tenantEventRoutingKey(subscription.tenantId, subscription.eventType),
     );
     return 'registered';
+  }
+
+  private async waitForConfirmation(channel: ConfirmChannel): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        channel.waitForConfirms(),
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => reject(new InfrastructureError(
+            'RabbitMQ publisher confirmation timed out.',
+            'RABBITMQ_CONFIRMATION_TIMEOUT',
+          )), this.policy.confirmationTimeoutMs);
+        }),
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
   }
 
   async revoke(subscriptionId: string): Promise<'revoked' | 'not_found'> {

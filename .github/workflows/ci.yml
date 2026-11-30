@@ -118,6 +118,7 @@ jobs:
             migrations/audit/001-audit-boundary.sql \
             migrations/configuration/001-configuration-boundary.sql \
             migrations/event-bus/001-event-boundary.sql \
+            migrations/event-bus/005-outbox-claim-lease.sql \
             migrations/roles.sql
           do
             psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 54329 -U postgres -d platform_phase3 -f "$migration"

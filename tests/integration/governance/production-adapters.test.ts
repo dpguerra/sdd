@@ -30,6 +30,7 @@ beforeAll(async () => {
     'migrations/event-bus/001-event-boundary.sql',
     'migrations/event-bus/002-outbox-publisher.sql',
     'migrations/event-bus/003-outbox-publisher-required.sql',
+    'migrations/event-bus/005-outbox-claim-lease.sql',
     'migrations/roles.sql',
   ]) {
     await pool.query(readFileSync(file, 'utf8'));
@@ -67,11 +68,13 @@ describe('production PostgreSQL adapter gate evidence', () => {
       expect(legacy.rows).toEqual([{ id: 'legacy', publisher_module_id: null }]);
       await upgrade.query(readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'));
       await upgrade.query(readFileSync('migrations/event-bus/003-outbox-publisher-required.sql', 'utf8'));
+      await upgrade.query(readFileSync('migrations/event-bus/005-outbox-claim-lease.sql', 'utf8'));
+      await upgrade.query(readFileSync('migrations/event-bus/005-outbox-claim-lease.sql', 'utf8'));
       await expect(upgrade.query(
         `INSERT INTO event_bus.outbox_entries (id, event_id, tenant_id, created_at, status)
          VALUES ('unattributed', 'event-2', 'tenant', now(), 'pending')`,
       )).rejects.toMatchObject({ code: '23514' });
-      await upgrade.query("UPDATE event_bus.outbox_entries SET status = 'failed' WHERE id = 'legacy'");
+      await upgrade.query("UPDATE event_bus.outbox_entries SET status = 'failed', terminal_reason = 'publish_failure' WHERE id = 'legacy'");
       await upgrade.query(
         "UPDATE event_bus.outbox_entries SET publisher_module_id = 'platform.tenant' WHERE id = 'legacy'",
       );
@@ -332,9 +335,9 @@ describe('production PostgreSQL adapter gate evidence', () => {
       publisherModuleId: 'identity',
       payload: { tenantId: 'identity-adapter-tenant', eventId: 'adapter-event-a' },
     });
-    const claimed = await outbox.claimNextPending();
-    expect(claimed?.eventId).toBe('adapter-event-a');
-    await outbox.markPublished('adapter-outbox-a', '2026-11-27T00:00:01Z');
+    const claimed = await outbox.claimNextPending({ leaseDurationMs: 60000, maxAttempts: 3 });
+    expect(claimed?.entry.eventId).toBe('adapter-event-a');
+    await outbox.markPublished('adapter-outbox-a', claimed!.claimToken, '2026-11-27T00:00:01Z');
     await expect(
       inbox.recordProcessed({
         subscriptionId: 'adapter-subscription-a',

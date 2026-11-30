@@ -417,6 +417,9 @@ describe.skipIf(!databaseUrl || !rabbitUrl)('event publication acceptance throug
           const other = await channel.assertQueue('', { exclusive: true, autoDelete: true });
           await channel.bindQueue(own.queue, integrationEventExchange, tenantEventRoutingKey(tenant.tenantId, 'platform.TenantCreated'));
           await channel.bindQueue(other.queue, integrationEventExchange, tenantEventRoutingKey(randomUUID(), 'platform.TenantCreated'));
+          await database.query(
+            "UPDATE event_bus.outbox_entries SET lease_expires_at = now() WHERE status = 'pending' AND lease_expires_at > now()",
+          );
           await waitFor(async () => {
             const result = await database.query<{ pending: string }>(
               "SELECT count(*)::text AS pending FROM event_bus.outbox_entries WHERE status = 'pending'",
