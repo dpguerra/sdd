@@ -762,19 +762,25 @@ until then, the listed downstream technology-dependent work remains blocked.
 
 ### Outbox claim lease direction (D1)
 
+- **Status:** IMPLEMENTED (design v1.1 + C0) in commit
+  `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`; independent review D10 FAIL formal
+  reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Test
+  executions are reported by developer on
+  `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`, not reproduced by the reviewer.
 - **Approved design direction:** Use a persisted claim/lease for the Event Bus
-  Outbox. This is a design decision only; implementation remains unauthorized.
-  Add the nullable `claim_token`, `claimed_by`, and `lease_expires_at` columns in
-  the Event Bus-owned `migrations/event-bus/005-outbox-claim-lease.sql`, after
-  the existing `004` migration. Do not change the event envelope or add a
-  `claimed` status: claim state is derived from `pending` plus an active lease.
+  Outbox. The implementation adds nullable `claim_token`, `claimed_by`,
+  `lease_expires_at`, and `terminal_reason` in the Event Bus-owned
+  `migrations/event-bus/005-outbox-claim-lease.sql`, after `004`. Do not change
+  the event envelope or add a `claimed` status: claim state is derived from
+  `pending` plus an active lease.
 - **Approved design invariants:** A claim atomically consumes one attempt;
   `publishes <= claims <= maxAttempts`. A pre-publish crash consumes its claim.
   Expired claims are reclaimable while budget remains. An expired lease with
   `attempt_count >= maxAttempts` is atomically promoted to retained terminal
-  `failed`, never left pending and ineligible. Terminal failure records exactly
+  `failed`, never left pending and ineligible. A NULL `lease_expires_at` is
+  also eligible for exhaustion promotion. Terminal failure records exactly
   one of `publish_failure`, `lease_expired_budget_exhausted`, or `invalid_payload`
-  in redacted failure metadata and is never deleted. Invalid payload is terminalized
+  in `terminal_reason` and is never deleted. Invalid payload is terminalized
   immediately with a fenced transition. Redrive is an authorized operational
   action outside this design. Delivery remains at least once; no exactly-once
   effect is claimed.
@@ -784,23 +790,33 @@ until then, the listed downstream technology-dependent work remains blocked.
   `markTerminalFailure(entryId, claim_token, reason)` receive the token. Every
   completion or failure transition is conditioned on the entry id, current
   token, and `status = 'pending'`; zero affected rows means the lease was lost
-  and causes no state change. `markTerminalFailure` accepts
+  and causes no state change. The persistence adapter ignores affected-row
+  counts for `markPublished` and `markTerminalFailure`, so their callers cannot
+  distinguish a lost lease on those operations. `recordFailure` returns `null`
+  for a lost lease and the relay currently returns without surfacing that
+  outcome. `markTerminalFailure` accepts
   `invalid_payload`; the complete terminal reason set is `publish_failure`,
   `lease_expired_budget_exhausted`, and `invalid_payload`. Lease expiry uses the
   database clock (`now()` in SQL).
 - **Lease and confirmation-timeout configuration:** Lease duration and broker
   confirmation timeout are explicit deployment configuration, both without
   production defaults. Startup validates that lease duration exceeds the
-  confirmation timeout plus a configured margin. The current relay has no
-  bounded confirmation timeout: `waitForConfirms()` is awaited without a
-  timeout (`src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts:144,168`),
-  and the relay's publish race is against cancellation only
-  (`src/contexts/event-bus/application/deliver-integration-event.ts:64-74`).
+  confirmation timeout plus a configured margin. Before commit
+  `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`, the adapter awaited
+  `waitForConfirms()` without a limit. It is now bounded by
+  `confirmationTimeoutMs` in `waitForConfirmation()`; timeout raises
+  `InfrastructureError` code `RABBITMQ_CONFIRMATION_TIMEOUT`, and the timer is
+  cleared in `finally` (`src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts:198-212`).
+  The use case races that bounded publish against shutdown cancellation
+  (`src/contexts/event-bus/application/deliver-integration-event.ts:67-80`).
   T051 owns the delivery-policy decision and relationship; T053 owns the
   policy-dependent configuration/implementation in
   `src/contexts/event-bus/infrastructure/adapters/rabbitmq-event-bus-adapter.ts`,
-  after the applicable G-EVENT-001 gate. No timeout value or production default
-  is selected here.
+  after the applicable G-EVENT-001 gate. The parser requires
+  `leaseDurationMs`, `confirmationTimeoutMs`, and `leaseMarginMs` as positive
+  safe-integer milliseconds, checks safe addition, and enforces strict
+  `leaseDurationMs > confirmationTimeoutMs + leaseMarginMs`. No timeout value
+  or production default is selected here.
 - **Ordering and evidence:** Eligible claims order by `created_at`; there is no
   global ordering guarantee unless required by the specification. Future
   deterministic tests must cover overlapping claims, claim-token fencing,
@@ -812,8 +828,38 @@ until then, the listed downstream technology-dependent work remains blocked.
   runs its migrations. G-PERSIST-001 and G-PERSIST-004 remain `CLOSED`; this
   design does not reopen either gate. `005` is additive and follows `004`; it
   must not renumber or alter prior migrations. The public Integration Event
-  envelope remains unchanged. No implementation, source, migration, contract,
-  or test change is authorized by this design record.
+  envelope remains unchanged.
+- **Migration compatibility:** The terminal-reason allow-list constraint accepts
+  only the three reasons above. The `failed`-requires-reason CHECK is `NOT VALID`
+  and no backfill is performed; legacy `failed` rows can therefore have NULL
+  `terminal_reason`. PostgreSQL checks the constraint when such a row is
+  updated, so operational updates to a failed row must explicitly set
+  `terminal_reason` (for redrive to `pending`, explicitly clear it to NULL).
+- **Shutdown and redrive runbook:** Accept the P-SHUTDOWN risk: shutdown that
+  interrupts an in-flight publish, or aborts after claim, consumes an attempt
+  and leaves the entry unavailable until `leaseDurationMs`. With example
+  `maxAttempts=3`, three such interruptions can promote the row to retained
+  `failed(lease_expired_budget_exhausted)` without delivery. Alert on retained
+  failed rows with this reason. An authorized Event Bus operator must inspect
+  the event and evidence, record the operational authorization, and perform any
+  redrive outside this feature. Any UPDATE of a failed row must explicitly set
+  `terminal_reason`; when returning it to `pending`, explicitly clear the reason
+  and lease fields, and apply an attempt-budget value under the separately
+  authorized operational procedure. This design selects no reset value. Fenced
+  lease release with or without restoring an attempt is a design v1.2 backlog
+  item.
+- **At-least-once consequences:** A worker may publish and then lose its lease
+  after another transaction promotes the row to `failed`; the event can be
+  delivered while its row remains failed. A broker confirmation arriving after
+  the configured timeout can also be followed by a duplicate publish. Both are
+  compatible with at-least-once; no exactly-once behavior is claimed. The
+  amqplib late-confirmation behavior was not demonstrated by the reviewer.
+- **Validation notes:** `tests/integration/event-bus/outbox-relay.test.ts`
+  includes a fixed `2000-01-01` timestamp and shutdown guards of 250 ms and
+  500 ms; these timing-sensitive details remain future review items. The new
+  lease and confirmation-timeout test files exist, but the reviewer did not run
+  them. Any execution result is reported by developer on
+  `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`, not reproduced by the reviewer.
 
 ## Platform Notification delivery
 

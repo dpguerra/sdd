@@ -1,8 +1,8 @@
 # Feature 001 — Quickstart and Validation Scenarios
 
-**Status:** Validation guidance, not release evidence. Apart from the narrow
-checkpoint below, no scenario implies that its implementation exists or that
-tests have run. HTTP paths and payloads are examples only where they match the
+**Status:** Validation guidance, not release evidence. Implementation status is
+recorded in the feature design documents; this guide does not assert test
+outcomes. HTTP paths and payloads are examples only where they match the
 canonical OpenAPI contract.
 
 **Narrow implementation checkpoint:** `POST /v1/tenants` is wired for a signed
@@ -10,8 +10,16 @@ Platform Operator token and an active session. Startup requires `DATABASE_URL`,
 `PLATFORM_JWT_SIGNING_KEY` (at least 32 characters), and
 `EVENT_DELIVERY_POLICY` from the environment. Tenant creation and its audit
 record commit transactionally. This endpoint is not production-ready: the
-platform login flow remains unfinished. Relay and consumer behavior belong
-to the Event Bus slice.
+platform login flow remains unfinished. Event Bus Outbox lease and relay code is
+committed; release status remains pending `/speckit-converge`.
+
+**Event Bus lease configuration:** `EVENT_DELIVERY_POLICY` must be supplied by
+the environment and include `leaseDurationMs`, `confirmationTimeoutMs`, and
+`leaseMarginMs` as positive safe-integer millisecond values. Startup requires
+`leaseDurationMs > confirmationTimeoutMs + leaseMarginMs`. The JSON in
+`.env.example` is an EXAMPLE only; its values are not production defaults.
+Current example values are `leaseDurationMs=60000`,
+`confirmationTimeoutMs=5000`, and `leaseMarginMs=5000`.
 
 > **Tenant authority:** Organization Administrator is a persona mapped to the
 > platform-global Platform Operator for provisioning, suspension/reactivation, and

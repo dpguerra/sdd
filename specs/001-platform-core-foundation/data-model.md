@@ -600,27 +600,31 @@ event successful.
 **OutboxEntry** is persisted in the same database transaction as the
 corresponding domain change and event: `id`, `event_id`, `tenant_id` when
 applicable, `created_at`, `status` (`pending`, `published`, `failed`),
-`attempt_count`, `published_at`, redacted error metadata, and nullable
-`claim_token`, `claimed_by`, and `lease_expires_at`. `claimed_by` identifies the
-relay instance; each claim has a fresh random `claim_token`. The claimed state is
-derived from a pending entry with an active lease; it is not a new `status`.
+`attempt_count`, `published_at`, redacted error metadata, nullable `claim_token`,
+`claimed_by`, `lease_expires_at`, and `terminal_reason`. `claimed_by` identifies
+the relay instance (`HOSTNAME`, falling back to `outbox-relay`); each claim has
+a fresh random `claim_token`. The claimed state is derived from a pending entry
+with an active lease; it is not a new `status`.
+The current Application port returns the token separately in `OutboxClaim`; its
+`OutboxEntry` interface does not expose `claim_token`, `claimed_by`,
+`lease_expires_at`, or `terminal_reason` as entry properties.
 
 The publisher consumes one attempt atomically when it claims an entry. Each
 entry's claims and publishes are bounded by `maxAttempts`; a crash before
 publishing still consumes that claim. Expired leases may be reclaimed while the
 attempt budget remains. An expired lease at or beyond the limit is atomically
-promoted to terminal `failed`, never left pending but ineligible. A publish
+promoted to terminal `failed`, never left pending but ineligible. A NULL lease
+is treated as expired for this budget-exhaustion promotion. A publish
 failure consumes the already-counted claim; it returns to `pending` only when
 the budget remains, otherwise it becomes terminal `failed`. Terminal failure is
-retained with redacted failure metadata identifying exactly one of
-`publish_failure`, `lease_expired_budget_exhausted`, or `invalid_payload`; it is
-never silently deleted. Invalid payload is terminalized immediately through a
-fenced failure transition. Redrive is an authorized operational action outside
-this design.
+retained with `terminal_reason` identifying exactly one of `publish_failure`,
+`lease_expired_budget_exhausted`, or `invalid_payload`; it is never silently
+deleted. Invalid payload is terminalized immediately through a fenced failure
+transition. Redrive is an authorized operational action outside this feature.
 
-`claimNextPending(policy)` returns the claimed entry and its token. Completion
-all completion and failure operations with that token and update only the
-matching entry whose token is current and status is `pending`. Success uses
+`claimNextPending(policy)` returns an `OutboxClaim` containing the entry and its
+token. Every completion and failure operation uses that token and updates only
+the matching entry whose token is current and status is `pending`. Success uses
 `markPublished`; retryable/terminal publish failure uses `recordFailure`; terminal
 validation failure uses `markTerminalFailure(entryId, claim_token, reason)`.
 That terminal operation accepts the approved reason `invalid_payload`. Every
@@ -629,10 +633,24 @@ update means the lease was lost and causes no state change. Lease timestamps use
 the database clock. Lease duration and broker confirmation timeout are both
 explicit deployment configuration, each without a production default. Startup
 validates that lease duration exceeds the confirmation timeout plus a configured
-margin. The current relay has no bounded broker confirmation timeout, so a
-future implementation must provide one before this lease constraint can pass
-startup validation. Among eligible entries, claims order by `created_at`; no
-global ordering is guaranteed unless the specification requires it.
+margin. `EVENT_DELIVERY_POLICY` requires positive safe-integer millisecond values
+for the three timing fields, checks safe addition, and enforces strict
+`leaseDurationMs > confirmationTimeoutMs + leaseMarginMs`. The committed adapter
+bounds confirmation wait with `RABBITMQ_CONFIRMATION_TIMEOUT` as an
+`InfrastructureError`; earlier code had no bounded confirmation wait. Among
+eligible entries, claims order by
+`created_at`; no global ordering is guaranteed unless the specification requires it.
+
+Migration `005` adds `terminal_reason` with the approved allow-list. Its
+`failed`-requires-reason check is `NOT VALID` and performs no backfill, so legacy
+failed rows may retain NULL reason. Updates to those rows are checked; an
+operational redrive update must explicitly set `terminal_reason` (NULL when
+returning the row to `pending`).
+
+**Implementation status:** IMPLEMENTED (design v1.1 + C0) in commit
+`ae8c216e93f2e8871421e6236cd23f6bdf6389a5`; independent review D10 FAIL formal
+reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Reported
+test executions are not reproduced by the reviewer.
 
 Broker publication is not treated as an atomic exactly-once effect. Delivery
 remains at least once, and consumers must keep local effects idempotent.

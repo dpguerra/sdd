@@ -59,16 +59,18 @@ private persistence model, accepted G-PERSIST decision evidence, then Infrastruc
 adapters and owner-controlled migrations; Prisma remains Infrastructure-only. The
 database-versus-schema/topology decision is gated before provisioning. Unprocessed
 delivery obligations are never discarded by retention or uninstall.
-The approved Event Bus Outbox design uses a persisted claim lease owned by the Event
-Bus, with attempts consumed atomically at claim, token-fenced completion, database-clock
-expiry, and retained terminal failures (`publish_failure`,
+The Event Bus Outbox uses a persisted claim lease owned by the Event Bus, with attempts
+consumed atomically at claim, token-fenced completion, database-clock expiry, and
+retained terminal failures (`publish_failure`,
 `lease_expired_budget_exhausted`, or `invalid_payload`). Every completion/failure
 transition is fenced by the current claim token. The lease migration is Event Bus-owned
-and follows the existing migration sequence; this design decision does not authorize its
-implementation. Lease duration and broker confirmation timeout are explicit
-deployment-configured values with no production defaults; startup validates that the
-lease exceeds the timeout plus margin. The current broker adapter has no bounded
-confirmation timeout, which remains a future implementation dependency.
+and follows the existing migration sequence. This design and C0 are implemented in
+commit `ae8c216e93f2e8871421e6236cd23f6bdf6389a5`; independent review D10 FAIL formal
+reclassified PASS_WITH_FINDINGS by human; `/speckit-converge` pending. Lease duration and
+broker confirmation timeout are explicit deployment-configured values with no production
+defaults; startup validates that the lease exceeds the timeout plus margin. The committed
+broker adapter returns `RABBITMQ_CONFIRMATION_TIMEOUT` after the configured wait. Reported
+test executions are not reproduced by the reviewer.
 
 **Testing**: Unit, real-adapter integration, OpenAPI/JSON Schema contract, architecture,
 cross-channel security, concurrency, recovery, accessibility, performance, and end-to-end
