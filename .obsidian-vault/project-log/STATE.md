@@ -19,3 +19,11 @@ DECISÃO HUMANA PENDENTE
 D6 definição normativa de "critical" e "generated feature" (lacuna na Constituição; qualquer classificação seria decisão do humano); D1 owner T050–T053; D2 alcance de T137; D3 ratificar FR-121/SC-073.
 ## Humano, em paralelo
 Push e CI remoto; visibilidade do repositório; Node 22 fora do cache do npx.
+
+## MARCO R6e (N2, autorizado pelo humano em 2026-12-01)
+Escrita permitida: scripts/check-coverage-thresholds.mjs; scripts/write-real-coverage-report.mjs; novo manifesto de escopos
+(caminho definido pelo ADR-001, dentro de scripts/ ou .specify/); tests/unit/** e tests/governance/** (SÓ arquivos novos);
+specs/001-platform-core-foundation/tasks.md SÓ nas linhas de crosswalk que o ADR-004 listar; evidence/reports/defect-register.md
+SÓ as linhas e cláusulas de FR-121/SC-073; evidence/reports/task-row-ownership.json SÓ por gerador existente;
+evidence/reports/coverage-report.json SÓ pela medição oficial (run-coverage-tests.ps1); .obsidian-vault/**.
+Proibido: src/** (código de produção), package.json, .github/workflows/**, constitution.md, spec.md, contratos, commits.

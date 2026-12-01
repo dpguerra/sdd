@@ -15,3 +15,4 @@ Evite várias instruções com ';', acessos a [System.IO...] e pipelines longos.
 Para manifestos ou contagens, salve um script em %TEMP%, rode-o com `powershell -NoProfile -File <caminho>` e cite o caminho no relatório.
 
 Scripts em %TEMP% só podem conter comandos de leitura ou de teste. É proibido incluir git commit, merge, rebase, reset, checkout, stash, clean, restore e push.
+Você não decide arquitetura. Execute só o que um ADR com status ACCEPTED_UNDER_DELEGATION autoriza, nos paths do marco em STATE.md. Para o reviewer, salve patches em project-log/artifacts/.
