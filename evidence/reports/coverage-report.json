@@ -152,31 +152,31 @@
         "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts",
         "D:\\Coding\\sdd\\src\\shared\\application\\validation\\request-validation.ts"
       ],
-      "covered": 3703,
+      "covered": 4216,
       "total": 4534,
       "metric": "lines (provisional)",
       "threshold": 85,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 3703,
+          "covered": 4216,
           "total": 4534,
-          "percent": 81.67181296868108
+          "percent": 92.98632554036172
         },
         "branches": {
-          "covered": 953,
-          "total": 1093,
-          "percent": 87.19121683440073
+          "covered": 1162,
+          "total": 1319,
+          "percent": 88.09704321455648
         },
         "functions": {
-          "covered": 126,
-          "total": 142,
-          "percent": 88.73239436619718
+          "covered": 157,
+          "total": 160,
+          "percent": 98.125
         },
         "statements": {
-          "covered": 3703,
+          "covered": 4216,
           "total": 4534,
-          "percent": 81.67181296868108
+          "percent": 92.98632554036172
         }
       }
     },
@@ -206,31 +206,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-repository.ts"
       ],
-      "covered": 484,
+      "covered": 1367,
       "total": 1644,
       "metric": "lines (provisional)",
       "threshold": 70,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 484,
+          "covered": 1367,
           "total": 1644,
-          "percent": 29.44038929440389
+          "percent": 83.1508515815085
         },
         "branches": {
-          "covered": 42,
-          "total": 93,
-          "percent": 45.16129032258064
+          "covered": 334,
+          "total": 427,
+          "percent": 78.22014051522248
         },
         "functions": {
-          "covered": 35,
-          "total": 74,
-          "percent": 47.2972972972973
+          "covered": 79,
+          "total": 87,
+          "percent": 90.80459770114942
         },
         "statements": {
-          "covered": 484,
+          "covered": 1367,
           "total": 1644,
-          "percent": 29.44038929440389
+          "percent": 83.1508515815085
         }
       }
     },
@@ -253,31 +253,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\governance\\presentation\\health-status.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\presentation\\identity-handlers.ts"
       ],
-      "covered": 428,
+      "covered": 1538,
       "total": 1889,
       "metric": "lines (provisional)",
       "threshold": 60,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 428,
+          "covered": 1538,
           "total": 1889,
-          "percent": 22.657490735839065
+          "percent": 81.41874007411329
         },
         "branches": {
-          "covered": 67,
-          "total": 93,
-          "percent": 72.04301075268818
+          "covered": 315,
+          "total": 427,
+          "percent": 73.77049180327869
         },
         "functions": {
-          "covered": 13,
-          "total": 19,
-          "percent": 68.42105263157895
+          "covered": 35,
+          "total": 39,
+          "percent": 89.74358974358975
         },
         "statements": {
-          "covered": 428,
+          "covered": 1538,
           "total": 1889,
-          "percent": 22.657490735839065
+          "percent": 81.41874007411329
         }
       }
     },
@@ -334,31 +334,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-user-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts"
       ],
-      "covered": 457,
+      "covered": 508,
       "total": 534,
       "metric": "lines (provisional)",
       "threshold": 95,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 457,
+          "covered": 508,
           "total": 534,
-          "percent": 85.58052434456928
+          "percent": 95.13108614232209
         },
         "branches": {
-          "covered": 101,
-          "total": 119,
-          "percent": 84.87394957983193
+          "covered": 132,
+          "total": 148,
+          "percent": 89.1891891891892
         },
         "functions": {
-          "covered": 18,
-          "total": 23,
-          "percent": 78.26086956521739
+          "covered": 23,
+          "total": 24,
+          "percent": 95.83333333333334
         },
         "statements": {
-          "covered": 457,
+          "covered": 508,
           "total": 534,
-          "percent": 85.58052434456928
+          "percent": 95.13108614232209
         }
       }
     },
@@ -420,9 +420,9 @@
           "percent": 98.45857418111753
         },
         "branches": {
-          "covered": 153,
-          "total": 156,
-          "percent": 98.07692307692307
+          "covered": 158,
+          "total": 161,
+          "percent": 98.13664596273291
         },
         "functions": {
           "covered": 12,
@@ -559,31 +559,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts"
       ],
-      "covered": 372,
+      "covered": 418,
       "total": 439,
       "metric": "lines (provisional)",
       "threshold": 95,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 372,
+          "covered": 418,
           "total": 439,
-          "percent": 84.73804100227791
+          "percent": 95.21640091116174
         },
         "branches": {
-          "covered": 122,
-          "total": 136,
-          "percent": 89.70588235294117
+          "covered": 173,
+          "total": 186,
+          "percent": 93.01075268817203
         },
         "functions": {
-          "covered": 18,
-          "total": 20,
-          "percent": 90
+          "covered": 22,
+          "total": 22,
+          "percent": 100
         },
         "statements": {
-          "covered": 372,
+          "covered": 418,
           "total": 439,
-          "percent": 84.73804100227791
+          "percent": 95.21640091116174
         }
       }
     },
@@ -644,9 +644,9 @@
           "percent": 97.91666666666666
         },
         "branches": {
-          "covered": 82,
-          "total": 87,
-          "percent": 94.25287356321839
+          "covered": 83,
+          "total": 88,
+          "percent": 94.31818181818183
         },
         "functions": {
           "covered": 10,
@@ -719,9 +719,9 @@
           "percent": 95.1219512195122
         },
         "branches": {
-          "covered": 53,
-          "total": 58,
-          "percent": 91.37931034482759
+          "covered": 54,
+          "total": 59,
+          "percent": 91.52542372881356
         },
         "functions": {
           "covered": 6,
@@ -778,21 +778,21 @@
         "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
         "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\tenant-settings.ts"
       ],
-      "covered": 164,
+      "covered": 166,
       "total": 169,
       "metric": "lines (provisional)",
       "threshold": 95,
       "passed": true,
       "metrics": {
         "lines": {
-          "covered": 164,
+          "covered": 166,
           "total": 169,
-          "percent": 97.0414201183432
+          "percent": 98.22485207100591
         },
         "branches": {
-          "covered": 51,
-          "total": 57,
-          "percent": 89.47368421052632
+          "covered": 58,
+          "total": 61,
+          "percent": 95.08196721311475
         },
         "functions": {
           "covered": 3,
@@ -800,9 +800,9 @@
           "percent": 100
         },
         "statements": {
-          "covered": 164,
+          "covered": 166,
           "total": 169,
-          "percent": 97.0414201183432
+          "percent": 98.22485207100591
         }
       }
     },
@@ -869,31 +869,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-impact-preview.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts"
       ],
-      "covered": 752,
+      "covered": 856,
       "total": 988,
       "metric": "lines (provisional)",
       "threshold": 95,
       "passed": true,
       "metrics": {
         "lines": {
-          "covered": 752,
+          "covered": 856,
           "total": 988,
-          "percent": 76.11336032388664
+          "percent": 86.63967611336032
         },
         "branches": {
-          "covered": 203,
-          "total": 252,
-          "percent": 80.55555555555556
+          "covered": 233,
+          "total": 287,
+          "percent": 81.18466898954703
         },
         "functions": {
-          "covered": 27,
-          "total": 30,
-          "percent": 90
+          "covered": 30,
+          "total": 31,
+          "percent": 96.7741935483871
         },
         "statements": {
-          "covered": 752,
+          "covered": 856,
           "total": 988,
-          "percent": 76.11336032388664
+          "percent": 86.63967611336032
         }
       }
     },
@@ -947,31 +947,31 @@
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\submission-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts"
       ],
-      "covered": 479,
+      "covered": 603,
       "total": 679,
       "metric": "lines (provisional)",
       "threshold": 95,
       "passed": true,
       "metrics": {
         "lines": {
-          "covered": 479,
+          "covered": 603,
           "total": 679,
-          "percent": 70.54491899852725
+          "percent": 88.80706921944035
         },
         "branches": {
-          "covered": 73,
-          "total": 103,
-          "percent": 70.87378640776699
+          "covered": 103,
+          "total": 139,
+          "percent": 74.10071942446042
         },
         "functions": {
-          "covered": 11,
-          "total": 13,
-          "percent": 84.61538461538461
+          "covered": 19,
+          "total": 19,
+          "percent": 100
         },
         "statements": {
-          "covered": 479,
+          "covered": 603,
           "total": 679,
-          "percent": 70.54491899852725
+          "percent": 88.80706921944035
         }
       }
     },
@@ -988,31 +988,31 @@
         "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts",
         "D:\\Coding\\sdd\\src\\shared\\application\\validation\\request-validation.ts"
       ],
-      "covered": 181,
+      "covered": 367,
       "total": 399,
       "metric": "lines (provisional)",
       "threshold": 95,
       "passed": true,
       "metrics": {
         "lines": {
-          "covered": 181,
+          "covered": 367,
           "total": 399,
-          "percent": 45.363408521303256
+          "percent": 91.97994987468672
         },
         "branches": {
-          "covered": 60,
-          "total": 67,
-          "percent": 89.55223880597015
+          "covered": 113,
+          "total": 132,
+          "percent": 85.60606060606061
         },
         "functions": {
-          "covered": 18,
-          "total": 22,
-          "percent": 81.81818181818183
+          "covered": 29,
+          "total": 30,
+          "percent": 96.66666666666667
         },
         "statements": {
-          "covered": 181,
+          "covered": 367,
           "total": 399,
-          "percent": 45.363408521303256
+          "percent": 91.97994987468672
         }
       }
     },
@@ -1063,31 +1063,31 @@
         "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\private-persistence.adapter.ts",
         "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\private-persistence.port.ts"
       ],
-      "covered": 122,
+      "covered": 199,
       "total": 215,
       "metric": "lines (provisional)",
       "threshold": 85,
-      "passed": false,
+      "passed": true,
       "metrics": {
         "lines": {
-          "covered": 122,
+          "covered": 199,
           "total": 215,
-          "percent": 56.74418604651162
+          "percent": 92.55813953488372
         },
         "branches": {
-          "covered": 20,
-          "total": 30,
-          "percent": 66.66666666666666
+          "covered": 46,
+          "total": 56,
+          "percent": 82.14285714285714
         },
         "functions": {
-          "covered": 13,
+          "covered": 15,
           "total": 15,
-          "percent": 86.66666666666667
+          "percent": 100
         },
         "statements": {
-          "covered": 122,
+          "covered": 199,
           "total": 215,
-          "percent": 56.74418604651162
+          "percent": 92.55813953488372
         }
       }
     }
@@ -1167,17 +1167,14 @@
     {
       "layer": "Application",
       "threshold": 85,
-      "linePercent": 81.67181296868108,
-      "branchPercent": 87.19121683440073,
-      "measuredPercent": 81.67181296868108,
-      "passed": false,
+      "linePercent": 92.98632554036172,
+      "branchPercent": 88.09704321455648,
+      "measuredPercent": 92.98632554036172,
+      "passed": true,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification-report.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\channel-conformance.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\compliance-assessment.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\deployment-readiness.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-data-declaration-validation.ts",
@@ -1185,16 +1182,10 @@
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\persistence-safety-certification.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\publish-standards.ts",
         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\manifest-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-lifecycle.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\refresh-module-template.ts",
         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-validation.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts",
-        "D:\\Coding\\sdd\\src\\shared\\application\\canonical-capability-invoker.ts",
-        "D:\\Coding\\sdd\\src\\shared\\application\\composition\\register-contexts.ts",
-        "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts"
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts"
       ],
       "compatibilityOnly": true,
       "gating": false,
@@ -1203,17 +1194,15 @@
     {
       "layer": "critical Application",
       "threshold": 95,
-      "linePercent": 92.82820097244733,
-      "branchPercent": 91.95230998509687,
-      "measuredPercent": 92.82820097244733,
-      "passed": false,
+      "linePercent": 96.83954619124798,
+      "branchPercent": 93.69250985545335,
+      "measuredPercent": 96.83954619124798,
+      "passed": true,
       "uncoveredProductionFiles": [
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
@@ -1229,26 +1218,14 @@
     {
       "layer": "Infrastructure",
       "threshold": 70,
-      "linePercent": 29.44038929440389,
-      "branchPercent": 45.16129032258064,
-      "measuredPercent": 29.44038929440389,
-      "passed": false,
+      "linePercent": 83.1508515815085,
+      "branchPercent": 78.22014051522248,
+      "measuredPercent": 83.1508515815085,
+      "passed": true,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\src\\contexts\\configuration\\infrastructure\\postgres-tenant-settings.ts",
         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\outbox-relay.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\rabbitmq-event-bus-adapter.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\persistence\\outbox-inbox-adapters.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\persistence\\postgres-event-publication.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\platform-token-verifier.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-authentication-session.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-bootstrap.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-repository.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-session-status.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\tenant-token-verifier.ts",
         "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts",
-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-lifecycle.ts"
+        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts"
       ],
       "compatibilityOnly": true,
       "gating": false,
@@ -1257,17 +1234,11 @@
     {
       "layer": "Presentation",
       "threshold": 60,
-      "linePercent": 22.657490735839065,
-      "branchPercent": 72.04301075268818,
-      "measuredPercent": 22.657490735839065,
-      "passed": false,
+      "linePercent": 81.41874007411329,
+      "branchPercent": 73.77049180327869,
+      "measuredPercent": 81.41874007411329,
+      "passed": true,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\src\\channels\\rest\\bootstrap-administrator-route.ts",
-        "D:\\Coding\\sdd\\src\\channels\\rest\\canonical-capability.adapter.ts",
-        "D:\\Coding\\sdd\\src\\channels\\rest\\publish-tenant-event-route.ts",
-        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-routes.ts",
-        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-session-routes.ts",
-        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-user-routes.ts",
         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts"
       ],
       "compatibilityOnly": true,
@@ -1277,15 +1248,12 @@
     {
       "layer": "generated feature",
       "threshold": 85,
-      "linePercent": 56.74418604651162,
-      "branchPercent": 66.66666666666666,
-      "measuredPercent": 56.74418604651162,
-      "passed": false,
+      "linePercent": 92.55813953488372,
+      "branchPercent": 82.14285714285714,
+      "measuredPercent": 92.55813953488372,
+      "passed": true,
       "uncoveredProductionFiles": [
-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\index.ts",
-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\derived-projection.ts",
-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts",
-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\private-persistence.adapter.ts"
+        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts"
       ],
       "compatibilityOnly": true,
       "gating": false,

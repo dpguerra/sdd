@@ -164,7 +164,7 @@ for (const entry of entries) {
 }
 
 for (const scope of [...manifest.generalScopes, ...manifest.contextScopes]) {
-  const constitutionalMinimum = scope.id.includes('critical:')
+  const constitutionalMinimum = scope.classification === 'critical'
     ? 95
     : scope.layer === 'domain' || scope.layer === 'application'
       ? 85

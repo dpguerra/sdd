@@ -54,9 +54,9 @@ describe('outbox task-row ownership', () => {
 
   it('rejects T050–T053 as primary owner of FR-070 or FR-107', () => {
     for (const id of ['FR-070', 'FR-107']) {
-      expect(map[id]?.primary).not.toEqual(
-        expect.arrayContaining(['T050', 'T051', 'T052', 'T053']),
-      );
+      for (const task of ['T050', 'T051', 'T052', 'T053']) {
+        expect(map[id]?.primary).not.toContain(task);
+      }
     }
   });
 
