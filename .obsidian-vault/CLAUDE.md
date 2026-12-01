@@ -1062,3 +1062,6 @@ The current work is complete only when the agent:
 - leaves no partial final artifacts;
 - updates the roadmap with exactly one current activity;
 - does not invent authority, relationships, hashes, counts, approvals, or completeness.
+
+> ESCOPO: este arquivo descreve a fase M3–M5 (denominadores e metadados CSR). Para o trabalho atual
+> (Outbox, coverage, ledger, converge), valem AUTONOMY.md e project-log/STATE.md, que PREVALECEM.
