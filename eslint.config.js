@@ -11,6 +11,7 @@ module.exports = tseslint.config(
       'coverage/**',
       'specs/**',
       'SADR/**',
+      '.obsidian-vault/**',
     ],
   },
   js.configs.recommended,
