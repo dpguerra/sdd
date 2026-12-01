@@ -27,14 +27,14 @@
     "check:coverage-thresholds": "node scripts/check-coverage-thresholds.mjs",
     "test:e2e": "vitest run tests/e2e",
     "test:security": "vitest run tests/security",
-    "test:authorization": "vitest run tests/authorization",
-    "test:tenant-isolation": "vitest run tests/tenant-isolation",
-    "test:recovery": "vitest run tests/recovery",
-    "test:migration": "vitest run tests/migration",
+    "test:authorization": "vitest run tests/unit/contexts/identity-access/bootstrap-tenant-admin.test.ts tests/unit/event-bus/authorization-observability.test.ts",
+    "test:tenant-isolation": "vitest run tests/unit/contexts/tenant/delegated-administration.test.ts tests/unit/contexts/tenant/tenant-lifecycle.test.ts tests/architecture/data-sovereignty/private-persistence.test.ts",
+    "test:recovery": "vitest run tests/unit/event-bus/rabbitmq-confirm-timeout.test.ts tests/unit/event-bus/delivery-policy.test.ts",
+    "test:migration": "vitest run tests/contract/governance/module-data-boundary-certification.test.ts",
     "test:governance": "vitest run tests/governance tests/architecture/module-catalog/standards-evolution.test.ts tests/architecture/data-sovereignty/agent-design-refusal.test.ts tests/contract/contracts/contract-validation.test.ts tests/contract/openapi/operation-task-traceability.test.ts tests/security/platform-security.test.ts tests/security/notification tests/integration/module-catalog/standards-evolution-registration.test.ts tests/unit/notification/private-state-certification.test.ts",
     "generate:phase19-artifacts": "node scripts/generate-phase19-artifacts.mjs",
-    "test:notification": "vitest run tests/notification",
-    "test:module-certification": "vitest run tests/module-certification"
+    "test:notification": "vitest run tests/unit/notification/intent-boundaries.test.ts tests/security/notification/authority-gate.test.ts",
+    "test:module-certification": "vitest run tests/unit/governance/module-data-boundaries.test.ts tests/unit/governance/module-data-certification-presentation.test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",
