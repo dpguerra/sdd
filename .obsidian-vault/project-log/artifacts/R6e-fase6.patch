@@ -1,0 +1,2594 @@
+diff --git a/.obsidian-vault/project-log/STATE.md b/.obsidian-vault/project-log/STATE.md
+index bfa17b7..0ec2d7b 100644
+--- a/.obsidian-vault/project-log/STATE.md
++++ b/.obsidian-vault/project-log/STATE.md
+@@ -1,7 +1,7 @@
+ # STATE — 001-platform-core-foundation
+ Atualizado: 2026-12-01
+ ## Baseline
+-Branch 005-sync-module-data-sovereignty. HEAD = f9ef7ddcf8f1770e56ca7d844f5c539e23c21855. git status idêntico entre P0 e P2 (agents, copilot-instructions, vault, .speckit-wizard/state.json).
++Branch 005-sync-module-data-sovereignty. Referência de integridade = f9ef7ddcf8f1770e56ca7d844f5c539e23c21855: diff vazio desde a referência fora de `.github` e `.obsidian-vault`. HEAD atual = 9cb36df3570e1e4a56a704d8f0ad0baaaddf308c, por commits humanos e80a53e e 9cb36df. 9cb36df é descendente de f9ef7dd. git status inicial da fase é registrado no relatório e comparado no P2; artefatos protegidos permanecem por hash.
+ Contagem de tasks: 155 / 7 / 148.
+ Hashes protegidos inalterados: coverage-report.json C79C0C60065B1F5C66FD52DA42481F6E99BBD5EAB5D4223CA575C2CB5C789E72; tasks.md 5EF8A0B8EC1CBFEEE072D71DD5C66E0AE2C288B2B8B3BCF00F0C1FFA4D0DE0BF; spec.md 13DF2222B426E4D5267A55ADCEFE06FE08F926534EAABB3BE29B160A7EBB985A. coverage-summary.json permanece 2450576AF4A610BAB2EEB661AD098C6032D9BE9819059184BC528B4AEFF45F6E.
+ ## Concluído
+@@ -13,13 +13,23 @@ Application: 2374/2468, 96,19% (>=85 e >=95). Contextos: api-publication 376/384
+ 
+ Os 7 contextos de coverage-report.json são api-publication, audit, configuration, event-bus, identity-access, notification e tenant; src/contexts tem 9. Nenhum candidato foi classificado como "critical".
+ ## AGORA
+-- Aguardando decisão humana (N3) D6 + D1/D2/D3 — nenhum marco N1/N2 ativo
++R6e Fase 5
+ ## DECISÃO HUMANA PENDENTE (N3)
+ DECISÃO HUMANA PENDENTE
+ D6 definição normativa de "critical" e "generated feature" (lacuna na Constituição; qualquer classificação seria decisão do humano); D1 owner T050–T053; D2 alcance de T137; D3 ratificar FR-121/SC-073.
+ ## Humano, em paralelo
+ Push e CI remoto; visibilidade do repositório; Node 22 fora do cache do npx.
+ 
++## STATUS DOS ADRs R6e
++- ADR-001: ACCEPTED_UNDER_DELEGATION, somente §7 "Firm baseline". R1–R6 PENDENTE HUMANO: governance/module-catalog, métrica, event-bus/api-publication/notification sem âncora, src/shared, unmapped, owner-approved label.
++- ADR-002: PENDENTE HUMANO, unidade "generated feature" R1–R3; nada implementável; gate provisório preservado.
++- ADR-003: ACCEPTED_UNDER_DELEGATION, alcance parcial; T137-g, T137-l e T137-m dependem de humano R1–R3.
++- ADR-004: ACCEPTED_UNDER_DELEGATION. R1–R5 PENDENTE HUMANO; FR-146 fora.
++- ADR-005: ACCEPTED_UNDER_DELEGATION. C83, C96, C87, C98 e as cláusulas de CI remoto estão bloqueadas.
++- ADR-006: ACCEPTED_UNDER_DELEGATION, opção A. B não implementada; R1/R2 humanos.
++
++Revisão independente: reviewer PASS/PASS_WITH_FINDINGS sem BLOCKING nos 6. Product-manager: CONFIRMA_SEM_CONTRADIÇÃO nos 6. Registro pelo coordinator.
++
+ ## MARCO R6e (N2, autorizado pelo humano em 2026-12-01)
+ Escrita permitida: scripts/check-coverage-thresholds.mjs; scripts/write-real-coverage-report.mjs; novo manifesto de escopos
+ (caminho definido pelo ADR-001, dentro de scripts/ ou .specify/); tests/unit/** e tests/governance/** (SÓ arquivos novos);
+diff --git a/evidence/reports/coverage-report.json b/evidence/reports/coverage-report.json
+index 5e6ba48..4e9056a 100644
+--- a/evidence/reports/coverage-report.json
++++ b/evidence/reports/coverage-report.json
+@@ -4,172 +4,1135 @@
+   "providerVersion": "3.2.7",
+   "realLineBranchCoverage": true,
+   "crossLayerAveraging": false,
+-  "criticalSubsetAuthority": "scope decision, owner-approved",
+-  "criticalContexts": [
+-    "identity-access",
+-    "tenant",
+-    "audit",
+-    "event-bus",
+-    "api-publication",
+-    "notification",
+-    "configuration"
++  "criticalSubsetAuthority": "ADR-001-critical-scope (PROPOSED); no recorded owner approval",
++  "appliedCriticalBaseline": [
++    "identity-access:domain",
++    "identity-access:application",
++    "tenant:domain",
++    "tenant:application",
++    "audit:application",
++    "event-bus:domain",
++    "event-bus:application",
++    "api-publication:domain",
++    "api-publication:application",
++    "notification:domain",
++    "notification:application",
++    "configuration:domain",
++    "configuration:application"
+   ],
+-  "criticalContextFiles": [
+-    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\publication-service.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\validate-api-declaration.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\ports\\gateway-management.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\record-identity-audit.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\tenant-audit.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\ports\\audit-writer.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\tenant-settings.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\configuration\\domain\\configuration-records.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\publish-tenant-event.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\event-bus.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\inbox.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox-relay.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\domain-event.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-contract.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-ordering.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\normalization.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\identity-repository.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\platform-token-verifier.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-token-verifier.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-user-lifecycle.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\domain\\user-role.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\query-delivery-status.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\ports\\notification-delivery.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-delivery.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-intent.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\delegated-administration.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\request-child-provisioning.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\tenant-lifecycle.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-provisioning-unit-of-work.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-repository.ts",
+-    "D:\\Coding\\sdd\\src\\contexts\\tenant\\domain\\tenant.ts"
+-  ],
+-  "layers": [
++  "scopes": [
+     {
+-      "layer": "Domain",
+-      "threshold": 85,
+-      "linePercent": 93.74110953058322,
+-      "branchPercent": 97.52475247524752,
+-      "measuredPercent": 93.74110953058322,
+-      "passed": true,
+-      "uncoveredProductionFiles": [
++      "id": "layer:domain",
++      "classification": "general",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\domain\\configuration-records.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\domain-event.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-contract.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-ordering.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\capability-port.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\data-ownership.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\domain\\module-catalog-models.ts"
+-      ]
+-    },
+-    {
+-      "layer": "critical Domain",
+-      "threshold": 95,
+-      "linePercent": 100,
+-      "branchPercent": 100,
+-      "measuredPercent": 100,
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\standards-models.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\domain\\user-role.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\domain\\module-catalog-models.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-delivery.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-intent.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\domain\\tenant.ts",
++        "D:\\Coding\\sdd\\src\\shared\\domain\\domain-error.ts"
++      ],
++      "covered": 659,
++      "total": 703,
++      "metric": "lines (provisional)",
++      "threshold": 85,
+       "passed": true,
+-      "uncoveredProductionFiles": []
++      "metrics": {
++        "lines": {
++          "covered": 659,
++          "total": 703,
++          "percent": 93.74110953058322
++        },
++        "branches": {
++          "covered": 197,
++          "total": 202,
++          "percent": 97.52475247524752
++        },
++        "functions": {
++          "covered": 35,
++          "total": 38,
++          "percent": 92.10526315789474
++        },
++        "statements": {
++          "covered": 659,
++          "total": 703,
++          "percent": 93.74110953058322
++        }
++      }
+     },
+     {
+-      "layer": "Application",
+-      "threshold": 85,
+-      "linePercent": 92.63343625937362,
+-      "branchPercent": 87.2991583779648,
+-      "measuredPercent": 92.63343625937362,
+-      "passed": true,
+-      "uncoveredProductionFiles": [
++      "id": "layer:application",
++      "classification": "general",
++      "gating": true,
++      "files": [
+         "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\ports\\gateway-management.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\publication-service.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\validate-api-declaration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\ports\\audit-writer.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\record-identity-audit.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\tenant-audit.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\tenant-settings.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\event-bus.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\inbox.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox-relay.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\publish-tenant-event.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification-report.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\channel-conformance.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\compliance-assessment.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\contract-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\coverage-enforcement.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\data-model-field-traceability.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\data-sovereignty-certification.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\deployment-readiness.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\gate-status.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-data-declaration-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-evolution-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-alert-bridge.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\operation-task-registry.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\persistence-safety-certification.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\publish-standards.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\requirement-traceability.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-impact-preview.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\normalization.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\identity-repository.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\platform-token-verifier.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-token-verifier.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-user-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\catalog-queries.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\manifest-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-template.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\refresh-module-template.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-module.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-validation.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts"
+-      ]
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\submission-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\ports\\notification-delivery.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\query-delivery-status.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\delegated-administration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-provisioning-unit-of-work.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-repository.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\request-child-provisioning.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\tenant-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\canonical-capability-invoker.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\composition\\register-contexts.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\errors\\error-hierarchy.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\persistence\\persistence-ports.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\security\\request-context.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\validation\\request-validation.ts"
++      ],
++      "covered": 4216,
++      "total": 4534,
++      "metric": "lines (provisional)",
++      "threshold": 85,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 4216,
++          "total": 4534,
++          "percent": 92.98632554036172
++        },
++        "branches": {
++          "covered": 1162,
++          "total": 1319,
++          "percent": 88.09704321455648
++        },
++        "functions": {
++          "covered": 157,
++          "total": 160,
++          "percent": 98.125
++        },
++        "statements": {
++          "covered": 4216,
++          "total": 4534,
++          "percent": 92.98632554036172
++        }
++      }
++    },
++    {
++      "id": "layer:infrastructure",
++      "classification": "general",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\infrastructure\\postgres-audit-writer.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\infrastructure\\postgres-tenant-settings.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\outbox-relay.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\rabbitmq-event-bus-adapter.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\outbox-relay.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\persistence\\outbox-inbox-adapters.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\persistence\\postgres-event-publication.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\platform-token-verifier.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-authentication-session.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-bootstrap.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-identity-repository.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\postgres-session-status.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\infrastructure\\tenant-token-verifier.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\infrastructure\\templates\\module-template.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-administration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-tenant-repository.ts"
++      ],
++      "covered": 1367,
++      "total": 1644,
++      "metric": "lines (provisional)",
++      "threshold": 70,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 1367,
++          "total": 1644,
++          "percent": 83.1508515815085
++        },
++        "branches": {
++          "covered": 336,
++          "total": 428,
++          "percent": 78.50467289719626
++        },
++        "functions": {
++          "covered": 79,
++          "total": 87,
++          "percent": 90.80459770114942
++        },
++        "statements": {
++          "covered": 1367,
++          "total": 1644,
++          "percent": 83.1508515815085
++        }
++      }
++    },
++    {
++      "id": "layer:presentation",
++      "classification": "general",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\channels\\portal\\documentation-search.adapter.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\bootstrap-administrator-route.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\canonical-capability.adapter.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\publish-tenant-event-route.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-administration.adapter.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-routes.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-session-routes.ts",
++        "D:\\Coding\\sdd\\src\\channels\\rest\\tenant-user-routes.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\presentation\\configuration-handlers.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\presentation\\data-sovereignty-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\presentation\\health-status.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\presentation\\identity-handlers.ts"
++      ],
++      "covered": 1538,
++      "total": 1889,
++      "metric": "lines (provisional)",
++      "threshold": 60,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 1538,
++          "total": 1889,
++          "percent": 81.41874007411329
++        },
++        "branches": {
++          "covered": 315,
++          "total": 427,
++          "percent": 73.77049180327869
++        },
++        "functions": {
++          "covered": 35,
++          "total": 39,
++          "percent": 89.74358974358975
++        },
++        "statements": {
++          "covered": 1538,
++          "total": 1889,
++          "percent": 81.41874007411329
++        }
++      }
+     },
+     {
+-      "layer": "critical Application",
++      "id": "critical:identity-access:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\domain\\user-role.ts"
++      ],
++      "covered": 119,
++      "total": 119,
++      "metric": "lines (provisional)",
+       "threshold": 95,
+-      "linePercent": 96.19124797406808,
+-      "branchPercent": 92.38985313751668,
+-      "measuredPercent": 96.19124797406808,
+       "passed": true,
+-      "uncoveredProductionFiles": [
+-        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
++      "metrics": {
++        "lines": {
++          "covered": 119,
++          "total": 119,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 33,
++          "total": 33,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 7,
++          "total": 7,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 119,
++          "total": 119,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:identity-access:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\normalization.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\identity-repository.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\platform-token-verifier.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-token-verifier.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-user-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts"
++      ],
++      "covered": 508,
++      "total": 534,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 508,
++          "total": 534,
++          "percent": 95.13108614232209
++        },
++        "branches": {
++          "covered": 132,
++          "total": 148,
++          "percent": 89.1891891891892
++        },
++        "functions": {
++          "covered": 23,
++          "total": 24,
++          "percent": 95.83333333333334
++        },
++        "statements": {
++          "covered": 508,
++          "total": 534,
++          "percent": 95.13108614232209
++        }
++      }
++    },
++    {
++      "id": "critical:tenant:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\domain\\tenant.ts"
++      ],
++      "covered": 65,
++      "total": 65,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 65,
++          "total": 65,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 23,
++          "total": 23,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 5,
++          "total": 5,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 65,
++          "total": 65,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:tenant:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\delegated-administration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-provisioning-unit-of-work.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-repository.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\request-child-provisioning.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\tenant-lifecycle.ts"
++      ],
++      "covered": 511,
++      "total": 519,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 511,
++          "total": 519,
++          "percent": 98.45857418111753
++        },
++        "branches": {
++          "covered": 158,
++          "total": 161,
++          "percent": 98.13664596273291
++        },
++        "functions": {
++          "covered": 12,
++          "total": 12,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 511,
++          "total": 519,
++          "percent": 98.45857418111753
++        }
++      }
++    },
++    {
++      "id": "absent:audit:domain",
++      "classification": "absent",
++      "gating": false,
++      "files": [],
++      "covered": 0,
++      "total": 0,
++      "metric": "lines (provisional)",
++      "threshold": null,
++      "passed": false,
++      "metrics": {
++        "lines": {
++          "covered": 0,
++          "total": 0,
++          "percent": 0
++        },
++        "branches": {
++          "covered": 0,
++          "total": 0,
++          "percent": 0
++        },
++        "functions": {
++          "covered": 0,
++          "total": 0,
++          "percent": 0
++        },
++        "statements": {
++          "covered": 0,
++          "total": 0,
++          "percent": 0
++        }
++      }
++    },
++    {
++      "id": "critical:audit:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\ports\\audit-writer.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\record-identity-audit.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\tenant-audit.ts"
++      ],
++      "covered": 177,
++      "total": 177,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 177,
++          "total": 177,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 55,
++          "total": 58,
++          "percent": 94.82758620689656
++        },
++        "functions": {
++          "covered": 3,
++          "total": 3,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 177,
++          "total": 177,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:event-bus:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\domain-event.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-contract.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-ordering.ts"
++      ],
++      "covered": 135,
++      "total": 135,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 135,
++          "total": 135,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 46,
++          "total": 46,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 8,
++          "total": 8,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 135,
++          "total": 135,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:event-bus:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\event-bus.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\inbox.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox-relay.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\publish-tenant-event.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts"
++      ],
++      "covered": 418,
++      "total": 439,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 418,
++          "total": 439,
++          "percent": 95.21640091116174
++        },
++        "branches": {
++          "covered": 173,
++          "total": 186,
++          "percent": 93.01075268817203
++        },
++        "functions": {
++          "covered": 22,
++          "total": 22,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 418,
++          "total": 439,
++          "percent": 95.21640091116174
++        }
++      }
++    },
++    {
++      "id": "critical:api-publication:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts"
++      ],
++      "covered": 77,
++      "total": 77,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 77,
++          "total": 77,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 21,
++          "total": 21,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 3,
++          "total": 3,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 77,
++          "total": 77,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:api-publication:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\ports\\gateway-management.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\publication-service.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\validate-api-declaration.ts"
++      ],
++      "covered": 376,
++      "total": 384,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 376,
++          "total": 384,
++          "percent": 97.91666666666666
++        },
++        "branches": {
++          "covered": 83,
++          "total": 88,
++          "percent": 94.31818181818183
++        },
++        "functions": {
++          "covered": 10,
++          "total": 10,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 376,
++          "total": 384,
++          "percent": 97.91666666666666
++        }
++      }
++    },
++    {
++      "id": "critical:notification:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-delivery.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-intent.ts"
++      ],
++      "covered": 165,
++      "total": 165,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 165,
++          "total": 165,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 50,
++          "total": 50,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 5,
++          "total": 5,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 165,
++          "total": 165,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "critical:notification:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
+         "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\ports\\notification-delivery.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\query-delivery-status.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
+         "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts"
+-      ]
++      ],
++      "covered": 234,
++      "total": 246,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 234,
++          "total": 246,
++          "percent": 95.1219512195122
++        },
++        "branches": {
++          "covered": 54,
++          "total": 59,
++          "percent": 91.52542372881356
++        },
++        "functions": {
++          "covered": 6,
++          "total": 6,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 234,
++          "total": 246,
++          "percent": 95.1219512195122
++        }
++      }
+     },
+     {
+-      "layer": "Infrastructure",
+-      "threshold": 70,
+-      "linePercent": 83.1508515815085,
+-      "branchPercent": 78.06603773584906,
+-      "measuredPercent": 83.1508515815085,
++      "id": "critical:configuration:domain",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\domain\\configuration-records.ts"
++      ],
++      "covered": 32,
++      "total": 32,
++      "metric": "lines (provisional)",
++      "threshold": 95,
+       "passed": true,
+-      "uncoveredProductionFiles": [
+-        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
+-        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts"
+-      ]
++      "metrics": {
++        "lines": {
++          "covered": 32,
++          "total": 32,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 13,
++          "total": 13,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 2,
++          "total": 2,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 32,
++          "total": 32,
++          "percent": 100
++        }
++      }
+     },
+     {
+-      "layer": "Presentation",
+-      "threshold": 60,
+-      "linePercent": 81.41874007411329,
+-      "branchPercent": 73.77049180327869,
+-      "measuredPercent": 81.41874007411329,
++      "id": "critical:configuration:application",
++      "classification": "critical",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\tenant-settings.ts"
++      ],
++      "covered": 166,
++      "total": 169,
++      "metric": "lines (provisional)",
++      "threshold": 95,
+       "passed": true,
+-      "uncoveredProductionFiles": [
+-        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts"
+-      ]
++      "metrics": {
++        "lines": {
++          "covered": 166,
++          "total": 169,
++          "percent": 98.22485207100591
++        },
++        "branches": {
++          "covered": 58,
++          "total": 61,
++          "percent": 95.08196721311475
++        },
++        "functions": {
++          "covered": 3,
++          "total": 3,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 166,
++          "total": 169,
++          "percent": 98.22485207100591
++        }
++      }
+     },
+     {
+-      "layer": "generated feature",
++      "id": "pending:governance:domain",
++      "classification": "pending-human",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\capability-port.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\data-ownership.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\standards-models.ts"
++      ],
++      "covered": 34,
++      "total": 72,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 34,
++          "total": 72,
++          "percent": 47.22222222222222
++        },
++        "branches": {
++          "covered": 8,
++          "total": 11,
++          "percent": 72.72727272727273
++        },
++        "functions": {
++          "covered": 3,
++          "total": 5,
++          "percent": 60
++        },
++        "statements": {
++          "covered": 34,
++          "total": 72,
++          "percent": 47.22222222222222
++        }
++      }
++    },
++    {
++      "id": "pending:governance:application",
++      "classification": "pending-human",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification-report.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\channel-conformance.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\compliance-assessment.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\contract-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\coverage-enforcement.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\data-model-field-traceability.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\data-sovereignty-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\deployment-readiness.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\gate-status.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-data-declaration-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-evolution-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-alert-bridge.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\operation-task-registry.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\persistence-safety-certification.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\publish-standards.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\requirement-traceability.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-impact-preview.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts"
++      ],
++      "covered": 856,
++      "total": 988,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 856,
++          "total": 988,
++          "percent": 86.63967611336032
++        },
++        "branches": {
++          "covered": 233,
++          "total": 287,
++          "percent": 81.18466898954703
++        },
++        "functions": {
++          "covered": 30,
++          "total": 31,
++          "percent": 96.7741935483871
++        },
++        "statements": {
++          "covered": 856,
++          "total": 988,
++          "percent": 86.63967611336032
++        }
++      }
++    },
++    {
++      "id": "pending:module-catalog:domain",
++      "classification": "pending-human",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\domain\\module-catalog-models.ts"
++      ],
++      "covered": 23,
++      "total": 29,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 23,
++          "total": 29,
++          "percent": 79.3103448275862
++        },
++        "branches": {
++          "covered": 2,
++          "total": 4,
++          "percent": 50
++        },
++        "functions": {
++          "covered": 1,
++          "total": 2,
++          "percent": 50
++        },
++        "statements": {
++          "covered": 23,
++          "total": 29,
++          "percent": 79.3103448275862
++        }
++      }
++    },
++    {
++      "id": "pending:module-catalog:application",
++      "classification": "pending-human",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\catalog-queries.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\manifest-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\module-template.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\refresh-module-template.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-module.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-validation.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\submission-lifecycle.ts",
++        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts"
++      ],
++      "covered": 603,
++      "total": 679,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 603,
++          "total": 679,
++          "percent": 88.80706921944035
++        },
++        "branches": {
++          "covered": 103,
++          "total": 139,
++          "percent": 74.10071942446042
++        },
++        "functions": {
++          "covered": 19,
++          "total": 19,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 603,
++          "total": 679,
++          "percent": 88.80706921944035
++        }
++      }
++    },
++    {
++      "id": "shared:application",
++      "classification": "pending-human",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\shared\\application\\canonical-capability-invoker.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\composition\\register-contexts.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\errors\\error-hierarchy.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\persistence\\persistence-ports.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\security\\request-context.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\validation\\comparison-keys.ts",
++        "D:\\Coding\\sdd\\src\\shared\\application\\validation\\request-validation.ts"
++      ],
++      "covered": 367,
++      "total": 399,
++      "metric": "lines (provisional)",
++      "threshold": 95,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 367,
++          "total": 399,
++          "percent": 91.97994987468672
++        },
++        "branches": {
++          "covered": 113,
++          "total": 132,
++          "percent": 85.60606060606061
++        },
++        "functions": {
++          "covered": 29,
++          "total": 30,
++          "percent": 96.66666666666667
++        },
++        "statements": {
++          "covered": 367,
++          "total": 399,
++          "percent": 91.97994987468672
++        }
++      }
++    },
++    {
++      "id": "shared:domain",
++      "classification": "non-critical",
++      "gating": false,
++      "files": [
++        "D:\\Coding\\sdd\\src\\shared\\domain\\domain-error.ts"
++      ],
++      "covered": 9,
++      "total": 9,
++      "metric": "lines (provisional)",
++      "threshold": 85,
++      "passed": true,
++      "metrics": {
++        "lines": {
++          "covered": 9,
++          "total": 9,
++          "percent": 100
++        },
++        "branches": {
++          "covered": 1,
++          "total": 1,
++          "percent": 100
++        },
++        "functions": {
++          "covered": 1,
++          "total": 1,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 9,
++          "total": 9,
++          "percent": 100
++        }
++      }
++    },
++    {
++      "id": "generated-feature:provisional-status-quo",
++      "classification": "provisional",
++      "gating": true,
++      "files": [
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\index.ts",
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\standalone-extension.ts",
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\derived-projection.ts",
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts",
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\private-persistence.adapter.ts",
++        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\private-persistence.port.ts"
++      ],
++      "covered": 199,
++      "total": 215,
++      "metric": "lines (provisional)",
+       "threshold": 85,
+-      "linePercent": 92.55813953488372,
+-      "branchPercent": 82.14285714285714,
+-      "measuredPercent": 92.55813953488372,
+       "passed": true,
+-      "uncoveredProductionFiles": [
+-        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts"
+-      ]
++      "metrics": {
++        "lines": {
++          "covered": 199,
++          "total": 215,
++          "percent": 92.55813953488372
++        },
++        "branches": {
++          "covered": 46,
++          "total": 56,
++          "percent": 82.14285714285714
++        },
++        "functions": {
++          "covered": 15,
++          "total": 15,
++          "percent": 100
++        },
++        "statements": {
++          "covered": 199,
++          "total": 215,
++          "percent": 92.55813953488372
++        }
++      }
++    }
++  ],
++  "pendingHuman": [
++    "pending:governance:domain",
++    "pending:governance:application",
++    "pending:module-catalog:domain",
++    "pending:module-catalog:application"
++  ],
++  "sharedScopes": [
++    "shared:application",
++    "shared:domain"
++  ],
++  "unmappedFiles": [
++    {
++      "path": "src/main.ts",
++      "status": "REQUER_HUMANO R5",
++      "reason": "G9"
++    },
++    {
++      "path": "packages/cli/",
++      "status": "REQUER_HUMANO R5",
++      "reason": "G9"
++    },
++    {
++      "path": "src/contexts/identity-access/contracts/",
++      "status": "REQUER_HUMANO R5",
++      "reason": "G9"
++    },
++    {
++      "path": "src/shared/observability/",
++      "status": "REQUER_HUMANO R5",
++      "reason": "G9"
++    },
++    {
++      "path": "packages/extension-sdk/",
++      "status": "provisional generated-feature scope only (ADR-002)",
++      "reason": "G9; R1-R3 pending"
++    },
++    {
++      "path": "scripts/",
++      "status": "REQUER_HUMANO R5",
++      "reason": "tooling is not a constitutional layer"
+     }
+-  ]
++  ],
++  "unlistedUnmappedFiles": []
+ }
+\ No newline at end of file
+diff --git a/scripts/check-coverage-thresholds.mjs b/scripts/check-coverage-thresholds.mjs
+index 475662b..2a5114c 100644
+--- a/scripts/check-coverage-thresholds.mjs
++++ b/scripts/check-coverage-thresholds.mjs
+@@ -1,69 +1,185 @@
+ import { readFileSync } from 'node:fs';
+ import { resolve } from 'node:path';
+ 
+-const criticalContexts = [
+-  'identity-access',
+-  'tenant',
+-  'audit',
+-  'event-bus',
+-  'api-publication',
+-  'notification',
+-  'configuration',
+-];
+-
++const manifestPath = resolve('scripts', 'coverage-scopes.manifest.json');
+ const summaryPath = resolve('coverage', 'coverage-summary.json');
+-const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
++
++function loadJson(path, label) {
++  try {
++    return JSON.parse(readFileSync(path, 'utf8'));
++  } catch (error) {
++    console.error(`Missing or invalid ${label}: ${path}`);
++    console.error(error instanceof Error ? error.message : 'UnknownFailure');
++    process.exit(1);
++  }
++}
++
++const manifest = loadJson(manifestPath, 'coverage scope manifest');
++const summary = loadJson(summaryPath, 'coverage summary');
+ 
+ function normalize(path) {
+   return path.replaceAll('\\', '/');
+ }
+ 
+-function criticalMatch(path, layer) {
++function matches(path, patterns) {
+   const normalized = normalize(path);
+-  return criticalContexts.some((context) =>
+-    normalized.includes(`/src/contexts/${context}/${layer}/`)
+-  );
++  return patterns.some((pattern) => normalized.includes(pattern));
+ }
+ 
+-const scopes = [
+-  { name: 'Domain', threshold: 85, match: (path) => normalize(path).includes('/domain/') },
+-  { name: 'critical Domain', threshold: 95, match: (path) => criticalMatch(path, 'domain') },
+-  { name: 'Application', threshold: 85, match: (path) => normalize(path).includes('/application/') },
+-  { name: 'critical Application', threshold: 95, match: (path) => criticalMatch(path, 'application') },
+-  { name: 'Infrastructure', threshold: 70, match: (path) => normalize(path).includes('/infrastructure/') },
+-  { name: 'Presentation', threshold: 60, match: (path) => normalize(path).includes('/presentation/') || normalize(path).includes('/channels/') },
+-  { name: 'generated feature', threshold: 85, match: (path) => normalize(path).includes('/packages/extension-sdk/') || normalize(path).includes('fixture') },
+-];
+-
+ function aggregate(entries) {
+-  let linesCovered = 0;
+-  let linesTotal = 0;
+-  let branchesCovered = 0;
+-  let branchesTotal = 0;
+-  for (const entry of entries) {
+-    linesCovered += entry.lines?.covered ?? 0;
+-    linesTotal += entry.lines?.total ?? 0;
+-    branchesCovered += entry.branches?.covered ?? 0;
+-    branchesTotal += entry.branches?.total ?? 0;
++  const result = {};
++  for (const metric of manifest.reportedMetrics) {
++    let covered = 0;
++    let total = 0;
++    for (const entry of entries) {
++      covered += entry.metrics[metric]?.covered ?? 0;
++      total += entry.metrics[metric]?.total ?? 0;
++    }
++    result[metric] = {
++      covered,
++      total,
++      percent: total === 0 ? 0 : (covered / total) * 100,
++    };
+   }
+-  return {
+-    line: linesTotal === 0 ? 0 : (linesCovered / linesTotal) * 100,
+-    branch: branchesTotal === 0 ? 0 : (branchesCovered / branchesTotal) * 100,
+-  };
++  return result;
+ }
+ 
++const entries = Object.entries(summary)
++  .filter(([path]) => path !== 'total')
++  .map(([path, metrics]) => ({ path, metrics }));
++
+ let failed = false;
+-console.log('Per-layer coverage enforcement');
+-for (const scope of scopes) {
+-  const entries = Object.entries(summary)
+-    .filter(([path]) => path !== 'total' && scope.match(path))
+-    .map(([, metrics]) => metrics);
+-  const totals = aggregate(entries);
+-  const measured = totals.line;
+-  const passed = measured >= scope.threshold;
++const reports = [];
++
++function report(scope, selectedEntries) {
++  const metrics = aggregate(selectedEntries);
++  const gatingMetric = metrics[manifest.gatingMetric];
++  const zeroDenominator = scope.gating && gatingMetric.total === 0;
++  const passed =
++    !zeroDenominator &&
++    (!scope.gating || gatingMetric.percent >= scope.threshold);
++  const item = {
++    id: scope.id,
++    classification: scope.classification,
++    gating: scope.gating,
++    files: selectedEntries.map((entry) => entry.path).sort(),
++    covered: gatingMetric.covered,
++    total: gatingMetric.total,
++    metric: `${manifest.gatingMetric} (provisional)`,
++    threshold: scope.threshold ?? null,
++    passed,
++  };
++  reports.push(item);
+   console.log(
+-    `${scope.name}: tests=${entries.length} line=${totals.line.toFixed(2)}% branch=${totals.branch.toFixed(2)}% measured=${measured.toFixed(2)}% threshold=${scope.threshold}% ${passed ? 'PASS' : 'FAIL'}`,
++    `${scope.id}: classification=${scope.classification} gating=${scope.gating} files=${item.files.length} line=${metrics.lines.percent.toFixed(2)}% branch=${metrics.branches.percent.toFixed(2)}% functions=${metrics.functions.percent.toFixed(2)}% statements=${metrics.statements.percent.toFixed(2)}% threshold=${item.threshold ?? 'n/a'} ${passed ? 'PASS' : 'FAIL'}`,
++  );
++  if (zeroDenominator) {
++    console.error(`${scope.id}: zero denominator`);
++  }
++  if (!passed && scope.gating) failed = true;
++}
++
++for (const scope of manifest.generalScopes) {
++  report(
++    scope,
++    entries.filter((entry) => matches(entry.path, scope.match)),
+   );
+-  if (!passed) failed = true;
+ }
++
++const contextPairs = new Set();
++for (const scope of manifest.contextScopes) {
++  if (scope.classification === 'absent') {
++    const unexpected = entries.filter((entry) =>
++      matches(entry.path, [scope.path]),
++    );
++    if (unexpected.length > 0) {
++      console.error(`${scope.id}: absent scope now has files`);
++      failed = true;
++    }
++    report(scope, unexpected);
++    continue;
++  }
++  contextPairs.add(`${scope.context}:${scope.layer}`);
++  report(
++    scope,
++    entries.filter((entry) => matches(entry.path, [scope.path])),
++  );
++}
++
++for (const entry of entries) {
++  const match = normalize(entry.path).match(
++    /\/src\/contexts\/([^/]+)\/(domain|application)\//,
++  );
++  if (match && !contextPairs.has(`${match[1]}:${match[2]}`)) {
++    console.error(
++      `Missing context scope for ${match[1]}:${match[2]}: ${entry.path}`,
++    );
++    failed = true;
++  }
++}
++
++for (const pair of manifest.appliedCriticalBaseline) {
++  const [context, layer] = pair.split(':');
++  const baselineScope = manifest.contextScopes.find(
++    (scope) => scope.context === context && scope.layer === layer,
++  );
++  if (
++    baselineScope?.classification !== 'critical' ||
++    baselineScope.gating !== true
++  ) {
++    console.error(`Applied critical baseline is not gating: ${pair}`);
++    failed = true;
++  }
++}
++
++for (const scope of manifest.sharedScopes) {
++  report(
++    scope,
++    entries.filter((entry) => matches(entry.path, [scope.path])),
++  );
++}
++
++const generated = manifest.generatedFeatureProvisional;
++report(
++  generated,
++  entries.filter((entry) => matches(entry.path, generated.match)),
++);
++
++for (const entry of entries) {
++  const inConstitutionalScope =
++    manifest.generalScopes.some((scope) => matches(entry.path, scope.match)) ||
++    manifest.sharedScopes.some((scope) => matches(entry.path, [scope.path])) ||
++    manifest.contextScopes.some(
++      (scope) =>
++        scope.path && matches(entry.path, [scope.path]),
++    ) ||
++    matches(entry.path, generated.match);
++  const listedUnmapped = manifest.unmappedFiles.some((scope) =>
++    matches(entry.path, [scope.path]),
++  );
++  if (!inConstitutionalScope && !listedUnmapped) {
++    console.error(`Unlisted unmapped measured file: ${entry.path}`);
++    failed = true;
++  }
++}
++
++for (const scope of [...manifest.generalScopes, ...manifest.contextScopes]) {
++  const constitutionalMinimum = scope.id.includes('critical:')
++    ? 95
++    : scope.layer === 'domain' || scope.layer === 'application'
++      ? 85
++      : scope.layer === 'infrastructure'
++        ? 70
++        : scope.layer === 'presentation'
++          ? 60
++          : 0;
++  if (
++    typeof scope.threshold === 'number' &&
++    scope.threshold < constitutionalMinimum
++  ) {
++    console.error(`Threshold below constitutional value: ${scope.id}`);
++    failed = true;
++  }
++}
++
+ process.exit(failed ? 1 : 0);
+diff --git a/scripts/write-real-coverage-report.mjs b/scripts/write-real-coverage-report.mjs
+index ae28ed4..9239476 100644
+--- a/scripts/write-real-coverage-report.mjs
++++ b/scripts/write-real-coverage-report.mjs
+@@ -2,98 +2,129 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+ import { resolve } from 'node:path';
+ 
+ const summaryPath = resolve('coverage', 'coverage-summary.json');
++const manifestPath = resolve('scripts', 'coverage-scopes.manifest.json');
+ const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
++const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+ 
+ function normalize(path) {
+   return path.replaceAll('\\', '/');
+ }
+ 
+-const criticalContexts = [
+-  'identity-access',
+-  'tenant',
+-  'audit',
+-  'event-bus',
+-  'api-publication',
+-  'notification',
+-  'configuration',
+-];
+-
+-function criticalContextPathMatch(path, layer) {
++function matches(path, patterns) {
+   const normalized = normalize(path);
+-  return criticalContexts.some((context) =>
+-    normalized.includes(`/src/contexts/${context}/${layer}/`)
+-  );
++  return patterns.some((pattern) => normalized.includes(pattern));
+ }
+ 
+-const scopes = [
+-  { name: 'Domain', threshold: 85, match: (path) => normalize(path).includes('/domain/') },
+-  { name: 'critical Domain', threshold: 95, match: (path) => criticalContextPathMatch(path, 'domain') },
+-  { name: 'Application', threshold: 85, match: (path) => normalize(path).includes('/application/') },
+-  { name: 'critical Application', threshold: 95, match: (path) => criticalContextPathMatch(path, 'application') },
+-  { name: 'Infrastructure', threshold: 70, match: (path) => normalize(path).includes('/infrastructure/') },
+-  { name: 'Presentation', threshold: 60, match: (path) => normalize(path).includes('/presentation/') || normalize(path).includes('/channels/') },
+-  { name: 'generated feature', threshold: 85, match: (path) => normalize(path).includes('/packages/extension-sdk/') || normalize(path).includes('fixture') },
+-];
+-
+-const criticalContextFiles = Object.keys(summary)
+-  .filter((path) =>
+-    criticalContexts.some((context) => {
+-      const normalized = normalize(path);
+-      return (
+-        normalized.includes(`/src/contexts/${context}/domain/`) ||
+-        normalized.includes(`/src/contexts/${context}/application/`)
+-      );
+-    }),
+-  );
+-
+ function aggregate(entries) {
+-  let lines = { covered: 0, total: 0 };
+-  let branches = { covered: 0, total: 0 };
+-  for (const entry of entries) {
+-    lines.covered += entry.lines?.covered ?? 0;
+-    lines.total += entry.lines?.total ?? 0;
+-    branches.covered += entry.branches?.covered ?? 0;
+-    branches.total += entry.branches?.total ?? 0;
++  const result = {};
++  for (const metric of manifest.reportedMetrics) {
++    let covered = 0;
++    let total = 0;
++    for (const entry of entries) {
++      covered += entry.metrics[metric]?.covered ?? 0;
++      total += entry.metrics[metric]?.total ?? 0;
++    }
++    result[metric] = {
++      covered,
++      total,
++      percent: total === 0 ? 0 : (covered / total) * 100,
++    };
+   }
+-  return {
+-    line: lines.total === 0 ? 0 : (lines.covered / lines.total) * 100,
+-    branch: branches.total === 0 ? 0 : (branches.covered / branches.total) * 100,
+-  };
++  return result;
+ }
+ 
+-const layers = scopes.map((scope) => {
+-  const entries = Object.entries(summary)
+-    .filter(([path]) => path !== 'total' && scope.match(path))
+-    .map(([path, metrics]) => ({ path, ...metrics }));
+-  const totals = aggregate(entries);
+-  const measured = totals.line;
+-  const uncoveredProductionFiles = entries
+-    .filter((entry) => (entry.lines?.pct ?? 100) < scope.threshold)
+-    .map((entry) => entry.path)
+-    .sort();
++const entries = Object.entries(summary)
++  .filter(([path]) => path !== 'total')
++  .map(([path, metrics]) => ({ path, metrics }));
++
++function scopeReport(scope, selectedEntries) {
++  const metrics = aggregate(selectedEntries);
++  const selected = metrics[manifest.gatingMetric];
++  const passed =
++    scope.classification === 'absent'
++      ? false
++      : !scope.gating || (selected.total > 0 && selected.percent >= scope.threshold);
+   return {
+-    layer: scope.name,
+-    threshold: scope.threshold,
+-    linePercent: totals.line,
+-    branchPercent: totals.branch,
+-    measuredPercent: measured,
+-    passed: measured >= scope.threshold,
+-    uncoveredProductionFiles,
++    id: scope.id,
++    classification: scope.classification,
++    gating: scope.gating,
++    files: selectedEntries.map((entry) => entry.path).sort(),
++    covered: selected.covered,
++    total: selected.total,
++    metric: `${manifest.gatingMetric} (provisional)`,
++    threshold: scope.threshold ?? null,
++    passed,
++    metrics,
+   };
+-});
++}
++
++const scopes = [];
++for (const scope of manifest.generalScopes) {
++  scopes.push(
++    scopeReport(
++      scope,
++      entries.filter((entry) => matches(entry.path, scope.match)),
++    ),
++  );
++}
++for (const scope of manifest.contextScopes) {
++  scopes.push(
++    scopeReport(
++      scope,
++      entries.filter((entry) => matches(entry.path, [scope.path])),
++    ),
++  );
++}
++for (const scope of manifest.sharedScopes) {
++  scopes.push(
++    scopeReport(
++      scope,
++      entries.filter((entry) => matches(entry.path, [scope.path])),
++    ),
++  );
++}
++scopes.push(
++  scopeReport(
++    manifest.generatedFeatureProvisional,
++    entries.filter((entry) =>
++      matches(entry.path, manifest.generatedFeatureProvisional.match),
++    ),
++  ),
++);
++
++const unmapped = entries.filter(
++  (entry) =>
++    !manifest.unmappedFiles.some((scope) => matches(entry.path, [scope.path])) &&
++    !manifest.generalScopes.some((scope) => matches(entry.path, scope.match)) &&
++    !manifest.contextScopes.some((scope) =>
++      matches(entry.path, [scope.path]),
++    ) &&
++    !manifest.sharedScopes.some((scope) => matches(entry.path, [scope.path])) &&
++    !matches(entry.path, manifest.generatedFeatureProvisional.match),
++).map((entry) => entry.path);
+ 
+ mkdirSync(resolve('evidence', 'reports'), { recursive: true });
+ writeFileSync(
+   resolve('evidence', 'reports', 'coverage-report.json'),
+-  JSON.stringify({
+-    generatedBy: 'T137',
+-    provider: '@vitest/coverage-v8',
+-    providerVersion: '3.2.7',
+-    realLineBranchCoverage: true,
+-    crossLayerAveraging: false,
+-    criticalSubsetAuthority: 'scope decision, owner-approved',
+-    criticalContexts,
+-    criticalContextFiles,
+-    layers,
+-  }, null, 2),
++  JSON.stringify(
++    {
++      generatedBy: 'T137',
++      provider: '@vitest/coverage-v8',
++      providerVersion: '3.2.7',
++      realLineBranchCoverage: true,
++      crossLayerAveraging: false,
++      criticalSubsetAuthority:
++        'ADR-001-critical-scope (PROPOSED); no recorded owner approval',
++      appliedCriticalBaseline: manifest.appliedCriticalBaseline,
++      scopes,
++      pendingHuman: manifest.contextScopes
++        .filter((scope) => scope.classification === 'pending-human')
++        .map((scope) => scope.id),
++      sharedScopes: manifest.sharedScopes.map((scope) => scope.id),
++      unmappedFiles: manifest.unmappedFiles,
++      unlistedUnmappedFiles: unmapped,
++    },
++    null,
++    2,
++  ),
+ );
+diff --git a/scripts/coverage-scopes.manifest.json b/scripts/coverage-scopes.manifest.json
+new file mode 100644
+index 0000000..592a91b
+--- /dev/null
++++ b/scripts/coverage-scopes.manifest.json
+@@ -0,0 +1,69 @@
++{
++  "schemaVersion": 1,
++  "constitutionVersion": "2.4.1",
++  "decision": "ADR-001-critical-scope (ACCEPTED_UNDER_DELEGATION, §7 Firm baseline)",
++  "gatingMetric": "lines",
++  "gatingMetricStatus": "provisional until ADR-001 R2",
++  "reportedMetrics": ["lines", "branches", "functions", "statements"],
++  "generalScopes": [
++    { "id": "layer:domain", "classification": "general", "gating": true, "layer": "domain", "threshold": 85, "match": ["/domain/"] },
++    { "id": "layer:application", "classification": "general", "gating": true, "layer": "application", "threshold": 85, "match": ["/application/"] },
++    { "id": "layer:infrastructure", "classification": "general", "gating": true, "layer": "infrastructure", "threshold": 70, "match": ["/infrastructure/"] },
++    { "id": "layer:presentation", "classification": "general", "gating": true, "layer": "presentation", "threshold": 60, "match": ["/presentation/", "/channels/"] }
++  ],
++  "appliedCriticalBaseline": [
++    "identity-access:domain",
++    "identity-access:application",
++    "tenant:domain",
++    "tenant:application",
++    "audit:application",
++    "event-bus:domain",
++    "event-bus:application",
++    "api-publication:domain",
++    "api-publication:application",
++    "notification:domain",
++    "notification:application",
++    "configuration:domain",
++    "configuration:application"
++  ],
++  "contextScopes": [
++    { "id": "critical:identity-access:domain", "context": "identity-access", "layer": "domain", "path": "src/contexts/identity-access/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "spec.md:115; SC-015; FR-121", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:identity-access:application", "context": "identity-access", "layer": "application", "path": "src/contexts/identity-access/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "spec.md:115; SC-015; FR-121", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:tenant:domain", "context": "tenant", "layer": "domain", "path": "src/contexts/tenant/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 tenant/user creation", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:tenant:application", "context": "tenant", "layer": "application", "path": "src/contexts/tenant/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 tenant/user creation", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "absent:audit:domain", "context": "audit", "layer": "domain", "path": "src/contexts/audit/domain/", "classification": "absent", "gating": false, "reason": "no src/contexts/audit/domain files", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:audit:application", "context": "audit", "layer": "application", "path": "src/contexts/audit/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 immutable audit logs", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:event-bus:domain", "context": "event-bus", "layer": "domain", "path": "src/contexts/event-bus/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:event-bus:application", "context": "event-bus", "layer": "application", "path": "src/contexts/event-bus/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:api-publication:domain", "context": "api-publication", "layer": "domain", "path": "src/contexts/api-publication/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:api-publication:application", "context": "api-publication", "layer": "application", "path": "src/contexts/api-publication/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:notification:domain", "context": "notification", "layer": "domain", "path": "src/contexts/notification/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:notification:application", "context": "notification", "layer": "application", "path": "src/contexts/notification/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
++    { "id": "critical:configuration:domain", "context": "configuration", "layer": "domain", "path": "src/contexts/configuration/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 configuration events", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "critical:configuration:application", "context": "configuration", "layer": "application", "path": "src/contexts/configuration/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 configuration events", "authority": "ADR-001 §7 firm baseline" },
++    { "id": "pending:governance:domain", "context": "governance", "layer": "domain", "path": "src/contexts/governance/domain/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
++    { "id": "pending:governance:application", "context": "governance", "layer": "application", "path": "src/contexts/governance/application/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
++    { "id": "pending:module-catalog:domain", "context": "module-catalog", "layer": "domain", "path": "src/contexts/module-catalog/domain/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
++    { "id": "pending:module-catalog:application", "context": "module-catalog", "layer": "application", "path": "src/contexts/module-catalog/application/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" }
++  ],
++  "sharedScopes": [
++    { "id": "shared:application", "path": "src/shared/application/", "layer": "application", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R4", "note": "counted only in general Application ≥85%" },
++    { "id": "shared:domain", "path": "src/shared/domain/", "layer": "domain", "classification": "non-critical", "gating": false, "threshold": 85, "authority": "ADR-001 §7 firm baseline" }
++  ],
++  "unmappedFiles": [
++    { "path": "src/main.ts", "status": "REQUER_HUMANO R5", "reason": "G9" },
++    { "path": "packages/cli/", "status": "REQUER_HUMANO R5", "reason": "G9" },
++    { "path": "src/contexts/identity-access/contracts/", "status": "REQUER_HUMANO R5", "reason": "G9" },
++    { "path": "src/shared/observability/", "status": "REQUER_HUMANO R5", "reason": "G9" },
++    { "path": "packages/extension-sdk/", "status": "provisional generated-feature scope only (ADR-002)", "reason": "G9; R1-R3 pending" },
++    { "path": "scripts/", "status": "REQUER_HUMANO R5", "reason": "tooling is not a constitutional layer" }
++  ],
++  "generatedFeatureProvisional": {
++    "id": "generated-feature:provisional-status-quo",
++    "name": "generated feature (provisional, ADR-002 PENDENTE_HUMANO, not evidence)",
++    "classification": "provisional",
++    "gating": true,
++    "threshold": 85,
++    "match": ["/packages/extension-sdk/", "fixture"]
++  }
++}
+diff --git a/tests/governance/coverage-threshold-independence.test.ts b/tests/governance/coverage-threshold-independence.test.ts
+new file mode 100644
+index 0000000..0e94348
+--- /dev/null
++++ b/tests/governance/coverage-threshold-independence.test.ts
+@@ -0,0 +1,216 @@
++import { execFileSync } from 'node:child_process';
++import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++
++const root = resolve(__dirname, '../..');
++const node = process.execPath;
++
++function fixture(summary: Record<string, unknown>) {
++  const directory = join(tmpdir(), `r6e-coverage-${crypto.randomUUID()}`);
++  mkdirSync(join(directory, 'scripts'), { recursive: true });
++  mkdirSync(join(directory, 'coverage'), { recursive: true });
++  cpSync(
++    join(root, 'scripts/check-coverage-thresholds.mjs'),
++    join(directory, 'scripts/check-coverage-thresholds.mjs'),
++  );
++  cpSync(
++    join(root, 'scripts/coverage-scopes.manifest.json'),
++    join(directory, 'scripts/coverage-scopes.manifest.json'),
++  );
++  writeFileSync(
++    join(directory, 'coverage/coverage-summary.json'),
++    JSON.stringify(summary),
++  );
++  return directory;
++}
++
++function entry(covered: number, total: number) {
++  return {
++    lines: { covered, total, skipped: 0, pct: (covered / total) * 100 },
++    statements: { covered, total, skipped: 0, pct: (covered / total) * 100 },
++    functions: { covered: 1, total: 1, skipped: 0, pct: 100 },
++    branches: { covered: 1, total: 1, skipped: 0, pct: 100 },
++  };
++}
++
++function baseline(): Record<string, ReturnType<typeof entry>> {
++  return {
++    'D:\\repo\\src\\contexts\\identity-access\\domain\\identity.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\identity-access\\application\\identity.ts': entry(95, 100),
++    'D:\\repo\\src\\contexts\\tenant\\domain\\tenant.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\tenant\\application\\tenant.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\audit\\application\\audit.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\event-bus\\domain\\event.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\event-bus\\application\\event.ts': entry(95, 100),
++    'D:\\repo\\src\\contexts\\api-publication\\domain\\api.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\api-publication\\application\\api.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\notification\\domain\\notification.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\notification\\application\\notification.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\configuration\\domain\\configuration.ts': entry(100, 100),
++    'D:\\repo\\src\\contexts\\configuration\\application\\configuration.ts': entry(100, 100),
++    'D:\\repo\\src\\shared\\domain\\shared.ts': entry(100, 100),
++    'D:\\repo\\src\\shared\\application\\shared.ts': entry(100, 100),
++    'D:\\repo\\src\\feature\\infrastructure\\adapter.ts': entry(100, 100),
++    'D:\\repo\\src\\feature\\presentation\\handler.ts': entry(100, 100),
++    'D:\\repo\\packages\\extension-sdk\\fixture.ts': entry(100, 100),
++  };
++}
++
++describe('coverage threshold independence', () => {
++  it('C74 fails only the scope below target while all other scopes pass', () => {
++    const summary = baseline();
++    summary['D:\\repo\\src\\contexts\\notification\\application\\notification.ts'] =
++      entry(94, 100);
++    const directory = fixture(summary);
++
++    let output = '';
++    try {
++      execFileSync(node, ['scripts/check-coverage-thresholds.mjs'], {
++        cwd: directory,
++        stdio: ['ignore', 'pipe', 'pipe'],
++      });
++    } catch (error: unknown) {
++      const processError = error as { stdout?: Buffer; stderr?: Buffer };
++      output = Buffer.concat([
++        processError.stdout ?? Buffer.alloc(0),
++        processError.stderr ?? Buffer.alloc(0),
++      ]).toString();
++    }
++    expect(output).toContain(
++      'critical:notification:application',
++    );
++    expect(output).toContain('FAIL');
++    expect(output).toContain(
++      'critical:tenant:application: classification=critical gating=true',
++    );
++    expect(output).toMatch(/critical:tenant:application:.* PASS/);
++  });
++
++  it('C77 fails one critical Domain scope below 95% while aggregate remains above 95%', () => {
++    const summary = baseline();
++    summary['D:\\repo\\src\\contexts\\identity-access\\domain\\identity.ts'] =
++      entry(94, 100);
++    const directory = fixture(summary);
++    let output = '';
++    try {
++      execFileSync(node, ['scripts/check-coverage-thresholds.mjs'], {
++        cwd: directory,
++        stdio: ['ignore', 'pipe', 'pipe'],
++      });
++    } catch (error: unknown) {
++      const processError = error as { stdout?: Buffer };
++      output = processError.stdout?.toString() ?? '';
++    }
++    expect(output).toContain('critical:identity-access:domain:');
++    expect(output).toMatch(
++      /critical:identity-access:domain:.*line=94\.00%.*FAIL/,
++    );
++    expect(output).toContain('FAIL');
++  });
++
++  it('C78 fails one critical Application scope below 95% while aggregate remains above 95%', () => {
++    const summary = baseline();
++    summary['D:\\repo\\src\\contexts\\configuration\\application\\configuration.ts'] =
++      entry(94, 100);
++    const directory = fixture(summary);
++    let output = '';
++    try {
++      execFileSync(node, ['scripts/check-coverage-thresholds.mjs'], {
++        cwd: directory,
++        stdio: ['ignore', 'pipe', 'pipe'],
++      });
++    } catch (error: unknown) {
++      const processError = error as { stdout?: Buffer };
++      output = processError.stdout?.toString() ?? '';
++    }
++    expect(output).toContain('critical:configuration:application:');
++    expect(output).toMatch(
++      /critical:configuration:application:.*line=94\.00%.*FAIL/,
++    );
++    expect(output).toContain('FAIL');
++  });
++
++  for (const layer of ['domain', 'application'] as const) {
++    const clause = layer === 'domain' ? 'C75' : 'C76';
++    it(`${clause} fails ${layer === 'domain' ? 'Domain' : 'Application'} at 84.99% and passes at 85%`, () => {
++      const summary = baseline();
++      const sharedPath = `D:\\repo\\src\\shared\\${layer}\\shared.ts`;
++      for (const [path] of Object.entries(summary)) {
++        if (path.includes(`\\${layer}\\`) && path !== sharedPath) {
++          summary[path] = entry(9500, 10000);
++        }
++      }
++      const criticalCount = Object.keys(summary).filter(
++        (path) => path.includes(`\\src\\contexts\\`) &&
++          path.includes(`\\${layer}\\`),
++      ).length;
++      const sharedUncoveredBelow =
++        layer === 'domain'
++          ? 7059
++          : Math.ceil((criticalCount * 950000) / 85) -
++            criticalCount * 10000;
++      summary[sharedPath] = entry(0, sharedUncoveredBelow);
++      let below = '';
++      const belowDirectory = fixture(summary);
++      try {
++        execFileSync(process.execPath, ['scripts/check-coverage-thresholds.mjs'], {
++          cwd: belowDirectory,
++          stdio: ['ignore', 'pipe', 'pipe'],
++        });
++      } catch (error: unknown) {
++        below = (error as { stdout?: Buffer }).stdout?.toString() ?? '';
++      }
++      expect(below).toMatch(
++        new RegExp(`layer:${layer}:.*line=85\\.00%.*FAIL`),
++      );
++
++      summary[sharedPath] = entry(0, sharedUncoveredBelow - 1);
++      const atThreshold = fixture(summary);
++      const passOutput = execFileSync(
++        process.execPath,
++        ['scripts/check-coverage-thresholds.mjs'],
++        { cwd: atThreshold, stdio: ['pipe', 'pipe'] },
++      ).toString();
++      expect(passOutput).toMatch(
++        new RegExp(`layer:${layer}:.*PASS`),
++      );
++    });
++  }
++
++  for (const testCase of [
++    {
++      name: 'C79 fails Infrastructure at 69.99%',
++      id: 'layer:infrastructure',
++      path: 'D:\\repo\\src\\feature\\infrastructure\\adapter.ts',
++      covered: 6999,
++      total: 10000,
++    },
++    {
++      name: 'C80 fails Presentation at 59.99%',
++      id: 'layer:presentation',
++      path: 'D:\\repo\\src\\feature\\presentation\\handler.ts',
++      covered: 5999,
++      total: 10000,
++    },
++  ]) {
++    it(testCase.name, () => {
++      const summary = baseline();
++      summary[testCase.path] = entry(testCase.covered, testCase.total);
++      const directory = fixture(summary);
++      let output = '';
++      try {
++        execFileSync(process.execPath, ['scripts/check-coverage-thresholds.mjs'], {
++          cwd: directory,
++          stdio: ['ignore', 'pipe', 'pipe'],
++        });
++      } catch (error: unknown) {
++        output = (error as { stdout?: Buffer }).stdout?.toString() ?? '';
++      }
++      expect(output).toMatch(
++        new RegExp(`${testCase.id}:.*line=${(testCase.covered / 100).toFixed(2)}%.*FAIL`),
++      );
++    });
++  }
++});
+diff --git a/tests/governance/coverage-scope-manifest.test.ts b/tests/governance/coverage-scope-manifest.test.ts
+new file mode 100644
+index 0000000..fe8e69c
+--- /dev/null
++++ b/tests/governance/coverage-scope-manifest.test.ts
+@@ -0,0 +1,149 @@
++import { execFileSync } from 'node:child_process';
++import {
++  cpSync,
++  mkdirSync,
++  readFileSync,
++  unlinkSync,
++  writeFileSync,
++} from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++
++const root = resolve(__dirname, '../..');
++const manifestPath = join(root, 'scripts/coverage-scopes.manifest.json');
++
++function fixture() {
++  const directory = join(tmpdir(), `r6e-manifest-${crypto.randomUUID()}`);
++  mkdirSync(join(directory, 'scripts'), { recursive: true });
++  mkdirSync(join(directory, 'coverage'), { recursive: true });
++  cpSync(
++    join(root, 'scripts/check-coverage-thresholds.mjs'),
++    join(directory, 'scripts/check-coverage-thresholds.mjs'),
++  );
++  cpSync(manifestPath, join(directory, 'scripts/coverage-scopes.manifest.json'));
++  writeFileSync(
++    join(directory, 'coverage/coverage-summary.json'),
++    JSON.stringify({}),
++  );
++  return directory;
++}
++
++function run(directory: string) {
++  try {
++    execFileSync(process.execPath, ['scripts/check-coverage-thresholds.mjs'], {
++      cwd: directory,
++      stdio: ['ignore', 'pipe', 'pipe'],
++    });
++    return { status: 0, output: '' };
++  } catch (error: unknown) {
++    const processError = error as {
++      status: number;
++      stdout?: Buffer;
++      stderr?: Buffer;
++    };
++    return {
++      status: processError.status,
++      output: Buffer.concat([
++        processError.stdout ?? Buffer.alloc(0),
++        processError.stderr ?? Buffer.alloc(0),
++      ]).toString(),
++    };
++  }
++}
++
++describe('coverage scope manifest', () => {
++  it('C81 includes identity-access security files in critical denominators', () => {
++    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
++    expect(manifest.appliedCriticalBaseline).toContain(
++      'identity-access:application',
++    );
++    expect(manifest.contextScopes).toContainEqual(
++      expect.objectContaining({
++        id: 'critical:identity-access:application',
++        classification: 'critical',
++        gating: true,
++        threshold: 95,
++      }),
++    );
++  });
++
++  it('C86 exits non-zero for a missing scope, a zero-denominator critical scope and a missing summary file', () => {
++    const missingScope = fixture();
++    const manifest = JSON.parse(
++      readFileSync(
++        join(missingScope, 'scripts/coverage-scopes.manifest.json'),
++        'utf8',
++      ),
++    );
++    manifest.contextScopes = manifest.contextScopes.filter(
++      (scope: { id: string }) => scope.id !== 'critical:tenant:application',
++    );
++    writeFileSync(
++      join(missingScope, 'scripts/coverage-scopes.manifest.json'),
++      JSON.stringify(manifest),
++    );
++    expect(run(missingScope).status).not.toBe(0);
++
++    const zero = fixture();
++    expect(run(zero).output).toContain('zero denominator');
++
++    const missingSummary = fixture();
++    unlinkSync(join(missingSummary, 'coverage/coverage-summary.json'));
++    expect(run(missingSummary).status).not.toBe(0);
++  });
++
++  it('rejects a threshold below the constitutional value', () => {
++    const directory = fixture();
++    const manifest = JSON.parse(
++      readFileSync(
++        join(directory, 'scripts/coverage-scopes.manifest.json'),
++        'utf8',
++      ),
++    );
++    manifest.contextScopes.find(
++      (scope: { id: string }) =>
++        scope.id === 'critical:tenant:application',
++    ).threshold = 94.99;
++    writeFileSync(
++      join(directory, 'scripts/coverage-scopes.manifest.json'),
++      JSON.stringify(manifest),
++    );
++    expect(run(directory).output).toContain(
++      'Threshold below constitutional value: critical:tenant:application',
++    );
++  });
++
++  it('rejects an unmapped measured file not listed in unmappedFiles', () => {
++    const directory = fixture();
++    writeFileSync(
++      join(directory, 'coverage/coverage-summary.json'),
++      JSON.stringify({
++        'D:\\repo\\unknown\\orphan.ts': {
++          lines: { covered: 1, total: 1 },
++          branches: { covered: 1, total: 1 },
++          functions: { covered: 1, total: 1 },
++          statements: { covered: 1, total: 1 },
++        },
++      }),
++    );
++    expect(run(directory).output).toContain(
++      'Unlisted unmapped measured file',
++    );
++  });
++
++  it('keeps the thirteen-pair appliedCriticalBaseline critical and gating', () => {
++    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
++    expect(manifest.appliedCriticalBaseline).toHaveLength(13);
++    for (const pair of manifest.appliedCriticalBaseline) {
++      const [context, layer] = pair.split(':');
++      expect(manifest.contextScopes).toContainEqual(
++        expect.objectContaining({
++          id: `critical:${context}:${layer}`,
++          classification: 'critical',
++          gating: true,
++        }),
++      );
++    }
++  });
++});
+diff --git a/tests/governance/coverage-no-blanket-threshold.test.ts b/tests/governance/coverage-no-blanket-threshold.test.ts
+new file mode 100644
+index 0000000..c169a74
+--- /dev/null
++++ b/tests/governance/coverage-no-blanket-threshold.test.ts
+@@ -0,0 +1,41 @@
++import { readFileSync } from 'node:fs';
++import { resolve } from 'node:path';
++import { describe, expect, it } from 'vitest';
++
++const manifest = JSON.parse(
++  readFileSync(
++    resolve('scripts/coverage-scopes.manifest.json'),
++    'utf8',
++  ),
++);
++
++describe('coverage threshold scope constraints', () => {
++  it('C82 defines no 95% scope matching security paths outside critical scopes', () => {
++    const gating95 = manifest.contextScopes.filter(
++      (scope: { gating: boolean; threshold: number }) =>
++        scope.gating === true && scope.threshold === 95,
++    );
++    expect(gating95.every((scope: { path: string }) =>
++      scope.path.startsWith('src/contexts/')
++    )).toBe(true);
++    expect(manifest.sharedScopes).toEqual(
++      expect.arrayContaining([
++        expect.objectContaining({
++          id: 'shared:application',
++          gating: false,
++        }),
++      ]),
++    );
++  });
++
++  it('C89 defines no threshold keyed by test type', () => {
++    const entries = [
++      ...manifest.generalScopes,
++      ...manifest.contextScopes,
++      ...manifest.sharedScopes,
++    ];
++    expect(entries.some((scope: { testType?: string }) =>
++      'testType' in scope
++    )).toBe(false);
++  });
++});
+diff --git a/tests/governance/coverage-report-shape.test.ts b/tests/governance/coverage-report-shape.test.ts
+new file mode 100644
+index 0000000..f6cc5e2
+--- /dev/null
++++ b/tests/governance/coverage-report-shape.test.ts
+@@ -0,0 +1,62 @@
++import { execFileSync } from 'node:child_process';
++import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
++import { tmpdir } from 'node:os';
++import { join, resolve } from 'node:path';
++import { expect, it } from 'vitest';
++
++const root = resolve(__dirname, '../..');
++
++it('C85 reports id, files, covered, total, metric, threshold and passed for every scope', () => {
++  const directory = join(tmpdir(), `r6e-report-${crypto.randomUUID()}`);
++  mkdirSync(join(directory, 'scripts'), { recursive: true });
++  mkdirSync(join(directory, 'coverage'), { recursive: true });
++  cpSync(
++    join(root, 'scripts/write-real-coverage-report.mjs'),
++    join(directory, 'scripts/write-real-coverage-report.mjs'),
++  );
++  cpSync(
++    join(root, 'scripts/coverage-scopes.manifest.json'),
++    join(directory, 'scripts/coverage-scopes.manifest.json'),
++  );
++  writeFileSync(
++    join(directory, 'coverage/coverage-summary.json'),
++    JSON.stringify({
++      'D:\\repo\\src\\contexts\\tenant\\application\\tenant.ts': {
++        lines: { covered: 95, total: 100 },
++        branches: { covered: 90, total: 100 },
++        functions: { covered: 10, total: 10 },
++        statements: { covered: 95, total: 100 },
++      },
++    }),
++  );
++  execFileSync(
++    process.execPath,
++    ['scripts/write-real-coverage-report.mjs'],
++    { cwd: directory, stdio: 'pipe' },
++  );
++  const report = JSON.parse(
++    readFileSync(
++      join(directory, 'evidence/reports/coverage-report.json'),
++      'utf8',
++    ),
++  );
++  expect(report.scopes.length).toBeGreaterThan(20);
++  for (const scope of report.scopes) {
++    expect(scope).toEqual(
++      expect.objectContaining({
++        id: expect.any(String),
++        files: expect.any(Array),
++        covered: expect.any(Number),
++        total: expect.any(Number),
++        metric: 'lines (provisional)',
++        passed: expect.any(Boolean),
++      }),
++    );
++    expect(scope).toHaveProperty('threshold');
++    expect(scope).toHaveProperty('classification');
++    expect(scope).toHaveProperty('gating');
++  }
++  expect(report.criticalSubsetAuthority).toBe(
++    'ADR-001-critical-scope (PROPOSED); no recorded owner approval',
++  );
++});
+diff --git a/tests/unit/configuration/configuration-application-boundaries.test.ts b/tests/unit/configuration/configuration-application-boundaries.test.ts
+new file mode 100644
+index 0000000..3ed55a3
+--- /dev/null
++++ b/tests/unit/configuration/configuration-application-boundaries.test.ts
+@@ -0,0 +1,104 @@
++import { describe, expect, it } from 'vitest';
++import {
++  applyConfigurationUpdate,
++  resolveConfigurationEnvironment,
++} from '../../../src/contexts/configuration/application/apply-configuration';
++import { ConfigurationValue } from '../../../src/contexts/configuration/domain/configuration-records';
++
++const state = {
++  activeValue: 'old',
++  stagedValue: null,
++  stagedDatabaseUrl: false,
++  version: 4,
++  featureFlags: {},
++};
++
++describe('configuration application boundary cases', () => {
++  it('rejects an absent environment and candidate mismatches without selecting a winner', () => {
++    expect(() =>
++      resolveConfigurationEnvironment('   ', [], 'feature.a', 'global', null, null),
++    ).toThrow();
++
++    const candidate: ConfigurationValue = {
++      id: 'candidate',
++      key: 'feature.a',
++      source: 'database',
++      scopeType: 'tenant',
++      tenantId: 'tenant-a',
++      moduleId: null,
++      environment: 'production',
++      version: 1,
++      value: true,
++      secretReference: null,
++      secret: false,
++      validFrom: '2026-01-01T00:00:00.000Z',
++      updatedAt: '2026-01-01T00:00:00.000Z',
++    };
++    expect(
++      resolveConfigurationEnvironment(
++        'production',
++        [candidate],
++        'feature.a',
++        'tenant',
++        'tenant-b',
++        null,
++      ),
++    ).toBeNull();
++  });
++
++  it('requires a valid secret reference and stages restart activation', () => {
++    expect(() =>
++      applyConfigurationUpdate({
++        state,
++        key: 'api.password',
++        value: 'plaintext',
++        secretReference: null,
++        activation: 'runtime',
++        validFrom: '2026-12-01T00:00:00.000Z',
++        version: 5,
++      }),
++    ).toThrow(/secret reference/i);
++
++    expect(
++      applyConfigurationUpdate({
++        state,
++        key: 'database.url',
++        value: 'postgresql://db.example/platform',
++        secretReference: null,
++        activation: 'restart',
++        validFrom: '2026-12-01T00:00:00.000Z',
++        version: 5,
++      }),
++    ).toMatchObject({
++      activeValue: 'old',
++      stagedValue: 'postgresql://db.example/platform',
++      stagedDatabaseUrl: true,
++      version: 5,
++    });
++  });
++
++  it('rejects stale versions and invalid timestamps before activation', () => {
++    expect(() =>
++      applyConfigurationUpdate({
++        state,
++        key: 'feature.a',
++        value: true,
++        secretReference: null,
++        activation: 'runtime',
++        validFrom: 'invalid',
++        version: 5,
++      }),
++    ).toThrow(/validFrom/i);
++    expect(() =>
++      applyConfigurationUpdate({
++        state,
++        key: 'feature.a',
++        value: true,
++        secretReference: null,
++        activation: 'runtime',
++        validFrom: '2026-12-01T00:00:00.000Z',
++        version: 4,
++      }),
++    ).toThrow(/version mismatch/i);
++  });
++});
+diff --git a/tests/unit/notification/notification-application-boundaries.test.ts b/tests/unit/notification/notification-application-boundaries.test.ts
+new file mode 100644
+index 0000000..859a5b9
+--- /dev/null
++++ b/tests/unit/notification/notification-application-boundaries.test.ts
+@@ -0,0 +1,159 @@
++import { describe, expect, it, vi } from 'vitest';
++import {
++  submitNotificationIntent,
++  NotificationSubmissionInput,
++} from '../../../src/contexts/notification/application/submit-notification-intent';
++import {
++  NotificationTemplate,
++  validateNotificationTemplate,
++} from '../../../src/contexts/notification/application/validate-notification-template';
++import { certifyNotificationPrivateState } from '../../../src/contexts/notification/application/notification-operations';
++import { RequestContext } from '../../../src/shared/application/security/request-context';
++
++const context: RequestContext = {
++  principal: { principalId: 'tenant-admin', sessionId: 'session-a' },
++  scope: { kind: 'tenant', tenantId: 'tenant-a' },
++  correlationId: 'correlation-a',
++};
++
++const input: NotificationSubmissionInput = {
++  intentId: 'intent-a',
++  idempotencyKey: 'idem-a',
++  sourceContext: 'tenant-workflow',
++  sourceModule: null,
++  sourceCapability: 'send-update',
++  scopeType: 'tenant',
++  tenantId: 'tenant-a',
++  logicalRecipientRef: 'recipient-a',
++  purpose: 'workflow',
++  notificationType: 'workflow-update',
++  channel: 'EMAIL',
++  templateId: 'template-a',
++  templateVersion: '1.0.0',
++  locale: 'en-US',
++  parameters: { name: 'Alice' },
++  classification: 'internal',
++  actionTarget: null,
++  actionContext: null,
++  importance: null,
++  semanticCategory: 'workflow',
++  now: '2026-12-01T00:00:00.000Z',
++};
++
++const template: NotificationTemplate = {
++  templateId: 'template-a',
++  version: '1.0.0',
++  scopeType: 'tenant',
++  tenantId: 'tenant-a',
++  classification: 'internal',
++  lifecycle: 'active',
++  parameters: { name: 'string', retries: 'number', urgent: 'boolean' },
++  approvedActionTargets: ['safe-route'],
++  locale: 'en-US',
++};
++
++describe('notification application boundary cases', () => {
++  it('accepts and replays an identical intent without a second save', async () => {
++    let saved:
++      | Awaited<ReturnType<typeof submitNotificationIntent>>
++      | null = null;
++    const save = vi.fn(async (record) => {
++      saved = record;
++    });
++    const store = {
++      find: vi.fn(async () => saved),
++      save,
++    };
++    const authorization = {
++      authorize: vi.fn().mockResolvedValue({ allowed: true }),
++    };
++    const first = await submitNotificationIntent(context, input, authorization, store);
++    const replay = await submitNotificationIntent(context, input, authorization, store);
++    expect(replay).toBe(first);
++    expect(save).toHaveBeenCalledOnce();
++  });
++
++  it('rejects changed idempotent fields and an empty identity', async () => {
++    const existing = await submitNotificationIntent(
++      context,
++      input,
++      { authorize: vi.fn().mockResolvedValue({ allowed: true }) },
++      { find: async () => null, save: async () => undefined },
++    );
++    const authorization = {
++      authorize: vi.fn().mockResolvedValue({ allowed: true }),
++    };
++    await expect(
++      submitNotificationIntent(
++        context,
++        { ...input, purpose: 'changed' },
++        authorization,
++        { find: async () => existing, save: async () => undefined },
++      ),
++    ).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
++    await expect(
++      submitNotificationIntent(
++        context,
++        { ...input, idempotencyKey: ' ' },
++        authorization,
++        { find: async () => null, save: async () => undefined },
++      ),
++    ).rejects.toThrow(/idempotency identity/i);
++  });
++
++  it('validates template parameter types, undeclared inputs and action targets', () => {
++    const valid = {
++      scopeType: 'tenant' as const,
++      tenantId: 'tenant-a',
++      locale: 'en-US',
++      parameters: { name: 'Alice', retries: 2, urgent: true },
++      actionTarget: 'safe-route',
++    };
++    expect(() => validateNotificationTemplate(template, valid)).not.toThrow();
++    expect(() =>
++      validateNotificationTemplate(template, {
++        ...valid,
++        parameters: { ...valid.parameters, retries: '2' },
++      }),
++    ).toThrow(/Invalid notification parameter/);
++    expect(() =>
++      validateNotificationTemplate(template, {
++        ...valid,
++        parameters: { ...valid.parameters, extra: true },
++      }),
++    ).toThrow(/Undeclared notification parameter/);
++    expect(() =>
++      validateNotificationTemplate(template, {
++        ...valid,
++        actionTarget: 'unsafe-route',
++      }),
++    ).toThrow(/unsafe or unauthorized/);
++  });
++
++  it('certifies complete protected state and rejects incomplete scope', () => {
++    expect(
++      certifyNotificationPrivateState({
++        intentId: 'intent-a',
++        tenantId: 'tenant-a',
++        scopeType: 'tenant',
++        classification: 'internal',
++        destinationRef: 'opaque:recipient-a',
++        status: 'accepted',
++        aes256EvidenceDeferred: false,
++        secretMarker: null,
++      }),
++    ).toBe(true);
++    expect(() =>
++      certifyNotificationPrivateState({
++        intentId: 'intent-a',
++        tenantId: '',
++        scopeType: 'tenant',
++        classification: 'internal',
++        destinationRef: null,
++        status: 'accepted',
++        aes256EvidenceDeferred: false,
++        secretMarker: null,
++      }),
++    ).toThrow(/incomplete/i);
++  });
++});

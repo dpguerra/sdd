@@ -1,69 +1,185 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const criticalContexts = [
-  'identity-access',
-  'tenant',
-  'audit',
-  'event-bus',
-  'api-publication',
-  'notification',
-  'configuration',
-];
-
+const manifestPath = resolve('scripts', 'coverage-scopes.manifest.json');
 const summaryPath = resolve('coverage', 'coverage-summary.json');
-const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
+
+function loadJson(path, label) {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch (error) {
+    console.error(`Missing or invalid ${label}: ${path}`);
+    console.error(error instanceof Error ? error.message : 'UnknownFailure');
+    process.exit(1);
+  }
+}
+
+const manifest = loadJson(manifestPath, 'coverage scope manifest');
+const summary = loadJson(summaryPath, 'coverage summary');
 
 function normalize(path) {
   return path.replaceAll('\\', '/');
 }
 
-function criticalMatch(path, layer) {
+function matches(path, patterns) {
   const normalized = normalize(path);
-  return criticalContexts.some((context) =>
-    normalized.includes(`/src/contexts/${context}/${layer}/`)
-  );
+  return patterns.some((pattern) => normalized.includes(pattern));
 }
-
-const scopes = [
-  { name: 'Domain', threshold: 85, match: (path) => normalize(path).includes('/domain/') },
-  { name: 'critical Domain', threshold: 95, match: (path) => criticalMatch(path, 'domain') },
-  { name: 'Application', threshold: 85, match: (path) => normalize(path).includes('/application/') },
-  { name: 'critical Application', threshold: 95, match: (path) => criticalMatch(path, 'application') },
-  { name: 'Infrastructure', threshold: 70, match: (path) => normalize(path).includes('/infrastructure/') },
-  { name: 'Presentation', threshold: 60, match: (path) => normalize(path).includes('/presentation/') || normalize(path).includes('/channels/') },
-  { name: 'generated feature', threshold: 85, match: (path) => normalize(path).includes('/packages/extension-sdk/') || normalize(path).includes('fixture') },
-];
 
 function aggregate(entries) {
-  let linesCovered = 0;
-  let linesTotal = 0;
-  let branchesCovered = 0;
-  let branchesTotal = 0;
-  for (const entry of entries) {
-    linesCovered += entry.lines?.covered ?? 0;
-    linesTotal += entry.lines?.total ?? 0;
-    branchesCovered += entry.branches?.covered ?? 0;
-    branchesTotal += entry.branches?.total ?? 0;
+  const result = {};
+  for (const metric of manifest.reportedMetrics) {
+    let covered = 0;
+    let total = 0;
+    for (const entry of entries) {
+      covered += entry.metrics[metric]?.covered ?? 0;
+      total += entry.metrics[metric]?.total ?? 0;
+    }
+    result[metric] = {
+      covered,
+      total,
+      percent: total === 0 ? 0 : (covered / total) * 100,
+    };
   }
-  return {
-    line: linesTotal === 0 ? 0 : (linesCovered / linesTotal) * 100,
-    branch: branchesTotal === 0 ? 0 : (branchesCovered / branchesTotal) * 100,
-  };
+  return result;
 }
 
+const entries = Object.entries(summary)
+  .filter(([path]) => path !== 'total')
+  .map(([path, metrics]) => ({ path, metrics }));
+
 let failed = false;
-console.log('Per-layer coverage enforcement');
-for (const scope of scopes) {
-  const entries = Object.entries(summary)
-    .filter(([path]) => path !== 'total' && scope.match(path))
-    .map(([, metrics]) => metrics);
-  const totals = aggregate(entries);
-  const measured = totals.line;
-  const passed = measured >= scope.threshold;
+const reports = [];
+
+function report(scope, selectedEntries) {
+  const metrics = aggregate(selectedEntries);
+  const gatingMetric = metrics[manifest.gatingMetric];
+  const zeroDenominator = scope.gating && gatingMetric.total === 0;
+  const passed =
+    !zeroDenominator &&
+    (!scope.gating || gatingMetric.percent >= scope.threshold);
+  const item = {
+    id: scope.id,
+    classification: scope.classification,
+    gating: scope.gating,
+    files: selectedEntries.map((entry) => entry.path).sort(),
+    covered: gatingMetric.covered,
+    total: gatingMetric.total,
+    metric: `${manifest.gatingMetric} (provisional)`,
+    threshold: scope.threshold ?? null,
+    passed,
+  };
+  reports.push(item);
   console.log(
-    `${scope.name}: tests=${entries.length} line=${totals.line.toFixed(2)}% branch=${totals.branch.toFixed(2)}% measured=${measured.toFixed(2)}% threshold=${scope.threshold}% ${passed ? 'PASS' : 'FAIL'}`,
+    `${scope.id}: classification=${scope.classification} gating=${scope.gating} files=${item.files.length} line=${metrics.lines.percent.toFixed(2)}% branch=${metrics.branches.percent.toFixed(2)}% functions=${metrics.functions.percent.toFixed(2)}% statements=${metrics.statements.percent.toFixed(2)}% threshold=${item.threshold ?? 'n/a'} ${passed ? 'PASS' : 'FAIL'}`,
   );
-  if (!passed) failed = true;
+  if (zeroDenominator) {
+    console.error(`${scope.id}: zero denominator`);
+  }
+  if (!passed && scope.gating) failed = true;
 }
+
+for (const scope of manifest.generalScopes) {
+  report(
+    scope,
+    entries.filter((entry) => matches(entry.path, scope.match)),
+  );
+}
+
+const contextPairs = new Set();
+for (const scope of manifest.contextScopes) {
+  if (scope.classification === 'absent') {
+    const unexpected = entries.filter((entry) =>
+      matches(entry.path, [scope.path]),
+    );
+    if (unexpected.length > 0) {
+      console.error(`${scope.id}: absent scope now has files`);
+      failed = true;
+    }
+    report(scope, unexpected);
+    continue;
+  }
+  contextPairs.add(`${scope.context}:${scope.layer}`);
+  report(
+    scope,
+    entries.filter((entry) => matches(entry.path, [scope.path])),
+  );
+}
+
+for (const entry of entries) {
+  const match = normalize(entry.path).match(
+    /\/src\/contexts\/([^/]+)\/(domain|application)\//,
+  );
+  if (match && !contextPairs.has(`${match[1]}:${match[2]}`)) {
+    console.error(
+      `Missing context scope for ${match[1]}:${match[2]}: ${entry.path}`,
+    );
+    failed = true;
+  }
+}
+
+for (const pair of manifest.appliedCriticalBaseline) {
+  const [context, layer] = pair.split(':');
+  const baselineScope = manifest.contextScopes.find(
+    (scope) => scope.context === context && scope.layer === layer,
+  );
+  if (
+    baselineScope?.classification !== 'critical' ||
+    baselineScope.gating !== true
+  ) {
+    console.error(`Applied critical baseline is not gating: ${pair}`);
+    failed = true;
+  }
+}
+
+for (const scope of manifest.sharedScopes) {
+  report(
+    scope,
+    entries.filter((entry) => matches(entry.path, [scope.path])),
+  );
+}
+
+const generated = manifest.generatedFeatureProvisional;
+report(
+  generated,
+  entries.filter((entry) => matches(entry.path, generated.match)),
+);
+
+for (const entry of entries) {
+  const inConstitutionalScope =
+    manifest.generalScopes.some((scope) => matches(entry.path, scope.match)) ||
+    manifest.sharedScopes.some((scope) => matches(entry.path, [scope.path])) ||
+    manifest.contextScopes.some(
+      (scope) =>
+        scope.path && matches(entry.path, [scope.path]),
+    ) ||
+    matches(entry.path, generated.match);
+  const listedUnmapped = manifest.unmappedFiles.some((scope) =>
+    matches(entry.path, [scope.path]),
+  );
+  if (!inConstitutionalScope && !listedUnmapped) {
+    console.error(`Unlisted unmapped measured file: ${entry.path}`);
+    failed = true;
+  }
+}
+
+for (const scope of [...manifest.generalScopes, ...manifest.contextScopes]) {
+  const constitutionalMinimum = scope.id.includes('critical:')
+    ? 95
+    : scope.layer === 'domain' || scope.layer === 'application'
+      ? 85
+      : scope.layer === 'infrastructure'
+        ? 70
+        : scope.layer === 'presentation'
+          ? 60
+          : 0;
+  if (
+    typeof scope.threshold === 'number' &&
+    scope.threshold < constitutionalMinimum
+  ) {
+    console.error(`Threshold below constitutional value: ${scope.id}`);
+    failed = true;
+  }
+}
+
 process.exit(failed ? 1 : 0);

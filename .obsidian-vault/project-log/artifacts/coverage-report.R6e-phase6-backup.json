@@ -1,0 +1,175 @@
+{
+  "generatedBy": "T137",
+  "provider": "@vitest/coverage-v8",
+  "providerVersion": "3.2.7",
+  "realLineBranchCoverage": true,
+  "crossLayerAveraging": false,
+  "criticalSubsetAuthority": "scope decision, owner-approved",
+  "criticalContexts": [
+    "identity-access",
+    "tenant",
+    "audit",
+    "event-bus",
+    "api-publication",
+    "notification",
+    "configuration"
+  ],
+  "criticalContextFiles": [
+    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\publication-service.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\validate-api-declaration.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\ports\\gateway-management.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\api-publication\\domain\\gateway-route-publication.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\record-identity-audit.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\tenant-audit.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\audit\\application\\ports\\audit-writer.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\tenant-settings.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\configuration\\domain\\configuration-records.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\deliver-integration-event.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\publish-tenant-event.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\validate-event-context.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\event-bus.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\inbox.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox-relay.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\ports\\outbox.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\domain-event.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-contract.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\event-bus\\domain\\event-ordering.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\authenticate-user.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\normalization.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\commands\\manage-tenant-users.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\identity-repository.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\platform-token-verifier.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-token-verifier.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\tenant-user-lifecycle.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\identity-access\\domain\\user-role.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\query-delivery-status.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\ports\\notification-delivery.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-delivery.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\notification\\domain\\notification-intent.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\delegated-administration.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\request-child-provisioning.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\tenant-lifecycle.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-provisioning-unit-of-work.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\application\\ports\\tenant-repository.ts",
+    "D:\\Coding\\sdd\\src\\contexts\\tenant\\domain\\tenant.ts"
+  ],
+  "layers": [
+    {
+      "layer": "Domain",
+      "threshold": 85,
+      "linePercent": 93.74110953058322,
+      "branchPercent": 97.52475247524752,
+      "measuredPercent": 93.74110953058322,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\capability-port.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\domain\\data-ownership.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\domain\\module-catalog-models.ts"
+      ]
+    },
+    {
+      "layer": "critical Domain",
+      "threshold": 95,
+      "linePercent": 100,
+      "branchPercent": 100,
+      "measuredPercent": 100,
+      "passed": true,
+      "uncoveredProductionFiles": []
+    },
+    {
+      "layer": "Application",
+      "threshold": 85,
+      "linePercent": 92.63343625937362,
+      "branchPercent": 87.2991583779648,
+      "measuredPercent": 92.63343625937362,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\architecture-certification.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\compliance-assessment.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\deployment-readiness.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\module-data-declaration-validation.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\notification-certification.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\persistence-safety-certification.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\publish-standards.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\governance\\application\\standards-lifecycle.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\manifest-validation.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\refresh-module-template.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\scaffold-validation.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\module-catalog\\application\\tenant-module-enablement.ts"
+      ]
+    },
+    {
+      "layer": "critical Application",
+      "threshold": 95,
+      "linePercent": 96.19124797406808,
+      "branchPercent": 92.38985313751668,
+      "measuredPercent": 96.19124797406808,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\application\\canonical-api-resolution.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\configuration\\application\\apply-configuration.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\delivery-policy.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\event-registry.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\application\\subscription-lifecycle.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\bootstrap-tenant-admin.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\developer-credentials\\manage-credentials.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\platform-operator-policy.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\ports\\session-status.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\identity-access\\application\\session-lifecycle.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\notification-operations.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\submit-notification-intent.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\notification\\application\\validate-notification-template.ts"
+      ]
+    },
+    {
+      "layer": "Infrastructure",
+      "threshold": 70,
+      "linePercent": 83.1508515815085,
+      "branchPercent": 78.06603773584906,
+      "measuredPercent": 83.1508515815085,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\src\\contexts\\event-bus\\infrastructure\\adapters\\event-bus-adapter.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-child-provisioning-store.ts",
+        "D:\\Coding\\sdd\\src\\contexts\\tenant\\infrastructure\\postgres-delegated-grant-store.ts"
+      ]
+    },
+    {
+      "layer": "Presentation",
+      "threshold": 60,
+      "linePercent": 81.41874007411329,
+      "branchPercent": 73.77049180327869,
+      "measuredPercent": 81.41874007411329,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\src\\contexts\\api-publication\\presentation\\route-publication-handler.ts"
+      ]
+    },
+    {
+      "layer": "generated feature",
+      "threshold": 85,
+      "linePercent": 92.55813953488372,
+      "branchPercent": 82.14285714285714,
+      "measuredPercent": 92.55813953488372,
+      "passed": true,
+      "uncoveredProductionFiles": [
+        "D:\\Coding\\sdd\\packages\\extension-sdk\\src\\scaffold\\templates\\messaging-ownership.ts"
+      ]
+    }
+  ]
+}

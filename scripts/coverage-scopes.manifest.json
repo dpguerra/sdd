@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "constitutionVersion": "2.4.1",
+  "decision": "ADR-001-critical-scope (ACCEPTED_UNDER_DELEGATION, §7 Firm baseline)",
+  "gatingMetric": "lines",
+  "gatingMetricStatus": "provisional until ADR-001 R2",
+  "reportedMetrics": ["lines", "branches", "functions", "statements"],
+  "generalScopes": [
+    { "id": "layer:domain", "classification": "general", "gating": true, "layer": "domain", "threshold": 85, "match": ["/domain/"] },
+    { "id": "layer:application", "classification": "general", "gating": true, "layer": "application", "threshold": 85, "match": ["/application/"] },
+    { "id": "layer:infrastructure", "classification": "general", "gating": true, "layer": "infrastructure", "threshold": 70, "match": ["/infrastructure/"] },
+    { "id": "layer:presentation", "classification": "general", "gating": true, "layer": "presentation", "threshold": 60, "match": ["/presentation/", "/channels/"] }
+  ],
+  "appliedCriticalBaseline": [
+    "identity-access:domain",
+    "identity-access:application",
+    "tenant:domain",
+    "tenant:application",
+    "audit:application",
+    "event-bus:domain",
+    "event-bus:application",
+    "api-publication:domain",
+    "api-publication:application",
+    "notification:domain",
+    "notification:application",
+    "configuration:domain",
+    "configuration:application"
+  ],
+  "contextScopes": [
+    { "id": "critical:identity-access:domain", "context": "identity-access", "layer": "domain", "path": "src/contexts/identity-access/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "spec.md:115; SC-015; FR-121", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:identity-access:application", "context": "identity-access", "layer": "application", "path": "src/contexts/identity-access/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "spec.md:115; SC-015; FR-121", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:tenant:domain", "context": "tenant", "layer": "domain", "path": "src/contexts/tenant/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 tenant/user creation", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:tenant:application", "context": "tenant", "layer": "application", "path": "src/contexts/tenant/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 tenant/user creation", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "absent:audit:domain", "context": "audit", "layer": "domain", "path": "src/contexts/audit/domain/", "classification": "absent", "gating": false, "reason": "no src/contexts/audit/domain files", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:audit:application", "context": "audit", "layer": "application", "path": "src/contexts/audit/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 immutable audit logs", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:event-bus:domain", "context": "event-bus", "layer": "domain", "path": "src/contexts/event-bus/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:event-bus:application", "context": "event-bus", "layer": "application", "path": "src/contexts/event-bus/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:api-publication:domain", "context": "api-publication", "layer": "domain", "path": "src/contexts/api-publication/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:api-publication:application", "context": "api-publication", "layer": "application", "path": "src/contexts/api-publication/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:notification:domain", "context": "notification", "layer": "domain", "path": "src/contexts/notification/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:notification:application", "context": "notification", "layer": "application", "path": "src/contexts/notification/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "none – applied status quo", "authority": "ADR-001 R3 pending human; preserved by §7" },
+    { "id": "critical:configuration:domain", "context": "configuration", "layer": "domain", "path": "src/contexts/configuration/domain/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 configuration events", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "critical:configuration:application", "context": "configuration", "layer": "application", "path": "src/contexts/configuration/application/", "classification": "critical", "gating": true, "threshold": 95, "anchor": "SC-015 configuration events", "authority": "ADR-001 §7 firm baseline" },
+    { "id": "pending:governance:domain", "context": "governance", "layer": "domain", "path": "src/contexts/governance/domain/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
+    { "id": "pending:governance:application", "context": "governance", "layer": "application", "path": "src/contexts/governance/application/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
+    { "id": "pending:module-catalog:domain", "context": "module-catalog", "layer": "domain", "path": "src/contexts/module-catalog/domain/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" },
+    { "id": "pending:module-catalog:application", "context": "module-catalog", "layer": "application", "path": "src/contexts/module-catalog/application/", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R1", "note": "reported per scope, not gated at 95%" }
+  ],
+  "sharedScopes": [
+    { "id": "shared:application", "path": "src/shared/application/", "layer": "application", "classification": "pending-human", "gating": false, "threshold": 95, "authority": "ADR-001 R4", "note": "counted only in general Application ≥85%" },
+    { "id": "shared:domain", "path": "src/shared/domain/", "layer": "domain", "classification": "non-critical", "gating": false, "threshold": 85, "authority": "ADR-001 §7 firm baseline" }
+  ],
+  "unmappedFiles": [
+    { "path": "src/main.ts", "status": "REQUER_HUMANO R5", "reason": "G9" },
+    { "path": "packages/cli/", "status": "REQUER_HUMANO R5", "reason": "G9" },
+    { "path": "src/contexts/identity-access/contracts/", "status": "REQUER_HUMANO R5", "reason": "G9" },
+    { "path": "src/shared/observability/", "status": "REQUER_HUMANO R5", "reason": "G9" },
+    { "path": "packages/extension-sdk/", "status": "provisional generated-feature scope only (ADR-002)", "reason": "G9; R1-R3 pending" },
+    { "path": "scripts/", "status": "REQUER_HUMANO R5", "reason": "tooling is not a constitutional layer" }
+  ],
+  "generatedFeatureProvisional": {
+    "id": "generated-feature:provisional-status-quo",
+    "name": "generated feature (provisional, ADR-002 PENDENTE_HUMANO, not evidence)",
+    "classification": "provisional",
+    "gating": true,
+    "threshold": 85,
+    "match": ["/packages/extension-sdk/", "fixture"]
+  }
+}

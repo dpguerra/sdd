@@ -1,7 +1,7 @@
 # STATE — 001-platform-core-foundation
 Atualizado: 2026-12-01
 ## Baseline
-Branch 005-sync-module-data-sovereignty. HEAD = f9ef7ddcf8f1770e56ca7d844f5c539e23c21855. git status idêntico entre P0 e P2 (agents, copilot-instructions, vault, .speckit-wizard/state.json).
+Branch 005-sync-module-data-sovereignty. Referência de integridade = f9ef7ddcf8f1770e56ca7d844f5c539e23c21855: diff vazio desde a referência fora de `.github` e `.obsidian-vault`. HEAD atual = 9cb36df3570e1e4a56a704d8f0ad0baaaddf308c, por commits humanos e80a53e e 9cb36df. 9cb36df é descendente de f9ef7dd. git status inicial da fase é registrado no relatório e comparado no P2; artefatos protegidos permanecem por hash.
 Contagem de tasks: 155 / 7 / 148.
 Hashes protegidos inalterados: coverage-report.json C79C0C60065B1F5C66FD52DA42481F6E99BBD5EAB5D4223CA575C2CB5C789E72; tasks.md 5EF8A0B8EC1CBFEEE072D71DD5C66E0AE2C288B2B8B3BCF00F0C1FFA4D0DE0BF; spec.md 13DF2222B426E4D5267A55ADCEFE06FE08F926534EAABB3BE29B160A7EBB985A. coverage-summary.json permanece 2450576AF4A610BAB2EEB661AD098C6032D9BE9819059184BC528B4AEFF45F6E.
 ## Concluído
@@ -13,12 +13,22 @@ Application: 2374/2468, 96,19% (>=85 e >=95). Contextos: api-publication 376/384
 
 Os 7 contextos de coverage-report.json são api-publication, audit, configuration, event-bus, identity-access, notification e tenant; src/contexts tem 9. Nenhum candidato foi classificado como "critical".
 ## AGORA
-- Aguardando decisão humana (N3) D6 + D1/D2/D3 — nenhum marco N1/N2 ativo
+R6e Fase 5
 ## DECISÃO HUMANA PENDENTE (N3)
 DECISÃO HUMANA PENDENTE
 D6 definição normativa de "critical" e "generated feature" (lacuna na Constituição; qualquer classificação seria decisão do humano); D1 owner T050–T053; D2 alcance de T137; D3 ratificar FR-121/SC-073.
 ## Humano, em paralelo
 Push e CI remoto; visibilidade do repositório; Node 22 fora do cache do npx.
+
+## STATUS DOS ADRs R6e
+- ADR-001: ACCEPTED_UNDER_DELEGATION, somente §7 "Firm baseline". R1–R6 PENDENTE HUMANO: governance/module-catalog, métrica, event-bus/api-publication/notification sem âncora, src/shared, unmapped, owner-approved label.
+- ADR-002: PENDENTE HUMANO, unidade "generated feature" R1–R3; nada implementável; gate provisório preservado.
+- ADR-003: ACCEPTED_UNDER_DELEGATION, alcance parcial; T137-g, T137-l e T137-m dependem de humano R1–R3.
+- ADR-004: ACCEPTED_UNDER_DELEGATION. R1–R5 PENDENTE HUMANO; FR-146 fora.
+- ADR-005: ACCEPTED_UNDER_DELEGATION. C83, C96, C87, C98 e as cláusulas de CI remoto estão bloqueadas.
+- ADR-006: ACCEPTED_UNDER_DELEGATION, opção A. B não implementada; R1/R2 humanos.
+
+Revisão independente: reviewer PASS/PASS_WITH_FINDINGS sem BLOCKING nos 6. Product-manager: CONFIRMA_SEM_CONTRADIÇÃO nos 6. Registro pelo coordinator.
 
 ## MARCO R6e (N2, autorizado pelo humano em 2026-12-01)
 Escrita permitida: scripts/check-coverage-thresholds.mjs; scripts/write-real-coverage-report.mjs; novo manifesto de escopos
